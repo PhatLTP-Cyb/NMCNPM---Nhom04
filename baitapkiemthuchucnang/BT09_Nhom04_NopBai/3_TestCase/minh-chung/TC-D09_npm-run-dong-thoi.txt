@@ -1,0 +1,5 @@
+> npm run dong-thoi
+Khung BS06 2026-11-20 09:00 (mã 1132) trước khi gửi: Còn chỗ
+  0977000001: THÀNH CÔNG – mã lịch LH000005
+  0977000002: TỪ CHỐI – Khung giờ đã hết chỗ, vui lòng chọn khung khác
+Số yêu cầu thành công: 1/2. Kiểm tra tiếp ở trang Trạng thái dữ liệu (bảng Khung giờ BS06 2026-11-20).

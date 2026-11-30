@@ -9,6 +9,7 @@
 <body>
 <main>
   <h1>Lịch hẹn của tôi</h1>
+  <p class="dan">Nhập số điện thoại đã dùng khi đặt lịch để xem và hủy lịch. Chỉ hủy được trước giờ khám ít nhất 24 giờ.</p>
   <div class="the">
     <div class="hang">
       <label>Số điện thoại <input id="sdt" inputmode="numeric" autocomplete="off"></label>
@@ -32,7 +33,7 @@
     <h2>Xác nhận hủy lịch</h2>
     <p id="modal-nd"></p>
     <p class="ghi-chu">Chỉ được hủy lịch trước giờ khám ít nhất 24 giờ.</p>
-    <div class="hang" style="justify-content:flex-end">
+    <div class="hang">
       <button class="phu" id="khong">Không</button>
       <button class="nguy-hiem" id="dong-y">Đồng ý hủy</button>
     </div>
@@ -54,12 +55,12 @@ async function taiDanhSach(sdt, otp) {
   xacThuc = { sdt, otp };
   $('#the-ds').hidden = false;
   $('#tieu-de').textContent = `Lịch hẹn của ${d.benhNhan.ho_ten} (${d.lich.length} lịch)`;
-  $('#ds').innerHTML = d.lich.map((l) => `<tr>
-    <td><b>${esc(l.ma_code_lich)}</b></td><td>${esc(l.ten_bac_si)}</td><td>${esc(l.chuyen_khoa)}</td>
+  $('#ds').innerHTML = d.lich.map((l) => `<tr class="${l.trang_thai_lich === 'Đã xác nhận' ? '' : 'dong-huy'}">
+    <td class="ma">${esc(l.ma_code_lich)}</td><td>${esc(l.ten_bac_si)}</td><td>${esc(l.chuyen_khoa)}</td>
     <td>${ngayVN(l.ngay_kham)} ${l.gio_bat_dau}</td><td>${esc(l.hinh_thuc_kham)}</td>
     <td><span class="nhan ${l.trang_thai_lich === 'Đã xác nhận' ? 'xac-nhan' : 'huy'}">${esc(l.trang_thai_lich)}</span></td>
     <td>${l.trang_thai_lich === 'Đã xác nhận'
-      ? `<button class="nguy-hiem" data-ma="${esc(l.ma_code_lich)}" data-nd="${esc(`${l.ma_code_lich} – BS ${l.ten_bac_si} (${l.chuyen_khoa}) – ${ngayVN(l.ngay_kham)} ${l.gio_bat_dau}`)}">Hủy lịch</button>`
+      ? `<button class="nguy-hiem nho" data-ma="${esc(l.ma_code_lich)}" data-nd="${esc(`${l.ma_code_lich} – BS ${l.ten_bac_si} (${l.chuyen_khoa}) – ${ngayVN(l.ngay_kham)} ${l.gio_bat_dau}`)}">Hủy lịch</button>`
       : ''}</td></tr>`).join('');
   $('#ds').querySelectorAll('button').forEach((b) => (b.onclick = () => {
     lichDangHuy = b.dataset.ma;

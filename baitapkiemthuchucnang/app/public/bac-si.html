@@ -9,7 +9,7 @@
 <body>
 <main>
   <h1>Danh sách lịch bác sĩ</h1>
-  <p class="ghi-chu">Màn hình phía phòng khám, chỉ đọc. Chỉ gồm lịch "Đã xác nhận" (FR-09).</p>
+  <p class="dan">Màn hình phía phòng khám, chỉ xem. Danh sách gồm các lịch "Đã xác nhận" của bác sĩ trong ngày, sắp theo giờ.</p>
   <div class="the">
     <div class="hang">
       <label>Chuyên khoa <select id="ck"></select></label>
@@ -37,7 +37,7 @@ $('#xem').onclick = async () => {
     if (!d.lamViec) hopThongBao($('#kq'), 'tin', 'Bác sĩ không làm việc vào ngày này');
     $('#the-ds').hidden = false;
     $('#tieu-de').textContent = `${$('#bs').selectedOptions[0].textContent} – ngày ${ngayVN(ngay)} – Số lịch: ${d.lich.length}`;
-    $('#ds').innerHTML = d.lich.length ? d.lich.map((l) => `<tr><td>${l.gio_bat_dau}</td><td><b>${esc(l.ma_code_lich)}</b></td>
+    $('#ds').innerHTML = d.lich.length ? d.lich.map((l) => `<tr><td>${l.gio_bat_dau}</td><td class="ma">${esc(l.ma_code_lich)}</td>
       <td>${esc(l.ten_benh_nhan)}</td><td>${esc(l.so_dien_thoai)}</td><td>${esc(l.hinh_thuc_kham)}</td><td>${esc(l.ly_do_kham || '')}</td></tr>`).join('')
       : '<tr><td colspan="6" class="ghi-chu">Không có lịch nào</td></tr>';
   } catch (e) { hopThongBao($('#kq'), 'loi', esc(e.message)); }

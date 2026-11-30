@@ -9,63 +9,105 @@
 <body>
 <main>
   <h1>Đặt lịch khám</h1>
+  <p class="dan">Chọn bác sĩ và ngày, bấm vào một khung giờ còn chỗ, rồi xác thực số điện thoại để giữ lịch. Lịch tại phòng khám được xác nhận ngay.</p>
 
-  <div class="the">
-    <h2>1. Chọn bác sĩ và ngày</h2>
-    <div class="hang">
-      <label>Chuyên khoa <select id="ck"></select></label>
-      <label>Bác sĩ <select id="bs"></select></label>
-      <label>Ngày khám <input type="date" id="ngay"></label>
-      <label>Hình thức khám
-        <span style="font-weight:400">
-          <label style="flex-direction:row;display:inline-flex;align-items:center"><input type="radio" name="ht" checked style="min-width:0"> Tại phòng khám</label>
-          <label style="flex-direction:row;display:inline-flex;align-items:center;color:#98a2b3"><input type="radio" name="ht" disabled style="min-width:0"> Trực tuyến (ngoài phạm vi)</label>
-        </span>
-      </label>
-      <button id="xem">Xem khung giờ</button>
+  <div class="cot-doi">
+    <div>
+      <section class="the">
+        <h2 class="buoc"><span class="buoc-so">1</span>Chọn bác sĩ và ngày</h2>
+        <div class="hang">
+          <label>Chuyên khoa <select id="ck"></select></label>
+          <label>Bác sĩ <select id="bs"></select></label>
+          <label>Ngày khám <input type="date" id="ngay"></label>
+        </div>
+        <div class="dai-ngay" id="dai-ngay" aria-label="Chọn nhanh ngày"></div>
+        <div class="hang" style="margin-top:12px">
+          <div>
+            <div style="font-size:13px;font-weight:600;margin-bottom:6px">Hình thức khám</div>
+            <div class="chon-tron">
+              <label><input type="radio" name="ht" checked> Tại phòng khám</label>
+              <label class="tat"><input type="radio" name="ht" disabled> Trực tuyến (ngoài phạm vi)</label>
+            </div>
+          </div>
+          <button id="xem" style="margin-left:auto">Xem khung giờ</button>
+        </div>
+      </section>
+
+      <div id="kq" class="hop" hidden></div>
+
+      <section class="the" id="the-khung" hidden>
+        <h2 id="tieu-de-khung">Khung giờ</h2>
+        <div id="bac-si-tt"></div>
+        <div id="luoi"></div>
+        <div class="chu-giai">
+          <span><i style="background:#e5f3eb;border:1px solid #1f7a4d"></i>Còn chỗ: bấm để chọn</span>
+          <span><i style="background:#fbe9e7"></i>Hết chỗ</span>
+          <span><i style="background:#f2f4f7;border:1px solid #d9dfe7"></i>Ngoài thời hạn đặt: dưới 24 giờ hoặc quá 14 ngày</span>
+        </div>
+      </section>
+
+      <section class="the" id="buoc2" hidden>
+        <h2 class="buoc"><span class="buoc-so">2</span>Thông tin đặt lịch</h2>
+        <div id="khung-chon" class="hop tin"></div>
+        <div class="hang">
+          <label>Số điện thoại <input id="sdt" inputmode="numeric" autocomplete="off" placeholder="0901234567"></label>
+          <button class="phu" id="gui-otp">Gửi OTP</button>
+          <label>Mã OTP <input id="otp" inputmode="numeric" autocomplete="off" style="min-width:120px;width:140px"></label>
+          <button class="phu" id="xac-thuc">Xác thực</button>
+        </div>
+        <div id="msg-otp" class="hop" hidden></div>
+
+        <div id="bn-cu" class="hop ok" hidden></div>
+        <div id="bn-moi" hidden>
+          <p class="ghi-chu" style="margin:14px 0 8px">Số điện thoại này chưa có hồ sơ. Nhập thông tin bệnh nhân:</p>
+          <div class="hang">
+            <label>Họ tên <input id="hoTen"><span class="loi-truong" data-truong="hoTen"></span></label>
+            <label>Ngày sinh <input type="date" id="ngaySinh"><span class="loi-truong" data-truong="ngaySinh"></span></label>
+            <label>Giới tính
+              <select id="gioiTinh"><option value="">-- Chọn --</option><option>Nam</option><option>Nữ</option><option>Khác</option></select>
+              <span class="loi-truong" data-truong="gioiTinh"></span>
+            </label>
+          </div>
+        </div>
+        <div id="phan-ly-do" hidden style="margin-top:14px">
+          <label>Lý do khám (không bắt buộc) <textarea id="lyDo" maxlength="600" placeholder="Triệu chứng hoặc điều bạn muốn bác sĩ biết trước"></textarea><span class="loi-truong" data-truong="lyDo"></span></label>
+          <div class="hang" style="justify-content:flex-end;margin-top:12px"><button id="dat">Đặt lịch</button></div>
+        </div>
+      </section>
     </div>
-  </div>
 
-  <div id="kq" class="hop" hidden></div>
-
-  <div class="the" id="the-khung" hidden>
-    <h2 id="tieu-de-khung">Khung giờ</h2>
-    <div id="luoi" class="luoi-khung"></div>
-    <p class="ghi-chu">Còn chỗ: bấm để chọn · Hết chỗ: đã đủ số bệnh nhân · Ngoài thời hạn đặt: cách hiện tại dưới 24 giờ hoặc quá 14 ngày.</p>
-  </div>
-
-  <div class="the" id="buoc2" hidden>
-    <h2>2. Thông tin đặt lịch</h2>
-    <div id="khung-chon" class="hop tin"></div>
-    <div class="hang">
-      <label>Số điện thoại <input id="sdt" inputmode="numeric" autocomplete="off"></label>
-      <button class="phu" id="gui-otp">Gửi OTP</button>
-      <label>Mã OTP <input id="otp" inputmode="numeric" autocomplete="off"></label>
-      <button class="phu" id="xac-thuc">Xác thực</button>
-    </div>
-    <div id="msg-otp" class="hop" hidden></div>
-
-    <div id="bn-cu" class="hop ok" hidden></div>
-    <div id="bn-moi" hidden>
-      <p class="ghi-chu">Bệnh nhân mới – vui lòng nhập thông tin:</p>
-      <div class="hang">
-        <label>Họ tên <input id="hoTen"><span class="loi-truong" data-truong="hoTen"></span></label>
-        <label>Ngày sinh <input type="date" id="ngaySinh"><span class="loi-truong" data-truong="ngaySinh"></span></label>
-        <label>Giới tính
-          <select id="gioiTinh"><option value="">-- Chọn --</option><option>Nam</option><option>Nữ</option><option>Khác</option></select>
-          <span class="loi-truong" data-truong="gioiTinh"></span>
-        </label>
+    <aside>
+      <div class="phieu" id="phieu">
+        <div class="phieu-dau"><small id="phieu-nhan">Phiếu hẹn</small><strong id="phieu-ma">Chưa đặt</strong></div>
+        <div class="phieu-rang" aria-hidden="true"></div>
+        <div class="phieu-than"><dl id="phieu-ds"></dl></div>
       </div>
-    </div>
-    <div id="phan-ly-do" hidden style="margin-top:10px">
-      <label>Lý do khám (không bắt buộc) <textarea id="lyDo" maxlength="600"></textarea><span class="loi-truong" data-truong="lyDo"></span></label>
-      <p><button id="dat">Đặt lịch</button></p>
-    </div>
+      <p class="ghi-chu" style="margin:10px 4px">Hủy lịch được trước giờ khám ít nhất 24 giờ, tại mục Lịch hẹn của tôi.</p>
+    </aside>
   </div>
 </main>
 <script>
 let khungChon = null;     // { ma_khung_gio, gio_bat_dau, ... }
 let daXacThuc = false;
+let danhMuc = null;
+let ngayHeThong = null;   // YYYY-MM-DD theo dong ho he thong
+
+function veHieuPhieu(ketQua) {
+  const bs = danhMuc && danhMuc.bacSi.find((b) => b.ma_bac_si === $('#bs').value);
+  const o = (v) => (v ? esc(v) : '<span class="trong-rong">Chưa chọn</span>');
+  const dong = ketQua ? [
+    ['Bệnh nhân', esc(ketQua.ten_benh_nhan)], ['Bác sĩ', esc(ketQua.ten_bac_si)], ['Chuyên khoa', esc(ketQua.chuyen_khoa)],
+    ['Ngày', ngayVN(ketQua.ngay_kham)], ['Giờ', `${ketQua.gio_bat_dau}–${ketQua.gio_ket_thuc}`], ['Phòng', esc(ketQua.phong)],
+    ['Hình thức', esc(ketQua.hinh_thuc_kham)], ['Trạng thái', esc(ketQua.trang_thai_lich)],
+  ] : [
+    ['Bác sĩ', o(bs && bs.ho_ten)], ['Chuyên khoa', o(bs && bs.chuyen_khoa)], ['Ngày', o($('#ngay').value && ngayVN($('#ngay').value))],
+    ['Giờ', o(khungChon && `${khungChon.gio_bat_dau}–${khungChon.gio_ket_thuc}`)], ['Phòng', o(bs && bs.phong)], ['Hình thức', 'Tại phòng khám'],
+  ];
+  $('#phieu-ds').innerHTML = dong.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
+  $('#phieu').classList.toggle('da-dat', !!ketQua);
+  $('#phieu-nhan').textContent = ketQua ? 'Đã đặt lịch – mã lịch' : 'Phiếu hẹn';
+  $('#phieu-ma').textContent = ketQua ? ketQua.ma_code_lich : 'Chưa đặt';
+}
 
 function datLaiXacThuc() {
   daXacThuc = false;
@@ -73,34 +115,65 @@ function datLaiXacThuc() {
   document.querySelectorAll('.loi-truong').forEach((e) => (e.textContent = ''));
 }
 
+function veDaiNgay() {
+  if (!ngayHeThong) return;
+  const html = [];
+  for (let i = 0; i <= 14; i++) {
+    const d = new Date(ngayHeThong + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + i);
+    const ymd = d.toISOString().slice(0, 10);
+    const thu = THU[d.getUTCDay()];
+    html.push(`<button type="button" class="ngay ${thu === 'CN' ? 'cn' : ''} ${ymd === $('#ngay').value ? 'dang-chon' : ''}" data-ngay="${ymd}"
+      aria-label="${thu} ${ngayVN(ymd)}"><small>${thu}</small><b>${d.getUTCDate()}</b><small>Th${d.getUTCMonth() + 1}</small></button>`);
+  }
+  $('#dai-ngay').innerHTML = html.join('');
+  $('#dai-ngay').querySelectorAll('.ngay').forEach((b) => (b.onclick = () => {
+    $('#ngay').value = b.dataset.ngay; veDaiNgay(); veHieuPhieu();
+    if ($('#bs').value) $('#xem').click();
+  }));
+}
+
 async function xemKhung() {
   const bs = $('#bs').value, ngay = $('#ngay').value;
   if (!bs || !ngay) { hopThongBao($('#kq'), 'loi', 'Vui lòng chọn bác sĩ và ngày khám'); return; }
   const tenBs = $('#bs').selectedOptions[0].textContent;
+  const bsTT = danhMuc.bacSi.find((b) => b.ma_bac_si === bs);
   const d = await api('GET', `/api/khung-gio?bacSi=${encodeURIComponent(bs)}&ngay=${encodeURIComponent(ngay)}`);
   $('#the-khung').hidden = false;
-  $('#tieu-de-khung').textContent = `Khung giờ của ${tenBs} – ngày ${ngayVN(ngay)}`;
+  $('#tieu-de-khung').textContent = `Khung giờ ngày ${ngayVN(ngay)}`;
+  $('#bac-si-tt').innerHTML = `<div class="bac-si-tt"><span class="anh-dai-dien" aria-hidden="true">${chuDau(bsTT.ho_ten)}</span>
+    <div><b>BS ${esc(bsTT.ho_ten)}</b><div class="ghi-chu">${esc(bsTT.chuyen_khoa)}, phòng ${esc(bsTT.phong)}</div></div></div>`;
   if (!d.lamViec) {
-    $('#luoi').innerHTML = '<div class="hop loi">Bác sĩ không làm việc vào ngày này</div>';
+    $('#luoi').innerHTML = '<div class="hop loi"><b>Bác sĩ không làm việc vào ngày này</b><br>Chọn ngày khác hoặc bác sĩ khác cùng chuyên khoa.</div>';
     return;
   }
   const lop = { 'Còn chỗ': 'con-cho', 'Hết chỗ': 'het-cho', 'Ngoài thời hạn đặt': 'ngoai-han' };
-  $('#luoi').innerHTML = d.khung.map((k) => `
-    <button class="khung ${lop[k.trang_thai]} ${khungChon && khungChon.ma_khung_gio === k.ma_khung_gio ? 'dang-chon' : ''}"
-      data-id="${k.ma_khung_gio}" ${k.trang_thai === 'Còn chỗ' ? '' : 'disabled'}>
-      <b>${k.gio_bat_dau}</b>${k.trang_thai}</button>`).join('');
+  const nut = (k) => `<button class="khung ${lop[k.trang_thai]} ${khungChon && khungChon.ma_khung_gio === k.ma_khung_gio ? 'dang-chon' : ''}"
+      data-id="${k.ma_khung_gio}" ${k.trang_thai === 'Còn chỗ' ? '' : 'disabled'}><b>${k.gio_bat_dau}</b>${k.trang_thai}</button>`;
+  const conCho = d.khung.filter((k) => k.trang_thai === 'Còn chỗ').length;
+  $('#tieu-de-khung').textContent = `Khung giờ ngày ${ngayVN(ngay)}: còn ${conCho}/${d.khung.length} khung`;
+  $('#luoi').innerHTML = ['Ca sáng', 'Ca chiều'].map((ca) => {
+    const ds = d.khung.filter((k) => k.ca_lam_viec === ca);
+    return ds.length ? `<div class="ca"><h3>${ca}</h3><div class="luoi-khung">${ds.map(nut).join('')}</div></div>` : '';
+  }).join('');
   $('#luoi').querySelectorAll('button.khung').forEach((b) => (b.onclick = () => {
     khungChon = { ...d.khung.find((k) => k.ma_khung_gio === +b.dataset.id), tenBs, ngay };
     $('#luoi').querySelectorAll('.dang-chon').forEach((x) => x.classList.remove('dang-chon'));
     b.classList.add('dang-chon');
     $('#buoc2').hidden = false;
-    $('#khung-chon').innerHTML = `Khung đã chọn: <b>${esc(tenBs)}</b> · ${ngayVN(ngay)} · <b>${k2(khungChon)}</b> · Tại phòng khám`;
+    $('#khung-chon').innerHTML = `Khung đã chọn: <b>${esc(tenBs)}</b>, ngày ${ngayVN(ngay)}, <b>${khungChon.gio_bat_dau}–${khungChon.gio_ket_thuc}</b>, tại phòng khám`;
     hopThongBao($('#kq'), '', '');
+    veHieuPhieu();
+    $('#buoc2').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest' });
   }));
 }
-const k2 = (k) => `${k.gio_bat_dau}–${k.gio_ket_thuc}`;
 
-$('#xem').onclick = () => { khungChon = null; $('#buoc2').hidden = true; hopThongBao($('#kq'), '', ''); xemKhung().catch((e) => hopThongBao($('#kq'), 'loi', esc(e.message))); };
+$('#xem').onclick = () => {
+  khungChon = null; $('#buoc2').hidden = true; hopThongBao($('#kq'), '', ''); veHieuPhieu();
+  xemKhung().catch((e) => hopThongBao($('#kq'), 'loi', esc(e.message)));
+};
+$('#ngay').onchange = () => { veDaiNgay(); veHieuPhieu(); };
+$('#bs').addEventListener('change', () => veHieuPhieu());
+$('#ck').addEventListener('change', () => setTimeout(veHieuPhieu));
 
 $('#sdt').oninput = datLaiXacThuc;
 $('#gui-otp').onclick = async () => {
@@ -118,7 +191,7 @@ $('#xac-thuc').onclick = async () => {
     hopThongBao($('#msg-otp'), 'ok', 'Xác thực thành công');
     if (r.benhNhan) {
       const b = r.benhNhan;
-      hopThongBao($('#bn-cu'), 'ok', `Bệnh nhân cũ: <b>${esc(b.ho_ten)}</b> · ${ngayVN(b.ngay_sinh)} · ${esc(b.gioi_tinh)}`);
+      hopThongBao($('#bn-cu'), 'ok', `Bệnh nhân cũ: <b>${esc(b.ho_ten)}</b>, sinh ${ngayVN(b.ngay_sinh)}, ${esc(b.gioi_tinh)}`);
     } else {
       $('#bn-moi').hidden = false;
     }
@@ -136,12 +209,12 @@ $('#dat').onclick = async () => {
   if (!$('#bn-moi').hidden) Object.assign(body, { hoTen: $('#hoTen').value, ngaySinh: $('#ngaySinh').value, gioiTinh: $('#gioiTinh').value });
   try {
     const { lich: l } = await api('POST', '/api/dat-lich', body);
-    hopThongBao($('#kq'), 'ok', `<b>Đặt lịch thành công.</b> Mã lịch: <b>${esc(l.ma_code_lich)}</b> · Trạng thái: ${esc(l.trang_thai_lich)}<br>
-      Bác sĩ: ${esc(l.ten_bac_si)} · Chuyên khoa: ${esc(l.chuyen_khoa)} · Hình thức: ${esc(l.hinh_thuc_kham)}<br>
-      Thời gian: ${ngayVN(l.ngay_kham)} ${l.gio_bat_dau} · Phòng ${esc(l.phong)} · Bệnh nhân: ${esc(l.ten_benh_nhan)}`);
+    hopThongBao($('#kq'), 'ok', `<b>Đặt lịch thành công.</b> Mã lịch: <b>${esc(l.ma_code_lich)}</b>, trạng thái ${esc(l.trang_thai_lich)}.<br>
+      Bác sĩ ${esc(l.ten_bac_si)}, ${esc(l.chuyen_khoa)}, ${esc(l.hinh_thuc_kham)}, ${ngayVN(l.ngay_kham)} ${l.gio_bat_dau}, phòng ${esc(l.phong)}. Bệnh nhân: ${esc(l.ten_benh_nhan)}.`);
     $('#buoc2').hidden = true; khungChon = null;
     ['#sdt', '#otp', '#hoTen', '#ngaySinh', '#lyDo'].forEach((s) => ($(s).value = '')); $('#gioiTinh').value = '';
     hopThongBao($('#msg-otp'), '', ''); datLaiXacThuc();
+    veHieuPhieu(l);
     await xemKhung();
   } catch (e) {
     hopThongBao($('#kq'), 'loi', esc(e.message));
@@ -149,14 +222,19 @@ $('#dat').onclick = async () => {
       const el = document.querySelector(`.loi-truong[data-truong="${k}"]`); if (el) el.textContent = v;
     }
     if (['HET_CHO', 'THOI_HAN_DAT', 'KHONG_LAM_VIEC'].includes(e.maLoi)) {   // SC-02 buoc 4: tai lai danh sach khung
-      $('#buoc2').hidden = true; khungChon = null;
+      $('#buoc2').hidden = true; khungChon = null; veHieuPhieu();
       await xemKhung().catch(() => {});
     }
   }
   capNhatDauTrang();
 };
 
-napChonBacSi($('#ck'), $('#bs'));
+(async () => {
+  danhMuc = await napChonBacSi($('#ck'), $('#bs'));
+  const info = await api('GET', '/api/info');
+  ngayHeThong = info.dongHo.slice(0, 10);
+  veDaiNgay(); veHieuPhieu();
+})();
 </script>
 </body>
 </html>

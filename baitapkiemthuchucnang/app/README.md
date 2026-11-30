@@ -23,6 +23,7 @@ Mở http://localhost:3000. Lần chạy đầu, app tự tạo cơ sở dữ li
 | Phiên bản | Ngày | Thay đổi |
 |---|---|---|
 | 1.0.0 | 10/11/2026 | Bản đầu tiên theo Đặc tả v1.0 |
+| 1.1.0 | 10/11/2026 | Làm lại giao diện theo quy ước màu BT08 (font Be Vietnam Pro, lưới khung theo ca, dải chọn ngày, phiếu hẹn). Không đổi nghiệp vụ, API, tên nút và thông báo dùng trong test case |
 
 ## Reset dữ liệu mẫu
 

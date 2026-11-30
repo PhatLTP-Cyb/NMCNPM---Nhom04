@@ -40,15 +40,25 @@ async function capNhatDauTrang() {
   } catch { return null; }
 }
 
+// Font Be Vietnam Pro (du dau tieng Viet).
+document.head.insertAdjacentHTML('beforeend',
+  '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>' +
+  '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">');
+
 function veDauTrang() {
-  const nav = TRANG.map(([href, ten]) =>
-    `<a href="${href}" class="${location.pathname === href ? 'dang-o' : ''}">${ten}</a>`).join('');
+  const lien = ([href, ten]) => `<a href="${href}" class="${location.pathname === href ? 'dang-o' : ''}"${location.pathname === href ? ' aria-current="page"' : ''}>${ten}</a>`;
+  // Nhom theo vai: benh nhan | phong kham | kiem thu
+  const nav = [TRANG.slice(0, 2), TRANG.slice(2, 4), TRANG.slice(4)].map((n) => n.map(lien).join('')).join('<span class="tach" aria-hidden="true"></span>');
   document.body.insertAdjacentHTML('afterbegin', `
-    <header class="dau-trang">
-      <a class="logo" href="/">Phòng khám An Tâm</a>
-      <nav>${nav}</nav>
-      <div class="phien-ban">Phiên bản app <b id="phien-ban">…</b> · Đồng hồ hệ thống: <b id="dong-ho">…</b></div>
-    </header>`);
+    <header class="dau-trang"><div class="trong">
+      <a class="logo" href="/"><span class="logo-dau" aria-hidden="true">
+        <svg viewBox="0 0 20 20"><path d="M8 3h4v5h5v4h-5v5H8v-5H3V8h5z" fill="#fff"/></svg></span>Phòng khám An Tâm</a>
+      <div class="moi-truong">
+        <span>Phiên bản app <b id="phien-ban">…</b></span>
+        <span>Đồng hồ hệ thống: <b id="dong-ho">…</b></span>
+      </div>
+      <nav aria-label="Chức năng">${nav}</nav>
+    </div></header>`);
   capNhatDauTrang();
 }
 
@@ -68,3 +78,7 @@ async function napChonBacSi(selCk, selBs, coTatCaCk = true) {
 }
 
 document.addEventListener('DOMContentLoaded', veDauTrang);
+
+// Chu cai dau cua ten (anh dai dien bac si).
+const chuDau = (ten) => String(ten || '').trim().split(/\s+/).slice(-1)[0].charAt(0).toUpperCase();
+const THU = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];

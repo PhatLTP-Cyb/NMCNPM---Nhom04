@@ -104,7 +104,7 @@ Dữ liệu mẫu chi tiết: mục 7 của đặc tả. OTP giả lập: `12345
 4. *Trạng thái dữ liệu*: xem số bệnh nhân và bảng Lịch hẹn.
 
 **Kết quả mong đợi**
-- Bước 2: hiện "Bệnh nhân cũ: Lê Văn Cường · 03/01/1978 · Nam"; không có ô nhập Họ tên, Ngày sinh, Giới tính.
+- Bước 2: hiện "Bệnh nhân cũ" kèm họ tên Lê Văn Cường, ngày sinh 03/01/1978, giới tính Nam; không có ô nhập Họ tên, Ngày sinh, Giới tính.
 - Bước 3: đặt thành công, mã LH000005.
 - Bước 4: số bệnh nhân vẫn **3**; LH000005 thuộc BN03; BN03 có 2 lịch "Đã xác nhận" (LH000004, LH000005).
 
@@ -593,30 +593,30 @@ Dữ liệu mẫu chi tiết: mục 7 của đặc tả. OTP giả lập: `12345
 
 | Test case | Lần | Phiên bản app | Môi trường | Người thực hiện | Ngày | Kết quả thực tế | Trạng thái | Mã lỗi | Minh chứng (clip @ mốc / ảnh) |
 |---|---|---|---|---|---|---|---|---|---|
-| TC-D01 | 1 | | | | | | Chưa chạy | | |
-| TC-D02 | 1 | | | | | | Chưa chạy | | |
-| TC-D03 | 1 | | | | | | Chưa chạy | | |
-| TC-D04 | 1 | | | | | | Chưa chạy | | |
-| TC-D05 | 1 | | | | | | Chưa chạy | | |
-| TC-D06 | 1 | | | | | | Chưa chạy | | |
-| TC-D07 | 1 | | | | | | Chưa chạy | | |
-| TC-D08 | 1 | | | | | | Chưa chạy | | |
-| TC-D09 | 1 | | | | | | Chưa chạy | | |
-| TC-D10 | 1 | | | | | | Chưa chạy | | |
-| TC-D11 | 1 | | | | | | Chưa chạy | | |
-| TC-D12 | 1 | | | | | | Chưa chạy | | |
-| TC-D13 | 1 | | | | | | Chưa chạy | | |
-| TC-D14 | 1 | | | | | | Chưa chạy | | |
-| TC-H01 | 1 | | | | | | Chưa chạy | | |
-| TC-H02 | 1 | | | | | | Chưa chạy | | |
-| TC-H03 | 1 | | | | | | Chưa chạy | | |
-| TC-H04 | 1 | | | | | | Chưa chạy | | |
-| TC-H05 | 1 | | | | | | Chưa chạy | | |
-| TC-H06 | 1 | | | | | | Chưa chạy | | |
-| TC-H07 | 1 | | | | | | Chưa chạy | | |
-| TC-LQ01 | 1 | | | | | | Chưa chạy | | |
-| TC-LQ02 | 1 | | | | | | Chưa chạy | | |
-| TC-LQ03 | 1 | | | | | | Chưa chạy | | |
+| TC-D01 | 1 | 1.1.0 | Windows 11, Chrome 157, Node 24.15.0 | Kịch bản tự động (Playwright) | 10/11/2026 | B2: 09:00 "Còn chỗ". B3: hiện ô nhập thông tin bệnh nhân mới, không có "Bệnh nhân cũ". B4: đặt thành công LH000005, "Đã xác nhận", BS Đỗ Thanh Tâm, Da liễu, Tại phòng khám, 19/11/2026 09:00. B5: 1 lịch 09:00 · LH000005 · Phạm Thị Dung. B6: 1 thông báo "Xác nhận đặt lịch" của LH000005, đủ nội dung. B7: bệnh nhân 4, lịch hẹn 5, thông báo 6. B8: 09:00 "Hết chỗ" | Đạt | | [`BT09_Nhom04_Clip1_TC-D01_v1.1.0.mp4`](https://drive.google.com/file/d/1JxN_1YRIebXdRlBoCcXeaMTBb1fVF_CA/view?usp=sharing): R0 @ 00:14 · B1 @ 00:30 · B2 @ 00:42 · B3 @ 00:46 · B4 @ 01:00 · B5 @ 01:22 · B6 @ 01:38 · B7 @ 01:50 · B8 @ 01:58 · kết luận @ 02:12 |
+| TC-D02 | 1 | 1.1.0 | Windows 11, Chrome 157, Node 24.15.0 | Kịch bản tự động (Playwright) | 11/11/2026 | B2: hiện "Bệnh nhân cũ: Lê Văn Cường, sinh 03/01/1978, Nam", không có ô nhập thông tin. B3: đặt thành công LH000005. B4: bệnh nhân vẫn 3; LH000004, LH000005 của Lê Văn Cường đều "Đã xác nhận" | Đạt | | Ảnh `minh-chung/TC-D02_01.jpg` … `_03.jpg`; chi tiết: `minh-chung/BT09_Nhom04_LanChay1_ChiTiet.md` |
+| TC-D03 | 1 | 1.1.0 | Windows 11, Chrome 157, Node 24.15.0 | Kịch bản tự động (Playwright) | 11/11/2026 | B2: báo "Họ tên là bắt buộc; Ngày sinh là bắt buộc; Giới tính là bắt buộc", không có mã lịch. B3: chỉ báo "Giới tính là bắt buộc". B4: chỉ báo "Họ tên là bắt buộc". B5: bệnh nhân 3, lịch hẹn 4, thông báo 5. B6: đặt thành công LH000005; bệnh nhân 4 | Đạt | | Ảnh `minh-chung/TC-D03_01.jpg` … `_06.jpg`; chi tiết: `minh-chung/BT09_Nhom04_LanChay1_ChiTiet.md` |
+| TC-D04 | 1 | 1.1.0 | Windows 11, Chrome 157, Node 24.15.0 | Kịch bản tự động (Playwright) | 11/11/2026 | B1, B2: báo "Số điện thoại phải gồm 10 chữ số và bắt đầu bằng 0", không hiện mã OTP. B4: báo "Ngày sinh không được sau ngày hiện tại". B5: báo "Họ tên phải từ 2 đến 100 ký tự". B6: bệnh nhân 3, lịch hẹn 4, thông báo 5 | Đạt | | Ảnh `minh-chung/TC-D04_01.jpg` … `_06.jpg`; chi tiết: `minh-chung/BT09_Nhom04_LanChay1_ChiTiet.md` |
+| TC-D05 | 1 | 1.1.0 | Windows 11, Chrome 157, Node 24.15.0 | Kịch bản tự động (Playwright) | 11/11/2026 | B1: báo "Mã OTP không đúng". B2: không hiện "Bệnh nhân cũ", không có nút Đặt lịch. B3: lịch hẹn 4 | Đạt | | Ảnh `minh-chung/TC-D05_01.jpg` … `_03.jpg`; chi tiết: `minh-chung/BT09_Nhom04_LanChay1_ChiTiet.md` |
+| TC-D06 | 1 | 1.1.0 | Windows 11, Chrome 157, Node 24.15.0 | Kịch bản tự động (Playwright) | 11/11/2026 | B1, B2: 12 khung, 08:00 "Hết chỗ", 11 khung "Còn chỗ". B3: 12/12 khung "Ngoài thời hạn đặt", đều không bấm được. B4: 12/12 khung "Còn chỗ" (có 09:00) | Đạt | | Ảnh `minh-chung/TC-D06_01.jpg` … `_04.jpg`; chi tiết: `minh-chung/BT09_Nhom04_LanChay1_ChiTiet.md` |
+| TC-D07 | 1 | 1.1.0 | Windows 11, Chrome 157, Node 24.15.0 | Kịch bản tự động (Playwright) | 11/11/2026 | B1: báo "Bác sĩ không làm việc vào ngày này", không có khung nào. B2: 12 khung "Còn chỗ". B3: báo "Bác sĩ không làm việc vào ngày này" | Đạt | | Ảnh `minh-chung/TC-D07_01.jpg` … `_03.jpg`; chi tiết: `minh-chung/BT09_Nhom04_LanChay1_ChiTiet.md` |
+| TC-D08 | 1 | 1.1.0 | Windows 11, Chrome 157, Node 24.15.0 | Kịch bản tự động (Playwright) | 11/11/2026 | B3: tab 1 đặt thành công LH000005. B4: tab 2 báo "Khung giờ đã hết chỗ, vui lòng chọn khung khác", lưới tải lại, 08:00 "Hết chỗ", không có mã lịch. B5: 1 lịch 08:00 · LH000005 · Nguyễn Văn An. B6: lịch hẹn 5, thông báo 6 | Đạt | | Ảnh `minh-chung/TC-D08_01.jpg` … `_04.jpg`; chi tiết: `minh-chung/BT09_Nhom04_LanChay1_ChiTiet.md` |
+| TC-D09 | 1 | 1.1.0 | Windows 11, Chrome 157, Node 24.15.0 | Kịch bản tự động (Playwright) | 11/11/2026 | B2: 0977000001 thành công LH000005; 0977000002 bị từ chối "Khung giờ đã hết chỗ". B3: khung 09:00 giới hạn 1, đã đặt 1, hiệu lực 1 (Khớp). B4: 1 lịch lúc 09:00 | Đạt | | Ảnh `minh-chung/TC-D09_01.jpg` … `_03.jpg`; đầu ra lệnh `minh-chung/TC-D09_npm-run-dong-thoi.txt`; chi tiết: `minh-chung/BT09_Nhom04_LanChay1_ChiTiet.md` |
+| TC-D10 | 1 | 1.1.0 | Windows 11, Chrome 157, Node 24.15.0 | Kịch bản tự động (Playwright) | 11/11/2026 | Khung 08:00 ban đầu "Còn chỗ"; đồng hồ đổi sang 16/11/2026 08:01. B3: báo "Chỉ nhận đặt lịch trước ít nhất 24 giờ và không quá 14 ngày", không có mã lịch. B4: 08:00 "Ngoài thời hạn đặt", 08:20 "Còn chỗ". Lịch hẹn vẫn 4 | Đạt | | Ảnh `minh-chung/TC-D10_01.jpg` … `_04.jpg`; chi tiết: `minh-chung/BT09_Nhom04_LanChay1_ChiTiet.md` |
+| TC-D11 | 1 | 1.1.0 | Windows 11, Chrome 157, Node 24.15.0 | Kịch bản tự động (Playwright) | 11/11/2026 | B1: 08:00 "Còn chỗ". B2: đặt thành công LH000005, 17/11/2026 08:00 | Đạt | | Ảnh `minh-chung/TC-D11_01.jpg` … `_02.jpg`; chi tiết: `minh-chung/BT09_Nhom04_LanChay1_ChiTiet.md` |
+| TC-D12 | 1 | 1.1.0 | Windows 11, Chrome 157, Node 24.15.0 | Kịch bản tự động (Playwright) | 11/11/2026 | B1: 08:00 "Còn chỗ", 11 khung còn lại "Ngoài thời hạn đặt". B2: 12/12 khung "Ngoài thời hạn đặt". B3: đặt thành công LH000005, 30/11/2026 08:00 | Đạt | | Ảnh `minh-chung/TC-D12_01.jpg` … `_03.jpg`; chi tiết: `minh-chung/BT09_Nhom04_LanChay1_ChiTiet.md` |
+| TC-D13 | 1 | 1.1.0 | Windows 11, Chrome 157, Node 24.15.0 | Kịch bản tự động (Playwright) | 11/11/2026 | B1: báo "Bạn đã có lịch khác vào cùng thời điểm", không có mã lịch. B2: lịch hẹn 4, thông báo 5; khung BS02 18/11 08:00 vẫn "Còn chỗ" | Đạt | | Ảnh `minh-chung/TC-D13_01.jpg` … `_02.jpg`; chi tiết: `minh-chung/BT09_Nhom04_LanChay1_ChiTiet.md` |
+| TC-D14 | 1 | 1.1.0 | Windows 11, Chrome 157, Node 24.15.0 | Kịch bản tự động (Playwright) | 11/11/2026 | B1: báo "Bạn đã có lịch với bác sĩ này trong ngày"; lịch hẹn vẫn 4. B2: đặt thành công LH000005 (19/11/2026 09:00) | Đạt | | Ảnh `minh-chung/TC-D14_01.jpg` … `_02.jpg`; chi tiết: `minh-chung/BT09_Nhom04_LanChay1_ChiTiet.md` |
+| TC-H01 | 1 | 1.1.0 | Windows 11, Chrome 157, Node 24.15.0 | Kịch bản tự động (Playwright) | 10/11/2026 | B1: có LH000001 lúc 08:00. B2: LH000001 "Đã xác nhận", có nút Hủy lịch. B3: hộp xác nhận ghi LH000001 – BS Lê Minh Hoàng – 18/11/2026 08:00. B4: báo đã hủy; LH000001 "Bệnh nhân hủy", không còn nút. B5: 0 lịch. B6: 08:00 "Còn chỗ". B7: 2 thông báo ("Xác nhận đặt lịch" + "Hủy lịch bởi bệnh nhân" đủ nội dung). B8: khung 08:00 đã đặt 0, hiệu lực 0; thông báo 6 | Đạt | | [`BT09_Nhom04_Clip2_TC-H01_v1.1.0.mp4`](https://drive.google.com/file/d/1aOx4gDpgszigcEsyFs0kmGvE06bXwrT4/view?usp=sharing): R0 @ 00:14 · B1 @ 00:30 · B2 @ 00:45 · B3 @ 01:00 · B4 @ 01:08 · B5 @ 01:17 · B6 @ 01:32 · B7 @ 01:47 · B8 @ 02:00 · kết luận @ 02:21 |
+| TC-H02 | 1 | 1.1.0 | Windows 11, Chrome 157, Node 24.15.0 | Kịch bản tự động (Playwright) | 11/11/2026 | B1: hộp xác nhận đóng, không có thông báo hủy. B2: LH000001 vẫn "Đã xác nhận", còn nút Hủy lịch; thông báo 5 | Đạt | | Ảnh `minh-chung/TC-H02_01.jpg` … `_02.jpg`; chi tiết: `minh-chung/BT09_Nhom04_LanChay1_ChiTiet.md` |
+| TC-H03 | 1 | 1.1.0 | Windows 11, Chrome 157, Node 24.15.0 | Kịch bản tự động (Playwright) | 10/11/2026 | Đồng hồ đặt 16/11/2026 08:01. B1: báo "Chỉ được hủy lịch trước giờ khám ít nhất 24 giờ". B2: LH000002 vẫn "Đã xác nhận". B3: danh sách bác sĩ vẫn có LH000002 lúc 08:00. B4: chỉ 1 thông báo "Xác nhận đặt lịch", không có thông báo hủy | Đạt | | [`BT09_Nhom04_Clip3_TC-H03_v1.1.0.mp4`](https://drive.google.com/file/d/1MPx7xVx-wd3YF1Jh3yXdxGTyZlhodAQL/view?usp=sharing): R0 @ 00:14 · đặt đồng hồ @ 00:22 · B1 @ 00:40 · B2 @ 01:03 · B3 @ 01:07 · B4 @ 01:23 · kết luận @ 01:34 |
+| TC-H04 | 1 | 1.1.0 | Windows 11, Chrome 157, Node 24.15.0 | Kịch bản tự động (Playwright) | 11/11/2026 | Báo "Đã hủy lịch LH000002"; LH000002 "Bệnh nhân hủy"; thông báo 6 | Đạt | | Ảnh `minh-chung/TC-H04_01.jpg`; chi tiết: `minh-chung/BT09_Nhom04_LanChay1_ChiTiet.md` |
+| TC-H05 | 1 | 1.1.0 | Windows 11, Chrome 157, Node 24.15.0 | Kịch bản tự động (Playwright) | 11/11/2026 | Đồng hồ 18/11/2026 09:00. B1: báo "Chỉ được hủy lịch trước giờ khám ít nhất 24 giờ". B2: LH000001 vẫn "Đã xác nhận"; thông báo 5 | Đạt | | Ảnh `minh-chung/TC-H05_01.jpg` … `_02.jpg`; chi tiết: `minh-chung/BT09_Nhom04_LanChay1_ChiTiet.md` |
+| TC-H06 | 1 | 1.1.0 | Windows 11, Chrome 157, Node 24.15.0 | Kịch bản tự động (Playwright) | 11/11/2026 | 2 lịch: LH000002 "Đã xác nhận" có nút Hủy lịch; LH000003 "Bệnh nhân hủy" không có nút; không có LH000001, LH000004 | Đạt | | Ảnh `minh-chung/TC-H06_01.jpg`; chi tiết: `minh-chung/BT09_Nhom04_LanChay1_ChiTiet.md` |
+| TC-H07 | 1 | 1.1.0 | Windows 11, Chrome 157, Node 24.15.0 | Kịch bản tự động (Playwright) | 11/11/2026 | B1: báo "Mã OTP không đúng", không hiện bảng lịch. B2: báo "Không có lịch hẹn nào" | Đạt | | Ảnh `minh-chung/TC-H07_01.jpg` … `_02.jpg`; chi tiết: `minh-chung/BT09_Nhom04_LanChay1_ChiTiet.md` |
+| TC-LQ01 | 1 | 1.1.0 | Windows 11, Chrome 157, Node 24.15.0 | Kịch bản tự động (Playwright) | 11/11/2026 | B1: P1 đặt thành công LH000005. B2: 14:00 "Hết chỗ", nút bị vô hiệu. B3: LH000005 "Bệnh nhân hủy". B4: 14:00 "Còn chỗ". B5: P2 (bệnh nhân cũ Trần Thị Bình) đặt thành công LH000006. B6: 1 lịch 14:00 · LH000006 · Trần Thị Bình. B7: khung 14:00 giới hạn 1, đã đặt 1, hiệu lực 1 (Khớp); LH000005 "Bệnh nhân hủy", LH000006 "Đã xác nhận"; lịch hẹn 6, thông báo 8 | Đạt | | [`BT09_Nhom04_Clip4_TC-LQ01_v1.1.0.mp4`](https://drive.google.com/file/d/1q5_AKyhXh0WdMMaeYwvQV5lrAdn6oKRB/view?usp=sharing): R0 @ 00:14 · B1 @ 00:29 · B2 @ 01:07 · B3 @ 01:15 · B4 @ 01:34 · B5 @ 01:50 · B6 @ 02:10 · B7 @ 02:26 · kết luận @ 02:50 |
+| TC-LQ02 | 1 | 1.1.0 | Windows 11, Chrome 157, Node 24.15.0 | Kịch bản tự động (Playwright) | 11/11/2026 | B1: báo "Bạn đã có lịch với bác sĩ này trong ngày". B2: LH000001 "Bệnh nhân hủy". B3: đặt thành công LH000005. B4: 1 lịch 09:00 · LH000005 · Nguyễn Văn An; thông báo 7 | Đạt | | Ảnh `minh-chung/TC-LQ02_01.jpg` … `_04.jpg`; chi tiết: `minh-chung/BT09_Nhom04_LanChay1_ChiTiet.md` |
+| TC-LQ03 | 1 | 1.1.0 | Windows 11, Chrome 157, Node 24.15.0 | Kịch bản tự động (Playwright) | 11/11/2026 | B1: đặt thành công LH000005. B3 (đồng hồ 17/11/2026 14:01): báo "Chỉ được hủy lịch trước giờ khám ít nhất 24 giờ", LH000005 vẫn "Đã xác nhận". B4 (đồng hồ 17/11/2026 14:00): hủy thành công, LH000005 "Bệnh nhân hủy" | Đạt | | Ảnh `minh-chung/TC-LQ03_01.jpg` … `_03.jpg`; chi tiết: `minh-chung/BT09_Nhom04_LanChay1_ChiTiet.md` |
 
 **Gợi ý ca quay clip (mục 04 đề bài):** TC-D01 (thành công CN-1), TC-H01 (thành công CN-2), TC-H03 hoặc TC-D08 (ngoại lệ), TC-LQ01 (liên quan cả hai). Mỗi ca trong clip: hiện mã TC, phiên bản app và kết quả mong đợi → trạng thái ban đầu ở *Trạng thái dữ liệu* → các bước → kết quả thực tế và dữ liệu → kết luận.
 
