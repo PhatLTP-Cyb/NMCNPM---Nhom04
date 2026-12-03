@@ -1,0 +1,24 @@
+# VeriCite — Bộ dữ liệu kiểm thử chuẩn 120 trích dẫn (Tệp 6/6: bo_chuan_06.txt)
+# Số lượng: 20 trích dẫn (10 trích dẫn thật, 10 trích dẫn bịa/sai lệch) — phục vụ TC35 (NFR-02) và TC34 (NFR-01)
+# Lưu ý: Đối chiếu nhãn chuẩn tại tệp bo_chuan_ground_truth.csv
+
+[1] Lewis, P., Perez, E., Piktus, A., Petroni, F., Karpukhin, V., Goyal, N., ... & Kiela, D. (2020). Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks. Advances in Neural Information Processing Systems (NeurIPS), 33, 9459-9474.
+[2] Zimmermann, H., & Rossi, F. (2021). Recursive Token Grounding for Eliminating Reference Fabrication in Neural Summarizers. European Review of Applied Language Modeling, 9(4), 310-328.
+[3] Krizhevsky, A., Sutskever, I., & Hinton, G. E. (2012). ImageNet Classification with Deep Convolutional Neural Networks. Advances in Neural Information Processing Systems (NeurIPS), 25, 1097-1105.
+[4] Vu, M. K., & Hoang, N. A. (2024). Deterministic Sub-String Alignment for Detecting Paraphrased Hallucinations in Vietnamese PDFs. ASEAN Transactions on Software & Knowledge Systems, 12(1), 90-108.
+[5] Touvron, H., Lavril, T., Izacard, G., Martinet, X., Lachaux, M.-A., Lacroix, T., ... & Lample, G. (2023). LLaMA: Open and Efficient Foundation Language Models. arXiv preprint arXiv:2302.13971.
+[6] Dean, J., & Barroso, L. A. (2023). High-Throughput Caching Architectures for Academic Graph Verification. Proceedings of ACM SOSP 2023, 210-224.
+[7] Thorne, J., Vlachos, A., Christodoulopoulos, C., & Mittal, A. (2018). FEVER: a Large-scale Dataset for Fact Extraction and VERification. Proceedings of NAACL-HLT 2018, 809-819. https://doi.org/10.18653/v1/N18-1074
+[8] Parnas, D. L., & Meyer, B. (2020). Formal Contracts for Deterministic Verification Pipelines. ACM Computing Surveys, 53(4), 1-29.
+[9] Codd, E. F. (1970). A relational model of data for large shared data banks. Communications of the ACM, 13(6), 377-387. https://doi.org/10.1145/362384.362685
+[10] Ji, Z., Lee, N., Frieske, R., Yu, T., Su, D., Xu, Y., & Fung, P. (2021). Survey of Hallucination in Natural Language Generation. ACM Computing Surveys, 55(12), 1-38. https://doi.org/10.1145/3571730
+[11] Breiman, L. (2001). Random Forests. Machine Learning, 45(1), 5-32. https://doi.org/10.1023/A:1010933404324
+[12] Radford, A., Shazeer, N., & Polosukhin, I. (2017). Attention is all you need. Advances in Neural Information Processing Systems (NeurIPS), 30, 5998-6008.
+[13] Dosovitskiy, A., Beyer, L., Kolesnikov, A., Weissenborn, D., Zhai, X., Unterthiner, T., ... & Houlsby, N. (2021). An Image is Worth 16x16 Words: Transformers for Image Recognition at Scale. Proceedings of ICLR 2021.
+[14] Sutskever, I., & Dean, J. (2023). SelfCheckGPT: Zero-Resource Black-Box Hallucination Detection for Generative Large Language Models. Proceedings of EMNLP 2023, 9004-9017. https://doi.org/10.18653/v1/2023.emnlp-main.557
+[15] Lê Minh Hoàng. (2002). Giải thuật và Lập trình. Nhà xuất bản Đại học Sư phạm.
+[16] Farquhar, S., Kossen, J., Kuhn, L., & Gal, Y. (2024). Detecting hallucinations in large language models using semantic entropy. Science, 384(6695), 625-630. https://doi.org/10.1038/s41586-024-07421-0
+[17] Nguyễn Kim Anh. (2012). Nguyên lý Hệ quản trị Cơ sở dữ liệu. Nhà xuất bản Bách khoa Hà Nội.
+[18] Devlin, J., Chang, M.-W., Lee, K., & Toutanova, K. (2019). BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding. NAACL 2019. https://doi.org/10.1109/CVPR.2016.90
+[19] Nguyễn Xuân Huy. (2011). Sáng tạo trong thuật toán và lập trình (Tập 1). Nhà xuất bản Thông tin và Truyền thông.
+[20] Thorne, J., Vlachos, A., Christodoulopoulos, C., & Mittal, A. (2018). FEVER: a Large-scale Dataset for Fact Extraction and VERification. NAACL 2018. https://doi.org/10.1093/mind/LIX.236.433
