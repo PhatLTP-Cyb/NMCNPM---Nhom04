@@ -96,10 +96,10 @@ Mỗi giả định có một người **đề xuất phương án** (đọc l�
 
 | Hạng mục | Người chính | Người hỗ trợ | Đầu ra | Hạn / Đã xong |
 |---|---|---|---|---|
-| Mục 3.4: rà danh sách API (tên, phương thức, quyền) | Vương Hữu Khang | Lê Tấn Phát | Danh sách sửa | ____ |
-| Mục 4.1–4.2.2: ERD và đặc tả 16 bảng; đối chiếu kiểu liệt kê trạng thái với 4 sơ đồ trạng thái PA02 | Vương Hữu Khang | Lê Tấn Phát (rà chéo) | Danh sách sửa; nếu đổi bảng thì sửa `nguon_so_do/schema.py` rồi vẽ lại | ____ |
-| Mục 4.2.3–4.2.6: JSONB, kho tệp, Redis, dữ liệu khởi tạo (mã lý do, hạn mức mặc định) | Vương Hữu Khang | — | Danh sách sửa | ____ |
-| Đề xuất phương án GĐ-03, GĐ-04, GĐ-05, GĐ-06 | Vương Hữu Khang | — | Ý kiến gửi Phát | ____ |
+| Mục 3.4: rà danh sách API (tên, phương thức, quyền) | Vương Hữu Khang | Lê Tấn Phát | Danh sách sửa (`PA03/PA03_PhanCuaKhang_ThietKe.md`) | Đã xong (03/12/2026) |
+| Mục 4.1–4.2.2: ERD và đặc tả 16 bảng; đối chiếu kiểu liệt kê trạng thái với 4 sơ đồ trạng thái PA02 | Vương Hữu Khang | Lê Tấn Phát (rà chéo) | Danh sách sửa, `PA03_Nhom04_ERD_16Bang.drawio/.png`, `PA03_Nhom04_Schema_PostgreSQL16.sql` | Đã xong (03/12/2026) |
+| Mục 4.2.3–4.2.6: JSONB, kho tệp, Redis, dữ liệu khởi tạo (mã lý do, hạn mức mặc định) | Vương Hữu Khang | — | Danh sách sửa (`PA03/PA03_PhanCuaKhang_ThietKe.md`) | Đã xong (03/12/2026) |
+| Đề xuất phương án GĐ-03, GĐ-04, GĐ-05, GĐ-06 | Vương Hữu Khang | — | Ý kiến gửi Phát (`PA03/PA03_PhanCuaKhang_ThietKe.md`) | Đã xong (03/12/2026) |
 
 ---
 
