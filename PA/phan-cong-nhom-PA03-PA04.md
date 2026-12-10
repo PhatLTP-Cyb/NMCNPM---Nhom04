@@ -111,7 +111,7 @@ Mỗi giả định có một người **đề xuất phương án** (đọc l�
 |---|---|---|---|---|
 | 2.1–2.3 mục tiêu, phạm vi, chiến lược; 2.10 sản phẩm bàn giao | Lê Tấn Phát | — | Danh sách sửa | ____ |
 | 2.8 phân công và lịch: thay bảng hiện có bằng phân công ở mục 3.2 dưới đây, đổi "Tuần 1–4" sang ngày thật | Lê Tấn Phát | — | Mục 2.8 bản chốt | ____ |
-| 2.4 môi trường, 2.5 dữ liệu kiểm thử, 2.6 tiêu chí bắt đầu, kết thúc | Vương Hữu Khang | — | Danh sách sửa; chốt công cụ (pytest, Playwright, k6…) | ____ |
+| 2.4 môi trường, 2.5 dữ liệu kiểm thử, 2.6 tiêu chí bắt đầu, kết thúc | Vương Hữu Khang | — | Danh sách sửa; chốt công cụ (`PA04/PA04_PhanCuaKhang_KiemThu.md`) | Đã xong (03/12/2026) |
 | 2.7 mức độ nghiêm trọng lỗi, 2.9 rủi ro | Tạ Quang Mạnh | — | Danh sách sửa | ____ |
 | Phụ lục A ma trận phủ: cập nhật nếu test case đổi | Lê Tấn Phát | — | Mỗi FR, NFR có ít nhất một test case | ____ |
 | Phụ lục B: gom câu trả lời của 4 câu hỏi (xem 3.3), xóa giả định đã chốt | Lê Tấn Phát | Cả nhóm | Phụ lục B bản chốt | ____ |
@@ -136,8 +136,8 @@ Mỗi người rà test case của mình (bước, dữ liệu, kết quả mong
 |---|---|---|---|
 | Tra lại trên CrossRef, Semantic Scholar, OpenAlex để chắc trích dẫn bịa trong TC16 không tồn tại | Lâm Duy Minh | Ghi chú kết quả tra | ____ |
 | Tra lại trích dẫn bịa trong TC30 | Tạ Quang Mạnh | Ghi chú kết quả tra | ____ |
-| Chuẩn bị bộ 120 trích dẫn (60 thật, 60 bịa) cho TC35 | Vương Hữu Khang | 6 tệp `bo_chuan_01…06.txt` | ____ |
-| Tuyển 10 sinh viên chưa dùng VeriCite cho UAT (TC40) | Vương Hữu Khang | Danh sách, phiếu khảo sát | ____ |
+| Chuẩn bị bộ 120 trích dẫn (60 thật, 60 bịa) cho TC35 | Vương Hữu Khang | 6 tệp `bo_du_lieu_120_trich_dan/bo_chuan_01…06.txt` + `bo_chuan_ground_truth.csv` | Đã xong (03/12/2026) |
+| Tuyển 10 sinh viên chưa dùng VeriCite cho UAT (TC40) | Vương Hữu Khang | Biểu mẫu danh sách, kịch bản & phiếu khảo sát (`PA04/PA04_UAT_PhieuKhaoSat_TC40.md`) | Đã chuẩn bị bộ UAT (03/12/2026); chờ build để chạy |
 
 ### 3.3. Câu hỏi còn mở trong Phụ lục B
 
