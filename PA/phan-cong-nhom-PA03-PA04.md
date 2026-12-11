@@ -109,12 +109,12 @@ Mỗi giả định có một người **đề xuất phương án** (đọc l�
 
 | Hạng mục | Người chính | Người hỗ trợ | Đầu ra | Hạn / Đã xong |
 |---|---|---|---|---|
-| 2.1–2.3 mục tiêu, phạm vi, chiến lược; 2.10 sản phẩm bàn giao | Lê Tấn Phát | — | Danh sách sửa | ____ |
-| 2.8 phân công và lịch: thay bảng hiện có bằng phân công ở mục 3.2 dưới đây, đổi "Tuần 1–4" sang ngày thật | Lê Tấn Phát | — | Mục 2.8 bản chốt | ____ |
+| 2.1–2.3 mục tiêu, phạm vi, chiến lược; 2.10 sản phẩm bàn giao | Lê Tấn Phát | — | Danh sách sửa | Đã xong (10/12/2026, `PA04/PA04_Nhom04_TaiLieuKiemThu.md`) |
+| 2.8 phân công và lịch: thay bảng hiện có bằng phân công ở mục 3.2 dưới đây, đổi "Tuần 1–4" sang ngày thật | Lê Tấn Phát | — | Mục 2.8 bản chốt | Đã xong (10/12/2026, `PA04/PA04_Nhom04_TaiLieuKiemThu.md`) |
 | 2.4 môi trường, 2.5 dữ liệu kiểm thử, 2.6 tiêu chí bắt đầu, kết thúc | Vương Hữu Khang | — | Danh sách sửa; chốt công cụ (`PA04/PA04_PhanCuaKhang_KiemThu.md`) | Đã xong (03/12/2026) |
 | 2.7 mức độ nghiêm trọng lỗi, 2.9 rủi ro | Tạ Quang Mạnh | — | Danh sách sửa | ____ |
-| Phụ lục A ma trận phủ: cập nhật nếu test case đổi | Lê Tấn Phát | — | Mỗi FR, NFR có ít nhất một test case | ____ |
-| Phụ lục B: gom câu trả lời của 4 câu hỏi (xem 3.3), xóa giả định đã chốt | Lê Tấn Phát | Cả nhóm | Phụ lục B bản chốt | ____ |
+| Phụ lục A ma trận phủ: cập nhật nếu test case đổi | Lê Tấn Phát | — | Mỗi FR, NFR có ít nhất một test case | Đã xong (10/12/2026, `PA04/PA04_Nhom04_TaiLieuKiemThu.md`) |
+| Phụ lục B: gom câu trả lời của 4 câu hỏi (xem 3.3), xóa giả định đã chốt | Lê Tấn Phát | Cả nhóm | Phụ lục B bản chốt | Đã xong (10/12/2026, `PA04/PA04_Nhom04_TaiLieuKiemThu.md`) |
 
 ### 3.2. Rà và chạy 41 test case
 
