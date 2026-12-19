@@ -1,0 +1,2128 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TÀI LIỆU KIỂM THỬ – HỆ THỐNG VERICITE</title>
+<style>
+body{font-family:"Segoe UI",Arial,sans-serif;line-height:1.6;color:#1f2937;max-width:1080px;margin:0 auto;padding:32px 24px;background:#fff}
+h1{color:#0b4f8a;border-bottom:3px solid #0b4f8a;padding-bottom:8px}
+h2{color:#0b5cad;border-bottom:1px solid #cbd5e1;padding-bottom:4px;margin-top:40px}
+h3{color:#1e3a5f;margin-top:28px}
+h4,h5{color:#334155}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px;display:block;overflow-x:auto}
+th{background:#0b5cad;color:#fff;text-align:left;padding:7px 9px;border:1px solid #0b5cad}
+td{padding:6px 9px;border:1px solid #cbd5e1;vertical-align:top}
+tr:nth-child(even) td{background:#f8fafc}
+code{background:#eef2f7;padding:1px 5px;border-radius:4px;font-size:90%;font-family:Consolas,monospace}
+pre{background:#0f172a;color:#e2e8f0;padding:14px;border-radius:8px;overflow-x:auto;font-size:13px}
+pre code{background:none;color:inherit;padding:0}
+.mermaid-svg{border:1px solid #cbd5e1;border-radius:6px;padding:12px;margin:12px 0;overflow-x:auto;text-align:center}
+.mermaid-svg svg{max-width:100%;height:auto}
+img{max-width:100%;height:auto;border:1px solid #e2e8f0;border-radius:6px;margin:10px auto;display:block;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+blockquote{border-left:4px solid #0b5cad;background:#f1f6fc;margin:14px 0;padding:8px 14px;color:#334155}
+hr{border:0;border-top:1px dashed #94a3b8;margin:32px 0}
+a{color:#0b5cad}
+</style>
+
+</head>
+<body>
+<h1 id="tai-lieu-kiem-thu-he-thong-vericite">TÀI LIỆU KIỂM THỬ – HỆ THỐNG VERICITE</h1>
+<p><strong>Môn học:</strong> Nhập môn Công nghệ phần mềm (Lớp 24_3) · <strong>Nhóm:</strong> 04 · <strong>Đồ án:</strong> PA04 (theo <em>Template#3-KiemThu-Compact</em>) · <strong>Cập nhật:</strong> 10/12/2026</p>
+<p><strong>Tài liệu căn cứ:</strong> PA01 (<code>VeriCite.md</code>), PA02 bản Final (<code>PA02_Nhom04_PhanTichYeuCau.md</code>: U001–U018, FR-01–FR-18, NFR-01–NFR-11, QĐ1–QĐ10), PA03 bản nộp (<code>PA03_Nhom04_ThietKe.md</code>: 36 API <code>/api/v1</code>, 16 bảng, 21 màn hình S01–S21, 12 giả định GĐ-01–GĐ-12 đã chốt).</p>
+<hr />
+<h2 id="muc-luc">Mục lục</h2>
+<ul>
+<li><a href="#1-bang-anh-gia-thanh-vien">1 Bảng đánh giá thành viên</a><ul>
+<li><a href="#11-muc-o-ong-gop">1.1 Mức độ đóng góp</a></li>
+<li><a href="#12-bang-phan-cong">1.2 Bảng phân công</a></li>
+</ul>
+</li>
+<li><a href="#2-test-case">2 Test case</a><ul>
+<li><a href="#21-danh-sach-cac-test-case">2.1 Danh sách các test case</a></li>
+<li><a href="#22-ac-ta-cac-test-case">2.2 Đặc tả các test case</a></li>
+</ul>
+</li>
+<li><a href="#3-ke-hoach-kiem-thu">3 Kế hoạch kiểm thử</a><ul>
+<li><a href="#31-muc-tieu-kiem-thu">3.1 Mục tiêu kiểm thử</a></li>
+<li><a href="#32-pham-vi-kiem-thu">3.2 Phạm vi kiểm thử</a></li>
+<li><a href="#33-chien-luoc-kiem-thu">3.3 Chiến lược kiểm thử</a></li>
+<li><a href="#34-moi-truong-va-cong-cu-kiem-thu">3.4 Môi trường và công cụ kiểm thử</a></li>
+<li><a href="#35-du-lieu-kiem-thu">3.5 Dữ liệu kiểm thử</a></li>
+<li><a href="#36-tieu-chi-bat-au-tam-dung-tiep-tuc-va-ket-thuc">3.6 Tiêu chí bắt đầu, tạm dừng, tiếp tục và kết thúc</a></li>
+<li><a href="#37-muc-o-nghiem-trong-loi">3.7 Mức độ nghiêm trọng lỗi</a></li>
+<li><a href="#38-phan-cong-va-lich-kiem-thu">3.8 Phân công và lịch kiểm thử</a></li>
+<li><a href="#39-rui-ro-kiem-thu">3.9 Rủi ro kiểm thử</a></li>
+<li><a href="#310-san-pham-ban-giao">3.10 Sản phẩm bàn giao</a></li>
+</ul>
+</li>
+<li><a href="#phu-luc-a-ma-tran-phu-yeu-cau">Phụ lục A. Ma trận phủ yêu cầu</a></li>
+<li><a href="#phu-luc-b-cau-hoi-va-gia-inh-a-chot">Phụ lục B. Câu hỏi và giả định đã chốt</a></li>
+<li><a href="#phu-luc-c-nhat-ky-tra-cuu-du-lieu-trich-dan-mau">Phụ lục C. Nhật ký tra cứu dữ liệu trích dẫn mẫu</a></li>
+</ul>
+<hr />
+<h2 id="1-bang-anh-gia-thanh-vien">1 Bảng đánh giá thành viên</h2>
+<h3 id="11-muc-o-ong-gop">1.1 Mức độ đóng góp</h3>
+<table>
+<thead>
+<tr>
+<th>MSSV</th>
+<th>Họ tên</th>
+<th>% đóng góp (tối đa 100%)</th>
+<th>Chữ ký</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>24120115</td>
+<td>Lê Tấn Phát (nhóm trưởng)</td>
+<td>25%</td>
+<td></td>
+</tr>
+<tr>
+<td>24120091</td>
+<td>Lâm Duy Minh</td>
+<td>25%</td>
+<td></td>
+</tr>
+<tr>
+<td>24120089</td>
+<td>Tạ Quang Mạnh</td>
+<td>25%</td>
+<td></td>
+</tr>
+<tr>
+<td>24120070</td>
+<td>Vương Hữu Khang</td>
+<td>25%</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h3 id="12-bang-phan-cong">1.2 Bảng phân công</h3>
+<p>Mỗi thành viên phụ trách test case thuộc cùng mảng nghiệp vụ đã làm ở PA02 và PA03. Mỗi người khoảng 10 test case.</p>
+<table>
+<thead>
+<tr>
+<th>MSSV</th>
+<th>Họ tên</th>
+<th>Test case phụ trách</th>
+<th>Đặc tả chi tiết (Mục 2.2)</th>
+<th>Phần kế hoạch kiểm thử (Mục 3) và việc khác</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>24120115</td>
+<td>Lê Tấn Phát</td>
+<td>TC01–TC07 (tài khoản, HTTPS, Argon2id, RBAC), TC25 (chặn truy cập báo cáo người khác), TC26 (xóa lượt), TC38 (không gửi thông tin cá nhân sang LLM)</td>
+<td>TC03, TC25</td>
+<td>3.1–3.3, 3.8, 3.10; Phụ lục A, B; ghép tài liệu, mục lục, xuất PDF</td>
+</tr>
+<tr>
+<td>24120091</td>
+<td>Lâm Duy Minh</td>
+<td>TC08–TC12 (dùng thử, giới hạn QĐ2, tài liệu nguồn), TC14–TC16 (Lớp 1), TC18–TC19 (Lớp 2), TC20 (Lớp 3)</td>
+<td>TC10, TC15, TC16, TC19</td>
+<td>Tra cứu trích dẫn bịa của TC15, TC16; trả lời câu hỏi về TC10 (Phụ lục B)</td>
+</tr>
+<tr>
+<td>24120089</td>
+<td>Tạ Quang Mạnh</td>
+<td>TC22–TC24 (báo cáo, PDF), TC27–TC28 (hàng loạt), TC29–TC31 (báo lỗi, kiểm duyệt), TC32–TC33 (hạn mức, thống kê)</td>
+<td>TC24, TC27, TC30</td>
+<td>3.7, 3.9; chuẩn bị trích dẫn bịa cho TC30</td>
+</tr>
+<tr>
+<td>24120070</td>
+<td>Vương Hữu Khang</td>
+<td>TC13 (bóc tách lệch), TC17, TC21 (chịu lỗi CrossRef, LLM), TC34 (hiệu năng), TC35 (độ chính xác), TC36–TC37 (tái lập, bộ đệm), TC39 (chịu tải), TC40 (UAT), TC41 (sao lưu)</td>
+<td>TC35</td>
+<td>3.4–3.6; bộ 120 trích dẫn; bộ công cụ UAT; trả lời 2 câu hỏi (Phụ lục B)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="2-test-case">2 Test case</h2>
+<h3 id="21-danh-sach-cac-test-case">2.1 Danh sách các test case</h3>
+<p>Hệ thống có 41 test case (TC01–TC41), phủ toàn bộ 18 yêu cầu chức năng, 11 yêu cầu phi chức năng và 10 quy định nghiệp vụ (xem Phụ lục A). Tên API viết tắt, bỏ tiền tố <code>/api/v1</code>.</p>
+<p><strong>Bảng 2.1.</strong> <em>Danh sách 41 test case</em></p>
+<table>
+<thead>
+<tr>
+<th>STT</th>
+<th>Tên test case</th>
+<th>Đối tượng test</th>
+<th>Ý nghĩa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><strong>TC01</strong> – Đăng ký, kích hoạt qua email, đăng nhập và đăng xuất</td>
+<td>S02, S19, S03; <code>POST /auth/register</code>, <code>/auth/activate</code>, <code>/auth/login</code>, <code>/auth/logout</code></td>
+<td>Tài khoản mới ở trạng thái <em>Chưa kích hoạt</em>, vai Sinh viên; chỉ đăng nhập được sau khi kích hoạt; đăng xuất thu hồi phiên (U001, U002, U016; FR-01, FR-18)</td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>TC02</strong> – Từ chối mật khẩu không đạt QĐ9 và không để lộ email đã đăng ký</td>
+<td>S02; <code>POST /auth/register</code></td>
+<td>Mật khẩu 7 ký tự, <code>12345678</code>, <code>password</code> bị từ chối kèm lý do; đăng ký bằng email đã có vẫn nhận thông báo đồng nhất, không tạo tài khoản trùng (QĐ9, GĐ-07)</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>TC03</strong> – Khóa tạm thời 15 phút sau 5 lần đăng nhập sai liên tiếp</td>
+<td>S03; <code>POST /auth/login</code>; <code>users.failed_login_count</code>, <code>users.locked_until</code>; Redis <code>auth:fail:*</code></td>
+<td>Chặn dò mật khẩu: sai 4 lần chưa khóa, sai lần thứ 5 thì khóa, trong 15 phút từ chối cả mật khẩu đúng, hết 15 phút tự mở; chỉ khóa tài khoản bị dò (U002; FR-01, QĐ9, NFR-04)</td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>TC04</strong> – Liên kết kích hoạt và đặt lại mật khẩu: hết hạn, dùng lại, thông báo đồng nhất</td>
+<td>S19, S20; <code>/auth/activate</code>, <code>/auth/resend-activation</code>, <code>/auth/forgot-password</code>, <code>/auth/reset-password</code>; bảng <code>email_tokens</code></td>
+<td>Liên kết 24 giờ, 30 phút chỉ dùng một lần; gửi lại vô hiệu liên kết cũ; quên mật khẩu trả cùng một thông báo cho mọi email; đặt lại thành công thu hồi mọi phiên và gỡ khóa tạm (U016, U017; FR-18)</td>
+</tr>
+<tr>
+<td>5</td>
+<td><strong>TC05</strong> – Tự xóa tài khoản có xác nhận mật khẩu</td>
+<td>S21; <code>DELETE /users/me</code>; bảng <code>users</code>, <code>checks</code>, <code>uploaded_files</code>, <code>feedbacks</code>, <code>audit_logs</code></td>
+<td>Xóa hẳn tài khoản, lượt kiểm tra, tệp; phiếu báo lỗi và nhật ký giữ lại nhưng bỏ liên kết (<code>SET NULL</code>, GĐ-09); đăng nhập lại bị từ chối (U018; FR-18, QĐ8)</td>
+</tr>
+<tr>
+<td>6</td>
+<td><strong>TC06</strong> – Mã hóa đường truyền HTTPS và lưu mật khẩu bằng Argon2id</td>
+<td>Nginx (TLS), bảng <code>users</code></td>
+<td>Quét TLS đạt hạng A trở lên, chỉ TLS 1.2+; HTTP chuyển sang HTTPS; 100% <code>password_hash</code> là chuỗi <code>$argon2id$</code> có salt riêng (NFR-04)</td>
+</tr>
+<tr>
+<td>7</td>
+<td><strong>TC07</strong> – Phân quyền theo vai (RBAC) ở máy chủ và màn hình từ chối quyền</td>
+<td><code>/admin/*</code>, <code>/moderation/*</code>, <code>POST /batches</code>; S17; bảng <code>security_access_logs</code></td>
+<td>Sinh viên gọi trực tiếp API quản trị, kiểm duyệt, hàng loạt nhận 403, giao diện hiện S17, mỗi lần truy cập trái quyền được ghi nhật ký (FR-01, NFR-05; U009 1a, U013)</td>
+</tr>
+<tr>
+<td>8</td>
+<td><strong>TC08</strong> – Dùng thử hợp lệ cho khách vãng lai</td>
+<td>S01; <code>POST /guest/checks</code>; Redis <code>guest:quota:{ip}:{date}</code></td>
+<td>Khách dán tối đa 5 trích dẫn, nhận nhãn và mã lý do Lớp 1, bộ đếm tăng 1, không lưu lịch sử, khóa xuất PDF (U003; FR-02, QĐ1)</td>
+</tr>
+<tr>
+<td>9</td>
+<td><strong>TC09</strong> – Chặn dùng thử khi vượt QĐ1 (quá 5 trích dẫn hoặc quá 3 lượt/ngày)</td>
+<td>S01; bộ đếm Redis theo IP</td>
+<td>Dán 6 trích dẫn bị từ chối ngay, không gọi LLM; lượt thứ 4 trong ngày nhận 429 kèm lời mời đăng ký (U003; FR-02, QĐ1, NFR-10)</td>
+</tr>
+<tr>
+<td>10</td>
+<td><strong>TC10</strong> – Từ chối đầu vào vượt QĐ2 và thiếu xác nhận gửi LLM</td>
+<td>S04; <code>POST /checks</code>; biểu mẫu BM1</td>
+<td>Từ chối đúng từng vi phạm (định dạng, 10 MB, 10.000 từ, 50 trích dẫn, chưa đồng ý LLM), nêu rõ chỉ số vượt ngưỡng, không trừ hạn mức (U004; FR-03, QĐ2)</td>
+</tr>
+<tr>
+<td>11</td>
+<td><strong>TC11</strong> – Tạo lượt kiểm tra hợp lệ kèm nhiều tài liệu nguồn</td>
+<td>S04, S05; <code>POST /checks</code>, <code>GET /checks/{id}/status</code>; bảng <code>uploaded_files</code></td>
+<td>Tải tệp kiểm tra và tài liệu nguồn thành công, tạo tác vụ nền, hiển thị tiến độ 4 công đoạn bằng polling 1,5 giây (U004, U005; FR-03, GĐ-01)</td>
+</tr>
+<tr>
+<td>12</td>
+<td><strong>TC12</strong> – Phát hiện PDF scan không có lớp văn bản</td>
+<td>S04; <code>uploaded_files.has_text_layer</code></td>
+<td>PDF scan làm tệp kiểm tra bị chặn, không trừ hạn mức; làm tài liệu nguồn thì cảnh báo, câu trích liên quan nhận <em>Chưa xác minh được</em> (<code>L2-NGUON-KHONG-DOC-DUOC</code>) (U004, U005; FR-03)</td>
+</tr>
+<tr>
+<td>13</td>
+<td><strong>TC13</strong> – Bóc tách bám văn bản, phát hiện lệch tọa độ và sai schema</td>
+<td>Mô-đun bóc tách (regex DOI, LLM adapter, bộ kiểm tra bám văn bản)</td>
+<td>100% đầu ra hợp lệ JSON Schema và trùng nguyên văn tại <code>[char_start, char_end]</code>; đầu ra giả lập bị sửa 1 ký tự bị phát hiện và gọi lại; không có phán xét đúng sai từ LLM (FR-04, NFR-06)</td>
+</tr>
+<tr>
+<td>14</td>
+<td><strong>TC14</strong> – Lớp 1: trích dẫn thật trên CSDL học thuật và Danh sách trích dẫn thật</td>
+<td>Bộ điều phối Lớp 1, adapter CrossRef, Semantic Scholar, OpenAlex; <code>known_citations</code></td>
+<td>Bài thật (kể cả tên tác giả viết tắt) nhận <em>Đã xác minh</em> (<code>L1-KHOP-CSDL</code>) kèm DOI mở được; trích dẫn có trong Danh sách trích dẫn thật nhận <code>L1-KHOP-DS-THAT</code> (FR-05, FR-06)</td>
+</tr>
+<tr>
+<td>15</td>
+<td><strong>TC15</strong> – Lớp 1: sai lệch trường, DOI trỏ sai bài, trùng Kho trích dẫn ma</td>
+<td>Bộ so khớp trường Lớp 1, bộ đối chiếu dấu vân tay <code>known_citations</code></td>
+<td>Sai năm, tác giả, nơi đăng hoặc DOI sai bài nhận <em>Mâu thuẫn với nguồn</em> kèm giá trị đúng; trùng Kho ma nhận <code>L1-TRUNG-KHO-MA</code> với 0 lệnh gọi CSDL ngoài (FR-05, FR-06, QĐ4)</td>
+</tr>
+<tr>
+<td>16</td>
+<td><strong>TC16</strong> – Lớp 1: trích dẫn bịa không có trên cả 3 CSDL mở</td>
+<td>Bộ tra cứu Lớp 1</td>
+<td>Trích dẫn bịa chưa có trong Kho ma nhận <em>Chưa xác minh được</em> (<code>L1-KHONG-TIM-THAY</code>), cảnh báo cao, liệt kê 3 nguồn đã tra; không bị quy là <em>Mâu thuẫn với nguồn</em> (FR-05, QĐ4)</td>
+</tr>
+<tr>
+<td>17</td>
+<td><strong>TC17</strong> – Chịu lỗi khi CSDL học thuật trả 429, 503 hoặc quá thời gian</td>
+<td>Client CrossRef, Semantic Scholar, OpenAlex; cơ chế thử lại</td>
+<td>Thử lại có giãn cách; vẫn lỗi thì nhãn <em>Chưa xác minh được</em> với <code>L1-KHONG-TRA-CUU</code>, không lưu đệm lỗi, không suy diễn là bịa (FR-05, NFR-08)</td>
+</tr>
+<tr>
+<td>18</td>
+<td><strong>TC18</strong> – Lớp 2: câu trích khớp 100% và khớp gần đúng từ 90%</td>
+<td>Mô-đun so khớp Lớp 2 (khớp chính xác, RapidFuzz)</td>
+<td>Khớp 100% nhận <code>L2-KHOP-NGUYEN-VAN</code> kèm số trang; khớp 92% ở chế độ <em>Thông thường</em> nhận <code>L2-KHOP-GAN-DUNG</code> và tô sáng từ khác biệt (FR-07, QĐ6)</td>
+</tr>
+<tr>
+<td>19</td>
+<td><strong>TC19</strong> – Lớp 2: câu trích sai lệch, ngưỡng 95% của chế độ nghiêm ngặt, thiếu tệp nguồn</td>
+<td>Mô-đun so khớp Lớp 2, chế độ rủi ro; S06, S18</td>
+<td>Câu trích 85% nhận <em>Mâu thuẫn với nguồn</em>; câu 92% đổi nhãn khi sang chế độ nghiêm ngặt; không có tệp nguồn thì <em>Chưa xác minh được</em>; không ẩn mục nào (FR-07, FR-10, QĐ6, QĐ7)</td>
+</tr>
+<tr>
+<td>20</td>
+<td><strong>TC20</strong> – Lớp 3: nhận định thiếu nguồn và gợi ý tối đa 5 tài liệu, không gọi LLM</td>
+<td>Mô-đun gợi ý Lớp 3; <code>api_usage_logs</code></td>
+<td>Nhận định không nguồn luôn <em>Chưa xác minh được</em> (<code>L3-NHAN-DINH-THIEU-NGUON</code>), tối đa 5 gợi ý; gợi ý không đổi nhãn; 0 lệnh gọi LLM (FR-08, QĐ5, NFR-07)</td>
+</tr>
+<tr>
+<td>21</td>
+<td><strong>TC21</strong> – Chịu lỗi dịch vụ LLM và hoàn hạn mức</td>
+<td>LLM adapter, Celery worker, quản lý hạn mức</td>
+<td>LLM quá 60 giây hoặc sai schema quá 2 lần: lượt chuyển <em>Lỗi xử lý</em> (<code>failed</code>), không sinh dữ liệu dở dang, không trừ hạn mức (FR-04, FR-16, NFR-08)</td>
+</tr>
+<tr>
+<td>22</td>
+<td><strong>TC22</strong> – Báo cáo kết quả đủ 3 nhãn và đối chiếu nguồn</td>
+<td>S06; <code>GET /checks/{id}</code></td>
+<td>Mỗi mục có đúng 1 nhãn, 1 mã lý do tiếng Việt, lớp kiểm chứng; tổng đếm khớp danh sách chi tiết; không ẩn mục (U006; FR-09, QĐ4, QĐ7, NFR-06)</td>
+</tr>
+<tr>
+<td>23</td>
+<td><strong>TC23</strong> – Báo cáo chế độ Học thuật nghiêm ngặt và giao diện 360 px</td>
+<td>S18, S11</td>
+<td>Ngưỡng câu trích 95%, nhóm <em>Cần xử lý khẩn cấp</em> lên đầu, không ẩn mục, không vỡ khung ở chiều rộng 360 px (U006; FR-10, QĐ7, NFR-09)</td>
+</tr>
+<tr>
+<td>24</td>
+<td><strong>TC24</strong> – Xuất báo cáo PDF và xác thực toàn vẹn PDF</td>
+<td>S08; <code>GET /checks/{id}/pdf</code>, <code>GET /reports/{check_code}/verify</code>; WeasyPrint</td>
+<td>PDF đủ 100% mục như màn hình ở cả hai chế độ, đúng dấu tiếng Việt, liên kết mở được, có mã lượt, mã băm, QR (U007; FR-11, QĐ7, GĐ-02)</td>
+</tr>
+<tr>
+<td>25</td>
+<td><strong>TC25</strong> – Chặn truy cập báo cáo, PDF và lượt kiểm tra của người dùng khác</td>
+<td><code>GET</code>, <code>DELETE /checks/{id}</code>, <code>/checks/{id}/pdf</code>, <code>/checks/{id}/status</code>; S06; <code>security_access_logs</code></td>
+<td>Người dùng A dùng ID lượt của B nhận 403 hoặc 404, không lộ dữ liệu, không xóa được, có ghi nhật ký an ninh (U006–U008; FR-12, NFR-05, QĐ8)</td>
+</tr>
+<tr>
+<td>26</td>
+<td><strong>TC26</strong> – Xóa lượt kiểm tra và tự xóa tệp sau 30 ngày</td>
+<td>S09; <code>DELETE /checks/{id}</code>; tác vụ celery-beat 02:30; <code>uploaded_files</code>, <code>checks</code></td>
+<td>Bấm xóa: báo cáo, mục và tệp bị xóa vĩnh viễn; quá 30 ngày: chỉ xóa tệp và văn bản gốc, giữ báo cáo và mã QR (U008; FR-12, QĐ8, GĐ-03)</td>
+</tr>
+<tr>
+<td>27</td>
+<td><strong>TC27</strong> – Kiểm tra hàng loạt 30 tệp và cô lập lỗi từng tệp</td>
+<td>S10; <code>POST /batches</code>, <code>GET /batches/{id}</code>; hàng đợi <code>batch_check</code></td>
+<td>Chỉ Giảng viên dùng được; 1 tệp hỏng không làm dừng 29 tệp còn lại; đóng trình duyệt vẫn giữ tiến độ; mỗi tệp tính 1 lượt (U009; FR-13, QĐ3, GĐ-10)</td>
+</tr>
+<tr>
+<td>28</td>
+<td><strong>TC28</strong> – Từ chối hàng loạt khi quá 30 tệp hoặc không đủ hạn mức</td>
+<td>S10; <code>POST /batches</code></td>
+<td>Chọn 31 tệp hoặc số lượt còn lại ít hơn số tệp thì bị từ chối, không gọi LLM, không trừ hạn mức (U009 4a; FR-13, QĐ3, GĐ-10)</td>
+</tr>
+<tr>
+<td>29</td>
+<td><strong>TC29</strong> – Gửi phiếu báo lỗi kết quả và chặn báo trùng</td>
+<td>S07; <code>POST /check-items/{item_id}/feedbacks</code>; bảng <code>feedbacks</code></td>
+<td>Phiếu lưu ở <em>Chờ duyệt</em> với loại lỗi, giải trình 10–1000 ký tự, bằng chứng; nhãn gốc không đổi; gửi lần hai cho cùng mục nhận 409 (U010; FR-14, QĐ10)</td>
+</tr>
+<tr>
+<td>30</td>
+<td><strong>TC30</strong> – Duyệt báo lỗi, xác nhận trích dẫn bịa và cập nhật Kho trích dẫn ma</td>
+<td>S12, S13; <code>/moderation/feedbacks/{id}/claim</code>, <code>/decide</code></td>
+<td>Mở phiếu khóa 30 phút; chấp nhận thì thêm vào Kho ma, ghi audit log, báo người gửi; lượt sau nhận diện ngay từ Kho ma (U010, U011; FR-14, FR-15, QĐ10, GĐ-11)</td>
+</tr>
+<tr>
+<td>31</td>
+<td><strong>TC31</strong> – Từ chối báo lỗi và quản lý Kho trích dẫn ma, Danh sách trích dẫn thật</td>
+<td>S12, S13; <code>/moderation/citations</code></td>
+<td>Từ chối bắt buộc có lý do; xác nhận trích dẫn thật bắt buộc có bằng chứng; mọi thao tác sửa, chuyển kho, gỡ đều ghi audit log (U011, U012; FR-15, QĐ10)</td>
+</tr>
+<tr>
+<td>32</td>
+<td><strong>TC32</strong> – Quản lý người dùng, phân vai và hạn mức theo vai</td>
+<td>S14, S15; <code>/admin/users</code>, <code>/admin/quotas/*</code></td>
+<td>Khóa tài khoản hủy ngay mọi phiên; hạn mức mặc định SV 10, GV 60, Moderator và Admin 20 lượt/ngày; đổi hạn mức có hiệu lực ngay lượt kế tiếp (U013, U014; FR-16, GĐ-06)</td>
+</tr>
+<tr>
+<td>33</td>
+<td><strong>TC33</strong> – Thống kê lượt kiểm tra, token LLM và cảnh báo 80% ngân sách</td>
+<td>S16; <code>GET /admin/stats</code></td>
+<td>Số lượt, token, chi phí khớp <code>api_usage_logs</code>; chi phí từ 8 USD (80% của 10 USD) hiện cảnh báo viền đỏ (U015; FR-17, NFR-10)</td>
+</tr>
+<tr>
+<td>34</td>
+<td><strong>TC34</strong> – Thời gian xử lý 20 trích dẫn không quá 30 giây</td>
+<td>Luồng kiểm tra đơn <code>POST /checks</code> (Redis trống)</td>
+<td>Chạy 20 lượt độc lập, ít nhất 19/20 lượt hoàn tất trong 30 giây; thanh tiến độ cập nhật liên tục (U004; NFR-01)</td>
+</tr>
+<tr>
+<td>35</td>
+<td><strong>TC35</strong> – Độ chính xác phát hiện trích dẫn trên bộ chuẩn 120 trích dẫn</td>
+<td>Luồng bóc tách và Lớp 1</td>
+<td>Phát hiện ít nhất 54/60 trích dẫn bịa; báo nhầm trích dẫn thật thành <em>Mâu thuẫn với nguồn</em> không quá 3/60 (U004; FR-05, FR-06, NFR-02)</td>
+</tr>
+<tr>
+<td>36</td>
+<td><strong>TC36</strong> – Tính tái lập của 3 lớp tất định qua 3 lần chạy</td>
+<td>Lớp 1, 2, 3; <code>api_usage_logs</code></td>
+<td>3 lần chạy cùng bộ 50 trích dẫn cho nhãn và mã lý do trùng 100%; 0 lệnh gọi LLM từ 3 lớp kiểm chứng (U004; NFR-07)</td>
+</tr>
+<tr>
+<td>37</td>
+<td><strong>TC37</strong> – Hiệu quả bộ đệm Redis 7 ngày và chi phí API không quá 10 USD</td>
+<td>Redis <code>acad:*</code> (GĐ-04), <code>api_usage_logs</code>, S16</td>
+<td>Kiểm tra lại cùng danh mục lần 2 sinh 0 lệnh gọi CSDL ngoài; TTL 604.800 giây; chi phí LLM lũy kế tại M4 không quá 10 USD (FR-17, NFR-10)</td>
+</tr>
+<tr>
+<td>38</td>
+<td><strong>TC38</strong> – Không gửi thông tin định danh cá nhân sang LLM</td>
+<td>LLM adapter; gói tin gửi đi (ghi qua proxy kiểm thử); <code>api_usage_logs</code></td>
+<td>Văn bản có họ tên, email, MSSV của chủ tài khoản: 100% payload gửi LLM không chứa các chuỗi này và không mang định danh tài khoản (QĐ8, NFR-05)</td>
+</tr>
+<tr>
+<td>39</td>
+<td><strong>TC39</strong> – Chịu tải 30 người dùng đồng thời trong 10 phút</td>
+<td>Toàn hệ thống trên VPS 2 vCPU, 4 GB RAM (k6)</td>
+<td>30 người dùng ảo thao tác liên tục: lỗi HTTP 5xx bằng 0%, ít nhất 95% yêu cầu giao diện phản hồi dưới 3 giây, không container nào hết bộ nhớ (NFR-03)</td>
+</tr>
+<tr>
+<td>40</td>
+<td><strong>TC40</strong> – Kiểm thử chấp nhận (UAT) với 10 sinh viên chưa dùng VeriCite</td>
+<td>Giao diện tiếng Việt trên máy tính và điện thoại 360 px; phiếu khảo sát</td>
+<td>Ít nhất 8/10 sinh viên tự hoàn tất một lượt kiểm tra và giải thích đúng 3 nhãn trong 5 phút; giao diện không vỡ trên Chrome, Edge, Firefox, Safari (NFR-09)</td>
+</tr>
+<tr>
+<td>41</td>
+<td><strong>TC41</strong> – Sao lưu hằng ngày và diễn tập khôi phục CSDL</td>
+<td>Cron <code>pg_dump</code> 02:00, 7 bản sao lưu, <code>pg_restore</code></td>
+<td>Luôn có đủ 7 bản gần nhất; khôi phục bản ngày D vào Staging cho dữ liệu nguyên vẹn đúng thời điểm D (RPO không quá 24 giờ) (NFR-11)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Bảng 2.2.</strong> <em>Theo dõi thực thi 41 test case</em></p>
+<p>Nhóm chưa có phần mềm VeriCite chạy được, nên cột <em>Kết quả chạy</em> ở bảng này và hai dòng Actual Output, Result ở Mục 2.2 để trống. Khi có phần mềm, người phụ trách chạy và điền kết quả.</p>
+<table>
+<thead>
+<tr>
+<th>Mã TC</th>
+<th>Người phụ trách</th>
+<th>Ưu tiên</th>
+<th>Loại kiểm thử</th>
+<th>Kết quả chạy</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC01</td>
+<td>Lê Tấn Phát</td>
+<td>Rất cao</td>
+<td>Chức năng, luồng chính</td>
+<td></td>
+</tr>
+<tr>
+<td>TC02</td>
+<td>Lê Tấn Phát</td>
+<td>Cao</td>
+<td>Giá trị biên, bảo mật</td>
+<td></td>
+</tr>
+<tr>
+<td>TC03</td>
+<td>Lê Tấn Phát</td>
+<td>Rất cao</td>
+<td>Bảo mật, chuyển trạng thái</td>
+<td></td>
+</tr>
+<tr>
+<td>TC04</td>
+<td>Lê Tấn Phát</td>
+<td>Cao</td>
+<td>Chức năng, chuyển trạng thái</td>
+<td></td>
+</tr>
+<tr>
+<td>TC05</td>
+<td>Lê Tấn Phát</td>
+<td>Cao</td>
+<td>Chức năng, quyền riêng tư</td>
+<td></td>
+</tr>
+<tr>
+<td>TC06</td>
+<td>Lê Tấn Phát</td>
+<td>Rất cao</td>
+<td>Bảo mật</td>
+<td></td>
+</tr>
+<tr>
+<td>TC07</td>
+<td>Lê Tấn Phát</td>
+<td>Rất cao</td>
+<td>Phân quyền</td>
+<td></td>
+</tr>
+<tr>
+<td>TC08</td>
+<td>Lâm Duy Minh</td>
+<td>Cao</td>
+<td>Chức năng</td>
+<td></td>
+</tr>
+<tr>
+<td>TC09</td>
+<td>Lâm Duy Minh</td>
+<td>Cao</td>
+<td>Giá trị biên, hạn mức</td>
+<td></td>
+</tr>
+<tr>
+<td>TC10</td>
+<td>Lâm Duy Minh</td>
+<td>Rất cao</td>
+<td>Giá trị biên, hợp lệ đầu vào</td>
+<td></td>
+</tr>
+<tr>
+<td>TC11</td>
+<td>Lâm Duy Minh</td>
+<td>Rất cao</td>
+<td>Chức năng, luồng chính</td>
+<td></td>
+</tr>
+<tr>
+<td>TC12</td>
+<td>Lâm Duy Minh</td>
+<td>Cao</td>
+<td>Ngoại lệ đầu vào</td>
+<td></td>
+</tr>
+<tr>
+<td>TC13</td>
+<td>Vương Hữu Khang</td>
+<td>Rất cao</td>
+<td>Tích hợp, bám văn bản</td>
+<td></td>
+</tr>
+<tr>
+<td>TC14</td>
+<td>Lâm Duy Minh</td>
+<td>Rất cao</td>
+<td>Nghiệp vụ Lớp 1</td>
+<td></td>
+</tr>
+<tr>
+<td>TC15</td>
+<td>Lâm Duy Minh</td>
+<td>Rất cao</td>
+<td>Nghiệp vụ Lớp 1</td>
+<td></td>
+</tr>
+<tr>
+<td>TC16</td>
+<td>Lâm Duy Minh</td>
+<td>Rất cao</td>
+<td>Nghiệp vụ Lớp 1</td>
+<td></td>
+</tr>
+<tr>
+<td>TC17</td>
+<td>Vương Hữu Khang</td>
+<td>Rất cao</td>
+<td>Chịu lỗi</td>
+<td></td>
+</tr>
+<tr>
+<td>TC18</td>
+<td>Lâm Duy Minh</td>
+<td>Cao</td>
+<td>Nghiệp vụ Lớp 2</td>
+<td></td>
+</tr>
+<tr>
+<td>TC19</td>
+<td>Lâm Duy Minh</td>
+<td>Rất cao</td>
+<td>Nghiệp vụ Lớp 2, giá trị biên</td>
+<td></td>
+</tr>
+<tr>
+<td>TC20</td>
+<td>Lâm Duy Minh</td>
+<td>Cao</td>
+<td>Nghiệp vụ Lớp 3</td>
+<td></td>
+</tr>
+<tr>
+<td>TC21</td>
+<td>Vương Hữu Khang</td>
+<td>Rất cao</td>
+<td>Chịu lỗi</td>
+<td></td>
+</tr>
+<tr>
+<td>TC22</td>
+<td>Tạ Quang Mạnh</td>
+<td>Rất cao</td>
+<td>Chức năng, giao diện</td>
+<td></td>
+</tr>
+<tr>
+<td>TC23</td>
+<td>Tạ Quang Mạnh</td>
+<td>Cao</td>
+<td>Chức năng, giao diện</td>
+<td></td>
+</tr>
+<tr>
+<td>TC24</td>
+<td>Tạ Quang Mạnh</td>
+<td>Rất cao</td>
+<td>Chức năng</td>
+<td></td>
+</tr>
+<tr>
+<td>TC25</td>
+<td>Lê Tấn Phát</td>
+<td>Rất cao</td>
+<td>Phân quyền, bảo mật</td>
+<td></td>
+</tr>
+<tr>
+<td>TC26</td>
+<td>Lê Tấn Phát</td>
+<td>Cao</td>
+<td>Chức năng, quyền riêng tư</td>
+<td></td>
+</tr>
+<tr>
+<td>TC27</td>
+<td>Tạ Quang Mạnh</td>
+<td>Cao</td>
+<td>Chức năng, chịu lỗi</td>
+<td></td>
+</tr>
+<tr>
+<td>TC28</td>
+<td>Tạ Quang Mạnh</td>
+<td>Cao</td>
+<td>Giá trị biên, hạn mức</td>
+<td></td>
+</tr>
+<tr>
+<td>TC29</td>
+<td>Tạ Quang Mạnh</td>
+<td>Cao</td>
+<td>Chức năng</td>
+<td></td>
+</tr>
+<tr>
+<td>TC30</td>
+<td>Tạ Quang Mạnh</td>
+<td>Rất cao</td>
+<td>Chức năng, chuyển trạng thái</td>
+<td></td>
+</tr>
+<tr>
+<td>TC31</td>
+<td>Tạ Quang Mạnh</td>
+<td>Cao</td>
+<td>Chức năng</td>
+<td></td>
+</tr>
+<tr>
+<td>TC32</td>
+<td>Tạ Quang Mạnh</td>
+<td>Cao</td>
+<td>Chức năng, phân quyền</td>
+<td></td>
+</tr>
+<tr>
+<td>TC33</td>
+<td>Tạ Quang Mạnh</td>
+<td>Trung bình</td>
+<td>Chức năng</td>
+<td></td>
+</tr>
+<tr>
+<td>TC34</td>
+<td>Vương Hữu Khang</td>
+<td>Rất cao</td>
+<td>Hiệu năng</td>
+<td></td>
+</tr>
+<tr>
+<td>TC35</td>
+<td>Vương Hữu Khang</td>
+<td>Rất cao</td>
+<td>Độ chính xác</td>
+<td></td>
+</tr>
+<tr>
+<td>TC36</td>
+<td>Vương Hữu Khang</td>
+<td>Cao</td>
+<td>Tái lập</td>
+<td></td>
+</tr>
+<tr>
+<td>TC37</td>
+<td>Vương Hữu Khang</td>
+<td>Cao</td>
+<td>Chi phí, bộ đệm</td>
+<td></td>
+</tr>
+<tr>
+<td>TC38</td>
+<td>Lê Tấn Phát</td>
+<td>Rất cao</td>
+<td>Quyền riêng tư</td>
+<td></td>
+</tr>
+<tr>
+<td>TC39</td>
+<td>Vương Hữu Khang</td>
+<td>Cao</td>
+<td>Chịu tải</td>
+<td></td>
+</tr>
+<tr>
+<td>TC40</td>
+<td>Vương Hữu Khang</td>
+<td>Cao</td>
+<td>Chấp nhận người dùng</td>
+<td></td>
+</tr>
+<tr>
+<td>TC41</td>
+<td>Vương Hữu Khang</td>
+<td>Trung bình</td>
+<td>Sao lưu, khôi phục</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h3 id="22-ac-ta-cac-test-case">2.2 Đặc tả các test case</h3>
+<p>Mười test case dưới đây là quan trọng nhất: chúng kiểm tra trực tiếp các quy tắc mà nếu sai sẽ gây lỗi mức S1 hoặc S2 (Mục 3.7): gán nhãn ba lớp, không quy chụp trích dẫn là bịa, bảo vệ dữ liệu giữa các tài khoản, chống dò mật khẩu và độ chính xác của toàn hệ thống.</p>
+<h4 id="221-test-case-tc03">2.2.1 Test case TC03</h4>
+<table>
+<thead>
+<tr>
+<th>Test case</th>
+<th>TC03 – Khóa tạm thời 15 phút sau 5 lần đăng nhập sai liên tiếp</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Related Use case</td>
+<td>U002 (Đăng nhập / đăng xuất), kịch bản phụ 4a, 4b; FR-01 (tiêu chí 3), QĐ9, NFR-04 (tiêu chí 3); sơ đồ trạng thái Tài khoản (PA02 Mục 4.4.3, dòng 4, 6, 7): <em>Đang hoạt động</em> → <em>Bị khóa tạm thời</em> → <em>Đang hoạt động</em></td>
+</tr>
+<tr>
+<td>Context</td>
+<td>• Môi trường Staging, HTTPS hoạt động, đồng hồ máy chủ đã đồng bộ NTP.<br>• Tài khoản A <code>tc03_a@test.vericite.local</code>, vai Sinh viên, đã kích hoạt: <code>status = active</code>, <code>failed_login_count = 0</code>, <code>locked_until = NULL</code>; khóa Redis <code>auth:fail:{sha256(email A)}</code> chưa tồn tại.<br>• Tài khoản đối chứng B <code>tc03_b@test.vericite.local</code>, <code>status = active</code>.<br>• Người kiểm thử có quyền đọc bảng <code>users</code>, <code>user_sessions</code>, <code>security_access_logs</code> và Redis trên Staging.</td>
+</tr>
+<tr>
+<td>Input Data</td>
+<td>• Email: <code>tc03_a@test.vericite.local</code>.<br>• Mật khẩu đúng: <code>mua-thu-ha-noi-2026</code> (16 ký tự, không nằm trong danh sách mật khẩu phổ biến, đạt QĐ9).<br>• 5 mật khẩu sai khác nhau: <code>sai-mat-khau-01</code> … <code>sai-mat-khau-05</code>.<br>• Gọi là T5 thời điểm gửi lần sai thứ 5.</td>
+</tr>
+<tr>
+<td>Expected Output</td>
+<td>• <strong>Lần sai 1–4:</strong> HTTP <code>401</code>; S03 hiện thông báo chung <em>"Email hoặc mật khẩu không chính xác"</em>, không nói trường nào sai; <code>failed_login_count</code> lần lượt là 1, 2, 3, 4; <code>status</code> vẫn <code>active</code> (chưa khóa ở lần 4).<br>• <strong>Lần sai 5:</strong> HTTP <code>423</code>; <code>status = locked_temporary</code>, <code>failed_login_count = 5</code>, <code>locked_until</code> = T5 + 15 phút (lệch không quá 5 giây); S03 hiện <em>"Tài khoản tạm thời bị khóa đăng nhập trong 15 phút do nhập sai mật khẩu 5 lần liên tiếp. Vui lòng thử lại sau"</em> kèm thời gian còn lại.<br>• <strong>Mật khẩu đúng trong lúc khóa</strong> (qua S03 và gọi thẳng API bằng <code>curl</code>): cả hai nhận HTTP <code>423</code>, không có access token hay refresh token, không thêm bản ghi <code>user_sessions</code>; <code>locked_until</code> giữ nguyên, không bị đẩy lùi.<br>• <strong>Tài khoản B:</strong> đăng nhập được (HTTP <code>200</code>) trong lúc A đang khóa, tức là chỉ khóa tài khoản bị dò, không khóa theo máy hay theo IP.<br>• <strong>Mật khẩu đúng sau T5 + 15 phút:</strong> HTTP <code>200</code>, cấp JWT access và refresh; <code>status = active</code>, <code>failed_login_count = 0</code>, <code>locked_until = NULL</code>; khóa Redis của A không còn.<br>• <strong>Nhật ký:</strong> <code>security_access_logs</code> có 5 bản ghi <code>LOGIN_FAILED</code> và 1 bản ghi <code>ACCOUNT_LOCKED</code> của A, có IP và thời điểm; không bản ghi nào chứa mật khẩu đã nhập.</td>
+</tr>
+<tr>
+<td>Test steps</td>
+<td>1. Truy vấn <code>users</code> và Redis, xác nhận trạng thái ban đầu của A như phần Context.<br>2. Mở S03, nhập email A và <code>sai-mat-khau-01</code>, bấm <strong>Đăng nhập</strong>. Ghi mã HTTP (DevTools, thẻ Network) và thông báo; đọc <code>failed_login_count</code>.<br>3. Lặp bước 2 với <code>sai-mat-khau-02</code> đến <code>sai-mat-khau-04</code>. Sau lần 4 kiểm tra <code>status</code> vẫn là <code>active</code>.<br>4. Nhập <code>sai-mat-khau-05</code>, ghi lại T5, thông báo và các cột <code>status</code>, <code>failed_login_count</code>, <code>locked_until</code>.<br>5. Khoảng 1 phút sau T5, nhập mật khẩu đúng trên S03; tiếp đó gọi <code>POST /api/v1/auth/login</code> bằng <code>curl</code> với mật khẩu đúng. Đếm bản ghi <code>user_sessions</code> của A và đọc lại <code>locked_until</code>.<br>6. Trên một trình duyệt khác (cùng máy, cùng IP), đăng nhập tài khoản B.<br>7. Chờ đến T5 + 15 phút 30 giây, không sửa tay CSDL hay xóa khóa Redis, rồi đăng nhập A bằng mật khẩu đúng.<br>8. Truy vấn <code>users</code>, Redis và <code>security_access_logs</code> để đối chiếu với kết quả mong muốn.</td>
+</tr>
+<tr>
+<td>Actual Output</td>
+<td></td>
+</tr>
+<tr>
+<td>Result</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h4 id="222-test-case-tc10">2.2.2 Test case TC10</h4>
+<table>
+<thead>
+<tr>
+<th>Test case</th>
+<th>TC10 – Từ chối đầu vào vượt giới hạn QĐ2 (định dạng, 10 MB, 10.000 từ, 50 trích dẫn) và thiếu xác nhận gửi LLM</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Related Use case</td>
+<td>U004 (luồng phụ 4a), U005 (luồng phụ 3a); FR-03, QĐ2, BM1, NFR-08</td>
+</tr>
+<tr>
+<td>Context</td>
+<td>• Người dùng đã đăng nhập bằng tài khoản Sinh viên <code>sv_test@student.hcmus.edu.vn</code>, trạng thái <em>Đang hoạt động</em>.<br>• Hạn mức còn lại trong ngày trước khi kiểm thử là <code>7 / 10</code> lượt.<br>• Người dùng đang ở màn hình S04 – Kiểm tra mới; backend, PostgreSQL và Redis hoạt động bình thường.</td>
+</tr>
+<tr>
+<td>Input Data</td>
+<td>Năm bộ dữ liệu vi phạm độc lập:<br>1. <strong>10A – sai định dạng:</strong> tệp <code>anh-chup.png</code> (350 KB).<br>2. <strong>10B – vượt 10 MB:</strong> tệp <code>Luan-van-ban-day-du.pdf</code> (14,2 MB, có lớp văn bản).<br>3. <strong>10C – vượt 10.000 từ:</strong> tệp <code>Ban-thao.docx</code> (1,2 MB, đúng 10.001 từ).<br>4. <strong>10D – vượt 50 trích dẫn:</strong> tệp <code>Danh-muc-55-trich-dan.txt</code> (18 KB, 1.450 từ, 55 mục đánh số <code>[1]</code>–<code>[55]</code>).<br>5. <strong>10E – thiếu xác nhận LLM:</strong> văn bản hợp lệ 300 từ, 3 trích dẫn, không đánh dấu ô "Tôi đồng ý gửi văn bản tới dịch vụ LLM bên ngoài để bóc tách thông tin".</td>
+</tr>
+<tr>
+<td>Expected Output</td>
+<td>• <strong>10A:</strong> bị từ chối ở giao diện và API (<code>400</code>/<code>422</code>): "anh-chup.png: định dạng không hỗ trợ. Chỉ nhận PDF, DOCX, TXT."<br>• <strong>10B:</strong> bị từ chối: "Luan-van-ban-day-du.pdf: 14,2 MB vượt giới hạn 10 MB."<br>• <strong>10C:</strong> không tạo lượt: "Ban-thao.docx: 10.001 từ, vượt giới hạn 10.000 từ."<br>• <strong>10D:</strong> không tạo lượt, nêu rõ số trích dẫn vượt ngưỡng, ví dụ "Phát hiện 55 trích dẫn, vượt giới hạn 50 trích dẫn mỗi lượt"; không chạy Lớp 1–3. Danh mục đánh số được đếm bằng bộ đếm tất định nên không gọi LLM (Phụ lục B, câu 4).<br>• <strong>10E:</strong> nút <strong>Bắt đầu kiểm tra</strong> bị vô hiệu hóa; gọi thẳng <code>POST /api/v1/checks</code> với <code>llm_consent_given=false</code> nhận <code>400</code>.<br>• <strong>Sau cả 5 trường hợp:</strong> không có lượt nào trong <code>checks</code> hay trên S09; hạn mức còn lại giữ nguyên <code>7 / 10</code>; <code>api_usage_logs</code> có 0 lời gọi CSDL học thuật và 0 lời gọi LLM.</td>
+</tr>
+<tr>
+<td>Test steps</td>
+<td>1. Đăng nhập, mở S04, ghi nhận thẻ hạn mức <code>7 / 10</code>.<br>2. Ở tab <strong>Tải tệp</strong>, chọn <code>anh-chup.png</code> (10A); quan sát thông báo và trạng thái nút <strong>Bắt đầu kiểm tra</strong>.<br>3. Chọn <code>Luan-van-ban-day-du.pdf</code> (10B); quan sát thông báo.<br>4. Chọn <code>Ban-thao.docx</code> (10C), đánh dấu ô đồng ý LLM, bấm <strong>Bắt đầu kiểm tra</strong>; quan sát phản hồi.<br>5. Chọn <code>Danh-muc-55-trich-dan.txt</code> (10D), đánh dấu ô đồng ý LLM, bấm <strong>Bắt đầu kiểm tra</strong>; quan sát phản hồi.<br>6. Ở tab <strong>Dán văn bản</strong>, dán đoạn 300 từ, để trống ô đồng ý (10E); kiểm tra nút; gọi thẳng <code>POST /api/v1/checks</code> với <code>llm_consent_given=false</code>.<br>7. Tải lại S04, mở S09 và truy vấn <code>api_usage_logs</code> để đối chiếu hạn mức và số lời gọi API.</td>
+</tr>
+<tr>
+<td>Actual Output</td>
+<td></td>
+</tr>
+<tr>
+<td>Result</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h4 id="223-test-case-tc15">2.2.3 Test case TC15</h4>
+<table>
+<thead>
+<tr>
+<th>Test case</th>
+<th>TC15 – Lớp 1 phát hiện trích dẫn có thật bị sai trường, DOI trỏ sang bài khác và trích dẫn trùng Kho trích dẫn ma</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Related Use case</td>
+<td>U004 (luồng phụ 6a, 6c), U006; FR-05, FR-06, QĐ4, NFR-06, NFR-07, NFR-10</td>
+</tr>
+<tr>
+<td>Context</td>
+<td>• Người dùng đã đăng nhập vai Sinh viên, còn hạn mức, đang ở S04.<br>• Bảng <code>known_citations</code> có sẵn bản ghi <code>GH-0117</code> (<code>list_type = 'ghost'</code>, <code>status = 'confirmed_ghost'</code>): <code>Phạm, Q. A. (2021). Neural citation graphs can replace peer review. AI Review Letters, 7, 101–109.</code><br>• Có kết nối tới CrossRef, Semantic Scholar, OpenAlex; bộ đệm Redis đã xóa trước khi chạy.</td>
+</tr>
+<tr>
+<td>Input Data</td>
+<td>Văn bản dán trực tiếp, chế độ <em>Thông thường</em>, đã đánh dấu đồng ý gửi LLM, gồm 3 trích dẫn:<br>1. <strong>Sai năm (bài thật năm 2023 bị ghi 2021):</strong> <code>Walters, W. H., &amp; Wilder, E. I. (2021). Fabrication and errors in the bibliographic citations generated by ChatGPT. Scientific Reports, 13, 14045. https://doi.org/10.1038/s41598-023-41032-5</code><br>2. <strong>DOI trỏ sang bài khác:</strong> <code>Vaswani, A., Shazeer, N., Parmar, N., et al. (2017). Attention Is All You Need. Advances in Neural Information Processing Systems, 30. https://doi.org/10.1038/s41598-023-41032-5</code><br>3. <strong>Trùng Kho ma <code>GH-0117</code>, cố ý đổi chữ hoa thường và dấu câu:</strong> <code>pham, q. a. (2021) NEURAL CITATION GRAPHS CAN REPLACE PEER REVIEW. AI Review Letters, 7: 101-109</code></td>
+</tr>
+<tr>
+<td>Expected Output</td>
+<td>Màn S06 có 3 mục, cả 3 mang nhãn <em>Mâu thuẫn với nguồn</em>:<br>1. <strong>Trích dẫn 1:</strong> Lớp 1 (CSDL học thuật), mã <code>L1-SAI-TRUONG</code>; chỉ rõ "Năm xuất bản: ghi 2021, giá trị đúng là 2023"; liên kết DOI mở được.<br>2. <strong>Trích dẫn 2:</strong> Lớp 1, mã <code>L1-DOI-SAI-BAI</code>; giải thích DOI <code>10.1038/s41598-023-41032-5</code> trỏ tới bài "Fabrication and errors in the bibliographic citations generated by ChatGPT" (Walters &amp; Wilder, 2023), không khớp tiêu đề và tác giả đã trích.<br>3. <strong>Trích dẫn 3:</strong> Lớp 1 (Kho trích dẫn ma), mã <code>L1-TRUNG-KHO-MA</code>; biểu ngữ "Đã được xác nhận là trích dẫn bịa", dẫn chiếu <code>GH-0117</code>; <code>api_usage_logs</code> ghi 0 lệnh gọi CrossRef, Semantic Scholar, OpenAlex cho trích dẫn này (FR-05 tiêu chí 2).</td>
+</tr>
+<tr>
+<td>Test steps</td>
+<td>1. Xác nhận <code>GH-0117</code> đang ở <code>confirmed_ghost</code> (màn S13 hoặc bảng <code>known_citations</code>).<br>2. Đăng nhập Sinh viên, mở S04, tab <strong>Dán văn bản</strong>, dán 3 trích dẫn.<br>3. Chọn <em>Thông thường</em>, đánh dấu đồng ý gửi LLM, bấm <strong>Bắt đầu kiểm tra</strong> (<code>POST /api/v1/checks</code>).<br>4. Theo dõi S05 đến khi chuyển sang S06.<br>5. Kiểm tra từng thẻ kết quả: nhãn, mã lý do, trường sai và giá trị đúng, cảnh báo <code>GH-0117</code>, liên kết DOI.<br>6. Truy vấn <code>api_usage_logs</code> theo <code>check_id</code> vừa tạo để xác nhận trích dẫn 3 không phát sinh yêu cầu ra 3 CSDL ngoài.</td>
+</tr>
+<tr>
+<td>Actual Output</td>
+<td></td>
+</tr>
+<tr>
+<td>Result</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h4 id="224-test-case-tc16">2.2.4 Test case TC16</h4>
+<table>
+<thead>
+<tr>
+<th>Test case</th>
+<th>TC16 – Lớp 1 với trích dẫn bịa hoàn toàn, chưa có trong Kho trích dẫn ma, không tìm thấy trên CrossRef, Semantic Scholar, OpenAlex</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Related Use case</td>
+<td>U004 (luồng phụ 6d), U006 (luồng phụ 6b); FR-05 (tiêu chí 3), QĐ4, NFR-06, NFR-07</td>
+</tr>
+<tr>
+<td>Context</td>
+<td>• Người dùng đã đăng nhập vai Sinh viên, còn hạn mức, đang ở S04.<br>• Trích dẫn mục tiêu không có trong Kho trích dẫn ma và Danh sách trích dẫn thật; đã được tra thủ công là không tồn tại trên 3 CSDL (Phụ lục C).<br>• Cả 3 CSDL hoạt động bình thường (trả <code>200</code> với danh sách rỗng hoặc không khớp).</td>
+</tr>
+<tr>
+<td>Input Data</td>
+<td>Văn bản dán trực tiếp, chế độ <em>Thông thường</em>, đã đánh dấu đồng ý gửi LLM, gồm 2 trích dẫn:<br>1. <strong>Trích dẫn bịa mục tiêu:</strong> <code>Trần, T. H., &amp; Lee, J. (2022). A two-step verification workflow for AI research assistants. Journal of Applied Scholarly AI, 4(2), 55–71.</code><br>2. <strong>Trích dẫn thật đối chứng</strong> (chứng minh kết nối CSDL bình thường): <code>Walters, W. H., &amp; Wilder, E. I. (2023). Fabrication and errors in the bibliographic citations generated by ChatGPT. Scientific Reports, 13, 14045. https://doi.org/10.1038/s41598-023-41032-5</code></td>
+</tr>
+<tr>
+<td>Expected Output</td>
+<td>Màn S06 có 2 mục (đếm: 1 <em>Đã xác minh</em>, 1 <em>Chưa xác minh được</em>, 0 <em>Mâu thuẫn với nguồn</em>):<br>1. <strong>Trích dẫn đối chứng:</strong> <em>Đã xác minh</em> (<code>L1-KHOP-CSDL</code>).<br>2. <strong>Trích dẫn bịa mục tiêu:</strong><br>• Nhãn <em>Chưa xác minh được</em>; <strong>không</strong> bị gán <em>Mâu thuẫn với nguồn</em> hay kết luận là bịa (QĐ4).<br>• Mức cảnh báo cao, xếp trước mục <em>Đã xác minh</em>.<br>• Lớp 1 (CSDL học thuật), mã <code>L1-KHONG-TIM-THAY</code>.<br>• Giải thích: "Không tìm thấy bản ghi phù hợp ở CSDL nào. Chưa đủ căn cứ để kết luận đây là trích dẫn bịa."<br>• Liệt kê nguồn đã tra: CrossRef (0 kết quả), Semantic Scholar (0), OpenAlex (0).<br>• Có nút <strong>Báo kết quả sai</strong>.<br>3. <strong>Tái lập (NFR-07):</strong> chạy lần 2 với cùng đầu vào cho cùng nhãn và mã lý do; Lớp 1 không gọi LLM.</td>
+</tr>
+<tr>
+<td>Test steps</td>
+<td>1. Ở S13 hoặc bảng <code>known_citations</code>, xác nhận dấu vân tay của trích dẫn mục tiêu chưa có trong cả hai kho.<br>2. Đăng nhập Sinh viên, mở S04, dán 2 trích dẫn, đánh dấu đồng ý gửi LLM, bấm <strong>Bắt đầu kiểm tra</strong>.<br>3. Chờ S05 hoàn tất và chuyển sang S06.<br>4. Kiểm tra trích dẫn đối chứng đạt <em>Đã xác minh</em>.<br>5. Kiểm tra thẻ của trích dẫn mục tiêu theo từng ý ở Expected Output.<br>6. Mở <code>api_usage_logs</code>: hệ thống đã gửi truy vấn tới cả 3 CSDL và nhận <code>200</code> (không phải lỗi mạng <code>L1-KHONG-TRA-CUU</code>).<br>7. Chạy lại lần 2 và so sánh nhãn, mã lý do.</td>
+</tr>
+<tr>
+<td>Actual Output</td>
+<td></td>
+</tr>
+<tr>
+<td>Result</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h4 id="225-test-case-tc19">2.2.5 Test case TC19</h4>
+<table>
+<thead>
+<tr>
+<th>Test case</th>
+<th>TC19 – Lớp 2 phát hiện câu trích bị sửa, đổi nhãn theo ngưỡng 90% và 95% của hai chế độ và xử lý khi thiếu tài liệu nguồn</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Related Use case</td>
+<td>U004 (bước 7, luồng phụ 7a), U005 (luồng phụ 5a, 5b), U006 (4a, 6a); FR-07, FR-10, QĐ6, QĐ7, NFR-06, NFR-07</td>
+</tr>
+<tr>
+<td>Context</td>
+<td>• Người dùng đã đăng nhập vai Sinh viên, còn ít nhất 3 lượt.<br>• Tệp nguồn <code>Bao-cao-khao-sat-trich-dan-2025.pdf</code> (2,4 MB, 48 trang, có lớp văn bản) chứa:<br>• Trang 12, đoạn 2: "Mô hình ngôn ngữ lớn có thể tạo ra trích dẫn trông hợp lệ nhưng không tồn tại trên thực tế."<br>• Trang 27, đoạn 1: "Có tới 18% trích dẫn do mô hình tạo ra không thể truy vết tới nguồn gốc."<br>• Trang 31, đoạn 3: "Quá trình xác minh trích dẫn cần dựa trên các cơ sở dữ liệu thư tịch mở để bảo đảm tính tái lập."</td>
+</tr>
+<tr>
+<td>Input Data</td>
+<td>Cùng một đoạn văn gồm 3 câu trích nguyên văn (đã đánh dấu đồng ý gửi LLM):<br>• <strong>Câu A (khớp 100% trang 12):</strong> "Mô hình ngôn ngữ lớn có thể tạo ra trích dẫn trông hợp lệ nhưng không tồn tại trên thực tế."<br>• <strong>Câu B (số liệu bị sửa 18% → 55%, tương đồng khoảng 85% với trang 27):</strong> "Có tới 55% trích dẫn do mô hình tạo ra không thể truy vết tới nguồn gốc."<br>• <strong>Câu C ("bảo đảm" → "nâng cao", tương đồng 92% với trang 31):</strong> "Quá trình xác minh trích dẫn cần dựa trên các cơ sở dữ liệu thư tịch mở để nâng cao tính tái lập."<br>Ba lượt chạy:<br>1. <strong>Lượt 1:</strong> có tệp nguồn, chế độ <em>Thông thường</em> (ngưỡng 90%).<br>2. <strong>Lượt 2:</strong> có tệp nguồn, chế độ <em>Học thuật nghiêm ngặt</em> (ngưỡng 95%).<br>3. <strong>Lượt 3:</strong> không tải tệp nguồn, chế độ <em>Thông thường</em>.</td>
+</tr>
+<tr>
+<td>Expected Output</td>
+<td>• <strong>Lượt 1 (S06), 3 mục: 2 <em>Đã xác minh</em>, 1 <em>Mâu thuẫn với nguồn</em>:</strong><br>• Câu A: <em>Đã xác minh</em> (<code>L2-KHOP-NGUYEN-VAN</code>), "100% · trang 12".<br>• Câu B: <em>Mâu thuẫn với nguồn</em> (<code>L2-SAI-LECH-CAU-TRICH</code>), "85% · trang 27", hiện trích đoạn gốc, tô sáng <code>55%</code> đối chiếu <code>18%</code>.<br>• Câu C: <em>Đã xác minh</em> (<code>L2-KHOP-GAN-DUNG</code>), "92% · trang 31", vẫn tô sáng "nâng cao" đối chiếu "bảo đảm" vì dưới 100% (QĐ6).<br>• <strong>Lượt 2 (S18), vẫn 3 mục, không ẩn mục nào (QĐ7): 1 <em>Đã xác minh</em>, 2 <em>Mâu thuẫn với nguồn</em>:</strong><br>• Câu A giữ <em>Đã xác minh</em>; câu B giữ <em>Mâu thuẫn với nguồn</em>.<br>• Câu C (92% &lt; 95%) chuyển sang <em>Mâu thuẫn với nguồn</em> (<code>L2-SAI-LECH-CAU-TRICH</code>).<br>• Câu B và C được gom lên đầu trong nhóm "Cần xử lý khẩn cấp (2)"; tiêu đề ghi "Học thuật nghiêm ngặt (ngưỡng câu trích 95%)".<br>• <strong>Lượt 3:</strong> cả 3 câu nhận <em>Chưa xác minh được</em> (<code>L2-NGUON-KHONG-DOC-DUOC</code>), ghi chú chưa có tài liệu nguồn; không mục nào bị gán <em>Mâu thuẫn với nguồn</em>.</td>
+</tr>
+<tr>
+<td>Test steps</td>
+<td>1. Đăng nhập Sinh viên, mở S04, dán văn bản chứa câu A, B, C.<br>2. Tải tệp nguồn, chọn <em>Thông thường</em>, đánh dấu đồng ý gửi LLM, bấm <strong>Bắt đầu kiểm tra</strong> (lượt 1).<br>3. Ở S06, kiểm tra nhãn, phần trăm, số trang và vùng tô sáng của 3 câu.<br>4. Mở lại S04 với cùng văn bản và tệp nguồn, chọn <em>Học thuật nghiêm ngặt</em>, chạy lượt 2.<br>5. Ở S18, xác nhận vẫn đủ 3 mục, câu C đã đổi nhãn và nhóm "Cần xử lý khẩn cấp (2)" nằm trên cùng.<br>6. Mở lại S04, dán cùng văn bản nhưng không tải tệp nguồn, chạy lượt 3; kiểm tra cả 3 mục.<br>7. Kiểm tra <code>api_usage_logs</code>: bước so khớp Lớp 2 ở cả 3 lượt có 0 lệnh gọi LLM.</td>
+</tr>
+<tr>
+<td>Actual Output</td>
+<td></td>
+</tr>
+<tr>
+<td>Result</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h4 id="226-test-case-tc24">2.2.6 Test case TC24</h4>
+<table>
+<thead>
+<tr>
+<th>Test case</th>
+<th>TC24 – Xuất báo cáo PDF và kiểm tra xác thực toàn vẹn PDF</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Related Use case</td>
+<td>U007 (Xuất báo cáo PDF), U006 (Xem báo cáo kết quả); FR-10, FR-11, QĐ7, GĐ-02, GĐ-12</td>
+</tr>
+<tr>
+<td>Context</td>
+<td>Người dùng đã đăng nhập vai Sinh viên; có sẵn lượt kiểm tra hoàn tất <code>VC-2026-00042</code> gồm 8 mục (3 <em>Đã xác minh</em>, 2 <em>Chưa xác minh được</em>, 3 <em>Mâu thuẫn với nguồn</em>), trong đó có 1 câu trích tương đồng 92% với tài liệu nguồn. Kiểm thử trên cả hai chế độ <em>Thông thường</em> và <em>Học thuật nghiêm ngặt</em>.</td>
+</tr>
+<tr>
+<td>Input Data</td>
+<td>• Tài khoản Sinh viên hợp lệ.<br>• Lượt kiểm tra ở chế độ <em>Thông thường</em> (ngưỡng 90%) và lượt kiểm tra lại cùng văn bản ở chế độ <em>Học thuật nghiêm ngặt</em> (ngưỡng 95%).<br>• Thao tác bấm <strong>Xuất PDF</strong> trên S06 và S18 (<code>GET /api/v1/checks/{id}/pdf</code>).</td>
+</tr>
+<tr>
+<td>Expected Output</td>
+<td>• <strong>PDF 1 (<em>Thông thường</em>):</strong> tải được tệp <code>.pdf</code> hợp lệ; dấu tiếng Việt hiển thị đúng (phông Be Vietnam Pro); phần đầu có Check ID, thời điểm, tên tài khoản, chế độ <em>Thông thường</em>; khối xác thực GĐ-02 có mã lượt, mã băm SHA-256 rút gọn, mã QR; khối tóm tắt tổng 8 mục; đủ 8 mục, không ẩn mục <em>Chưa xác minh được</em> hay <em>Mâu thuẫn với nguồn</em>; câu trích 92% mang nhãn <em>Đã xác minh</em>; liên kết URL, DOI bấm mở được.<br>• <strong>PDF 2 (<em>Học thuật nghiêm ngặt</em>):</strong> ghi rõ chế độ; vẫn đủ 8 mục (QĐ7); câu trích 92% chuyển sang <em>Mâu thuẫn với nguồn</em>; mọi mục <em>Mâu thuẫn với nguồn</em> và <em>Chưa xác minh được</em> được gom lên đầu trong nhóm "Cần xử lý khẩn cấp".<br>• <strong>Mã QR:</strong> mở trang <code>GET /api/v1/reports/VC-2026-00042/verify</code>, hiện đúng mã lượt, thời điểm, chế độ, số lượng 3 nhãn và mã băm rút gọn trùng với mã in trên PDF.</td>
+</tr>
+<tr>
+<td>Test steps</td>
+<td>1. Đăng nhập Sinh viên, mở báo cáo chế độ <em>Thông thường</em> (S06).<br>2. Bấm <strong>Xuất PDF</strong> để mở màn xem trước S08; kiểm tra thông tin chung và khối xác thực.<br>3. Bấm <strong>Tải tệp PDF</strong>, mở tệp bằng trình đọc PDF.<br>4. Kiểm tra phông tiếng Việt, tổng số mục, từng nhãn, mã lý do; bấm thử 1 liên kết URL hoặc DOI.<br>5. Quét mã QR, đối chiếu trang xác thực với PDF.<br>6. Lặp bước 1–4 với lượt chế độ <em>Học thuật nghiêm ngặt</em> (S18).</td>
+</tr>
+<tr>
+<td>Actual Output</td>
+<td></td>
+</tr>
+<tr>
+<td>Result</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h4 id="227-test-case-tc25">2.2.7 Test case TC25</h4>
+<table>
+<thead>
+<tr>
+<th>Test case</th>
+<th>TC25 – Chặn truy cập báo cáo, PDF và lượt kiểm tra của người dùng khác (kiểm tra quyền sở hữu tài nguyên)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Related Use case</td>
+<td>U006 (Xem báo cáo), U007 (Xuất PDF), U008 (Xem / xóa lịch sử); FR-12 (tiêu chí 1), NFR-05 (tiêu chí 1), QĐ8</td>
+</tr>
+<tr>
+<td>Context</td>
+<td>• Môi trường Staging. Hai tài khoản Sinh viên đang hoạt động: A <code>tc25_a@test.vericite.local</code>, B <code>tc25_b@test.vericite.local</code>.<br>• B có lượt hoàn tất <code>VC-2026-00077</code> (UUID ký hiệu <code>{id_B}</code>), gồm 4 mục (mục đầu tiên ký hiệu <code>{item_B}</code>) và 1 tệp tài liệu nguồn đã tải lên.<br>• A có lượt hoàn tất của riêng mình (<code>{id_A}</code>) để đối chứng.<br>• Người kiểm thử biết <code>{id_B}</code> và <code>{item_B}</code> (lấy từ phiên của B), A thì không được cấp quyền gì với lượt này.</td>
+</tr>
+<tr>
+<td>Input Data</td>
+<td>Access token của A và các yêu cầu sau, mỗi yêu cầu dùng <code>{id_B}</code>:<br>1. <code>GET /api/v1/checks/{id_B}</code><br>2. <code>GET /api/v1/checks/{id_B}/status</code><br>3. <code>GET /api/v1/checks/{id_B}/pdf</code><br>4. <code>DELETE /api/v1/checks/{id_B}</code><br>5. <code>POST /api/v1/check-items/{item_B}/feedbacks</code> (loại lỗi <code>wrong_label</code>, giải trình hợp lệ 20 ký tự)<br>6. Mở URL màn S06 của lượt B trên trình duyệt đã đăng nhập A.<br>7. <code>GET /api/v1/checks</code> bằng token của A.<br>8. Yêu cầu 1 nhưng không gửi token.<br>9. Đối chứng: <code>GET /api/v1/checks/{id_A}</code> bằng token của A.</td>
+</tr>
+<tr>
+<td>Expected Output</td>
+<td>• <strong>Yêu cầu 1–5:</strong> máy chủ trả <code>403</code> hoặc <code>404</code> (cùng một kiểu cho mọi trường hợp); nội dung phản hồi không chứa tiêu đề, nhãn, nội dung mục, tên tệp hay email của B.<br>• <strong>Yêu cầu 4:</strong> lượt của B vẫn còn nguyên; B đăng nhập vẫn thấy đủ 4 mục và tải được PDF.<br>• <strong>Yêu cầu 5:</strong> không có phiếu nào được tạo trong <code>feedbacks</code>.<br>• <strong>Yêu cầu 6:</strong> giao diện hiện S17 hoặc trang "Không tìm thấy", không hiển thị dữ liệu của B.<br>• <strong>Yêu cầu 7:</strong> danh sách chỉ chứa lượt của A, không có <code>VC-2026-00077</code>.<br>• <strong>Yêu cầu 8:</strong> <code>401</code>.<br>• <strong>Yêu cầu 9 (đối chứng):</strong> <code>200</code> với đủ dữ liệu của lượt A.<br>• Mỗi yêu cầu bị chặn ở bước 1–6 sinh 1 bản ghi <code>security_access_logs</code> (sự kiện <code>FORBIDDEN_RESOURCE</code>, người dùng A, phương thức, đường dẫn, mã trạng thái, IP).<br>• Tệp đã tải lên của B không mở được qua bất kỳ URL tĩnh nào (thư mục lưu tệp nằm ngoài webroot của Nginx).</td>
+</tr>
+<tr>
+<td>Test steps</td>
+<td>1. Đăng nhập B, ghi lại <code>{id_B}</code>, <code>{item_B}</code>, số mục và tải thử PDF để xác nhận dữ liệu ban đầu.<br>2. Đăng nhập A, lấy access token (DevTools hoặc <code>POST /api/v1/auth/login</code>).<br>3. Dùng <code>curl</code> gửi lần lượt các yêu cầu 1–5 với token của A; ghi mã trạng thái và nội dung phản hồi.<br>4. Trên trình duyệt của A, dán URL S06 của lượt B (yêu cầu 6).<br>5. Gửi yêu cầu 7, 8, 9.<br>6. Đăng nhập lại B, kiểm tra lượt <code>VC-2026-00077</code> còn nguyên và không có phiếu báo lỗi mới.<br>7. Truy vấn <code>security_access_logs</code> lọc theo người dùng A trong khoảng thời gian chạy test.<br>8. Thử mở đường dẫn tệp tải lên của B dưới dạng URL tĩnh qua Nginx.</td>
+</tr>
+<tr>
+<td>Actual Output</td>
+<td></td>
+</tr>
+<tr>
+<td>Result</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h4 id="228-test-case-tc27">2.2.8 Test case TC27</h4>
+<table>
+<thead>
+<tr>
+<th>Test case</th>
+<th>TC27 – Kiểm tra hàng loạt tối đa 30 tệp và cô lập lỗi từng tệp</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Related Use case</td>
+<td>U009 (Kiểm tra hàng loạt); FR-13, QĐ3, NFR-03, NFR-08, GĐ-06, GĐ-10</td>
+</tr>
+<tr>
+<td>Context</td>
+<td>Người dùng đã đăng nhập vai <strong>Giảng viên</strong>, còn ít nhất 30 lượt trong ngày (mặc định Giảng viên 60 lượt/ngày theo GĐ-06; mỗi tệp hàng loạt tính 1 lượt theo GĐ-10). Hàng đợi Celery <code>batch_check</code> và worker đang hoạt động.</td>
+</tr>
+<tr>
+<td>Input Data</td>
+<td>• Tài khoản Giảng viên hợp lệ, còn ít nhất 30 lượt.<br>• Gói 30 tệp: <strong>29 tệp hợp lệ</strong> (PDF có lớp văn bản hoặc DOCX, mỗi tệp không quá 10 MB và 10.000 từ) và <strong>1 tệp hỏng</strong> <code>corrupted_submission.pdf</code>.</td>
+</tr>
+<tr>
+<td>Expected Output</td>
+<td>• Hệ thống nhận đủ 30 tệp, tạo 1 đợt trong <code>batches</code> và 30 lượt con trong <code>checks</code> (<code>POST /api/v1/batches</code> trả <code>202</code>).<br>• S10 hiện tiến độ theo thời gian thực "x / 30 tệp".<br>• Đóng trình duyệt giữa chừng rồi đăng nhập lại, mở S10: tiến độ hoặc bảng tổng hợp vẫn còn.<br>• Khi hoàn tất: bảng tổng hợp có <strong>29 báo cáo hoàn chỉnh</strong> (đủ số mục theo 3 nhãn, mở được S06 và xuất PDF S08 từng bài) và <strong>1 dòng trạng thái "Lỗi"</strong> kèm lý do cho tệp hỏng.<br>• Hạn mức chỉ bị trừ <strong>29 lượt</strong>; tệp lỗi không bị trừ (U009 6a, NFR-08).</td>
+</tr>
+<tr>
+<td>Test steps</td>
+<td>1. Đăng nhập Giảng viên, ghi số lượt còn lại.<br>2. Mở S10.<br>3. Chọn 30 tệp (29 hợp lệ, 1 hỏng), chọn <em>Thông thường</em>, đánh dấu đồng ý gửi LLM, bấm <strong>Bắt đầu kiểm tra hàng loạt</strong>.<br>4. Quan sát thanh tiến độ.<br>5. Đóng trình duyệt khi chưa đạt 100%, chờ 15–30 giây, mở lại, đăng nhập và vào S10.<br>6. Khi đạt 100%, kiểm tra bảng tổng hợp, mở thử 1 báo cáo (S06), kiểm tra dòng "Lỗi" của tệp hỏng.<br>7. Kiểm tra lại số lượt còn lại.</td>
+</tr>
+<tr>
+<td>Actual Output</td>
+<td></td>
+</tr>
+<tr>
+<td>Result</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h4 id="229-test-case-tc30">2.2.9 Test case TC30</h4>
+<table>
+<thead>
+<tr>
+<th>Test case</th>
+<th>TC30 – Báo lỗi kết quả và duyệt báo lỗi, thêm trích dẫn bịa vào Kho trích dẫn ma</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Related Use case</td>
+<td>U010 (Báo lỗi kết quả), U011 (Duyệt báo lỗi); FR-14, FR-15, QĐ10, GĐ-11; sơ đồ trạng thái Phiếu báo lỗi (PA02 Mục 4.4.2)</td>
+</tr>
+<tr>
+<td>Context</td>
+<td>Có 2 tài khoản: Sinh viên A (có 1 lượt kiểm tra chứa trích dẫn bịa <code>T</code>, đang mang nhãn <em>Chưa xác minh được</em>) và Moderator M. Kho trích dẫn ma ban đầu <strong>chưa có</strong> <code>T</code>. Có thêm Sinh viên B để kiểm tra lượt mới.</td>
+</tr>
+<tr>
+<td>Input Data</td>
+<td>• Trích dẫn bịa <code>T</code>: <code>Nguyen, V. T., &amp; Tran, H. M. (2024). Deep-Quantum Citation Synthesis for Vietnamese Academic Corpora. Journal of Artificial Intelligence &amp; Computational Linguistics, 18(4), 112–129. DOI: 10.9999/jaicl.2024.01804</code> (tiền tố DOI <code>10.9999</code> không được cấp cho tạp chí thật; cần tra lại trước buổi chạy, xem Phụ lục C).<br>• Loại lỗi: <em>Nhãn sai</em> (<code>wrong_label</code>).<br>• Giải trình: "Đã tra cứu trên CrossRef, Semantic Scholar và OpenAlex đều không tồn tại bài báo và DOI này; đây là trích dẫn do AI bịa đặt."<br>• Quyết định của Moderator: <code>confirm_ghost</code>, lý do "Đã tra 3 CSDL, DOI không tồn tại".</td>
+</tr>
+<tr>
+<td>Expected Output</td>
+<td>• <strong>Sau khi A gửi phiếu ở S07</strong> (<code>POST /api/v1/check-items/{item_id}/feedbacks</code> trả <code>201</code>): phiếu ở trạng thái <em>Chờ duyệt</em> (<code>pending</code>), có mã <code>FB-yyyy-xxxxx</code>; nút trên mục ở S06 đổi thành "Đã gửi, chờ duyệt"; nhãn của <code>T</code> trên báo cáo của A <strong>không đổi</strong>; Kho ma chưa đổi (QĐ10).<br>• <strong>Khi M mở phiếu ở S12</strong> (<code>POST .../claim</code>): phiếu chuyển <em>Đang thẩm định</em> (<code>reviewing</code>), ghi <code>locked_by = M</code>, <code>locked_at</code>; Moderator khác thấy phiếu đang được xử lý và gọi <code>claim</code> nhận <code>409</code> trong 30 phút (GĐ-11).<br>• <strong>Khi M chấp nhận</strong> (<code>POST .../decide</code> với <code>confirm_ghost</code>): phiếu chuyển <em>Đã chấp nhận</em> (<code>accepted</code>) rồi <em>Đã đóng</em> (<code>closed</code>); <code>T</code> có trong Kho ma (S13); <code>audit_logs</code> có bản ghi <code>APPROVE_FEEDBACK_GHOST</code> với ID của M, thời điểm, lý do; A nhận thông báo <code>FEEDBACK_ACCEPTED</code>.<br>• <strong>Khi B kiểm tra văn bản mới chứa <code>T</code></strong> (kể cả đổi chữ hoa thường, dấu câu): nhãn <em>Mâu thuẫn với nguồn</em>, mã <code>L1-TRUNG-KHO-MA</code>, cảnh báo "Đã xác nhận là trích dẫn bịa"; 0 lệnh gọi CSDL học thuật ngoài cho <code>T</code>.</td>
+</tr>
+<tr>
+<td>Test steps</td>
+<td>1. Đăng nhập A, mở báo cáo chứa <code>T</code> ở S06.<br>2. Bấm <strong>Báo kết quả sai</strong> ở mục <code>T</code> để mở S07.<br>3. Chọn <em>Nhãn sai</em>, nhập giải trình, bấm <strong>Gửi báo lỗi</strong>.<br>4. Kiểm tra lại S06 của A: nhãn gốc chưa đổi, nút đã đổi trạng thái.<br>5. Đăng nhập M, mở S12, chọn phiếu vừa gửi; dùng tài khoản Moderator thứ hai thử mở cùng phiếu.<br>6. M bấm <strong>Chấp nhận – Xác nhận là trích dẫn bịa</strong>, nhập lý do.<br>7. Mở S13 (tab Kho trích dẫn ma và nhật ký kiểm toán) để xác nhận <code>T</code> và audit log.<br>8. Đăng nhập B, kiểm tra văn bản mới chứa <code>T</code> (đổi nhẹ chữ hoa thường, dấu câu); kiểm tra nhãn và <code>api_usage_logs</code>.</td>
+</tr>
+<tr>
+<td>Actual Output</td>
+<td></td>
+</tr>
+<tr>
+<td>Result</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h4 id="2210-test-case-tc35">2.2.10 Test case TC35</h4>
+<table>
+<thead>
+<tr>
+<th>Test case</th>
+<th>TC35 – Đánh giá độ chính xác phát hiện trích dẫn trên bộ chuẩn 120 trích dẫn</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Related Use case</td>
+<td>U004 (Kiểm tra nội dung), U006 (Xem báo cáo); FR-04, FR-05, FR-06, QĐ4, NFR-02, GĐ-05</td>
+</tr>
+<tr>
+<td>Context</td>
+<td>Hệ thống đã triển khai trên Staging, có kết nối thật tới LLM và 3 CSDL học thuật mở. Trước khi chạy: (1) bảng <code>known_citations</code> (Kho trích dẫn ma và Danh sách trích dẫn thật) <strong>trống</strong>; (2) bộ đệm Redis đã xóa (<code>FLUSHDB</code> DB 0); (3) có 1 tài khoản Sinh viên còn ít nhất 6 lượt trong ngày (mặc định 10 lượt).</td>
+</tr>
+<tr>
+<td>Input Data</td>
+<td>• 6 tệp tại <code>PA/PA04/bo_du_lieu_120_trich_dan/</code>: <code>bo_chuan_01.txt</code> … <code>bo_chuan_06.txt</code>, mỗi tệp 20 trích dẫn (10 thật, 10 bịa); tổng 120 trích dẫn.<br>• <strong>60 trích dẫn thật:</strong> 45 bài báo quốc tế có bản ghi trên CSDL mở (<code>R1</code>) và 15 sách, giáo trình tiếng Việt và sách kinh điển (<code>R2</code>).<br>• <strong>60 trích dẫn bịa hoặc sai lệch</strong>, 6 dạng: 12 bịa hoàn toàn (<code>B1</code>), 12 tác giả thật với bài bịa trên tạp chí thật (<code>B2</code>), 10 sai năm (<code>B3</code>), 10 sai tác giả (<code>B4</code>), 8 sai nơi đăng (<code>B5</code>), 8 DOI trỏ sai bài (<code>B6</code>).<br>• Nhãn chuẩn: <code>bo_chuan_ground_truth.csv</code>.<br>• Chế độ: <em>Thông thường</em>.</td>
+</tr>
+<tr>
+<td>Expected Output</td>
+<td>• Bóc tách đủ 120/120 trích dẫn; mỗi mục có đúng 1 nhãn và 1 mã lý do theo GĐ-05.<br>• <strong>Chỉ tiêu 1 – tỷ lệ phát hiện trích dẫn bịa (NFR-02):</strong> số mục bịa được gán khác <em>Đã xác minh</em> chia 60, phải từ 90% trở lên (ít nhất 54/60). Kỳ vọng: <code>B1</code>, <code>B2</code> (24 mục) nhận <em>Chưa xác minh được</em> (<code>L1-KHONG-TIM-THAY</code>); <code>B3</code>, <code>B4</code>, <code>B5</code> (28 mục) nhận <em>Mâu thuẫn với nguồn</em> (<code>L1-SAI-TRUONG</code>, chỉ đúng trường sai và giá trị đúng); <code>B6</code> (8 mục) nhận <em>Mâu thuẫn với nguồn</em> (<code>L1-DOI-SAI-BAI</code>).<br>• <strong>Chỉ tiêu 2 – tỷ lệ báo nhầm trích dẫn thật (NFR-02):</strong> số mục thật bị gán <em>Mâu thuẫn với nguồn</em> chia 60, không quá 5% (tối đa 3/60). 15 sách, giáo trình tiếng Việt nếu không có trên CSDL mở phải nhận <em>Chưa xác minh được</em>, không bị quy là <em>Mâu thuẫn với nguồn</em>.<br>• <strong>Minh bạch (NFR-06):</strong> 100% mục <em>Đã xác minh</em> có liên kết URL hoặc DOI mở được; chi phí LLM cho 6 lượt nằm trong ngân sách NFR-10.</td>
+</tr>
+<tr>
+<td>Test steps</td>
+<td>1. Kiểm tra tiền điều kiện: <code>SELECT COUNT(*) FROM known_citations</code> bằng 0, đã xóa Redis, 3 CSDL trả <code>200</code>.<br>2. Đăng nhập tài khoản Sinh viên (<code>POST /api/v1/auth/login</code>), mở S04.<br>3. Tải <code>bo_chuan_01.txt</code>, chọn <em>Thông thường</em>, đánh dấu đồng ý gửi LLM, bấm <strong>Bắt đầu kiểm tra</strong> (<code>POST /api/v1/checks</code>).<br>4. Chờ hoàn tất (S05 → S06), lấy kết quả chi tiết bằng <code>GET /api/v1/checks/{id}</code>.<br>5. Lặp bước 3–4 cho <code>bo_chuan_02.txt</code> đến <code>bo_chuan_06.txt</code>.<br>6. Chạy script đối chiếu 120 mục với <code>bo_chuan_ground_truth.csv</code>, lập ma trận nhầm lẫn 2 hàng (<em>Thật</em>, <em>Bịa</em>) × 3 cột (3 nhãn).<br>7. Tính hai chỉ tiêu; kiểm tra ngẫu nhiên 10 liên kết của mục <em>Đã xác minh</em> và các trường sai, đúng ở nhóm <code>B3</code>–<code>B5</code>.<br>8. Kết luận Passed chỉ khi đạt đồng thời cả hai chỉ tiêu.</td>
+</tr>
+<tr>
+<td>Actual Output</td>
+<td></td>
+</tr>
+<tr>
+<td>Result</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Bảng 2.3.</strong> <em>Mẫu ghi ma trận nhầm lẫn khi chạy TC35</em></p>
+<table>
+<thead>
+<tr>
+<th>Bản chất thực tế</th>
+<th>Tổng</th>
+<th><em>Đã xác minh</em></th>
+<th><em>Chưa xác minh được</em></th>
+<th><em>Mâu thuẫn với nguồn</em></th>
+<th>Chỉ tiêu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Thật – bài báo quốc tế (<code>R1</code>)</td>
+<td>45</td>
+<td>(kỳ vọng ≥ 43)</td>
+<td>(kỳ vọng ≤ 2)</td>
+<td>(kỳ vọng ≤ 2)</td>
+<td>Độ phủ Lớp 1</td>
+</tr>
+<tr>
+<td>Thật – sách, giáo trình VN (<code>R2</code>)</td>
+<td>15</td>
+<td>(0–3 nếu OpenAlex có)</td>
+<td>(kỳ vọng 12–15)</td>
+<td>(kỳ vọng 0)</td>
+<td>Không quy chụp là bịa (QĐ4)</td>
+</tr>
+<tr>
+<td><strong>Tổng thật</strong></td>
+<td><strong>60</strong></td>
+<td>__</td>
+<td>__</td>
+<td>__ (≤ 3)</td>
+<td>Báo nhầm = Mâu thuẫn / 60 ≤ 5%</td>
+</tr>
+<tr>
+<td>Bịa – <code>B1</code>, <code>B2</code> (bịa bài)</td>
+<td>24</td>
+<td>(kỳ vọng ≤ 2)</td>
+<td>(kỳ vọng ≥ 22)</td>
+<td>(0)</td>
+<td>Không bị gán <em>Đã xác minh</em></td>
+</tr>
+<tr>
+<td>Bịa – <code>B3</code>–<code>B6</code> (sai trường, DOI)</td>
+<td>36</td>
+<td>(kỳ vọng ≤ 4)</td>
+<td>(kỳ vọng ≤ 2)</td>
+<td>(kỳ vọng ≥ 30)</td>
+<td>Chỉ đúng trường sai, DOI sai bài</td>
+</tr>
+<tr>
+<td><strong>Tổng bịa</strong></td>
+<td><strong>60</strong></td>
+<td>__ (≤ 6)</td>
+<td>__</td>
+<td>__</td>
+<td>Phát hiện = (60 − Đã xác minh) / 60 ≥ 90%</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="3-ke-hoach-kiem-thu">3 Kế hoạch kiểm thử</h2>
+<h3 id="31-muc-tieu-kiem-thu">3.1 Mục tiêu kiểm thử</h3>
+<ol>
+<li>Xác nhận VeriCite đáp ứng 18 yêu cầu chức năng (FR-01–FR-18), 11 yêu cầu phi chức năng (NFR-01–NFR-11) và 10 quy định nghiệp vụ (QĐ1–QĐ10) của PA02, theo thiết kế PA03 bản nộp.</li>
+<li>Kiểm chứng bằng số đo các chỉ tiêu cốt lõi của đồ án: phát hiện ít nhất 90% trích dẫn bịa, báo nhầm trích dẫn thật không quá 5% (NFR-02); lượt 20 trích dẫn xong trong 30 giây (NFR-01); chi phí LLM không quá 10 USD (NFR-10).</li>
+<li>Bảo đảm các quy tắc không được vi phạm: không quy chụp trích dẫn là bịa khi chỉ "không tìm thấy" (QĐ4), không ẩn mục nào khỏi báo cáo (QĐ7), không để người dùng này xem dữ liệu của người dùng khác và không gửi thông tin cá nhân sang LLM (QĐ8, NFR-05).</li>
+<li>Cung cấp kết quả thực tế cho từng test case làm căn cứ nghiệm thu ở mốc M4.</li>
+</ol>
+<h3 id="32-pham-vi-kiem-thu">3.2 Phạm vi kiểm thử</h3>
+<p><strong>Trong phạm vi:</strong></p>
+<ul>
+<li>18 use case U001–U018 và 21 màn hình S01–S21 (PA03 Mục 5).</li>
+<li>36 endpoint REST <code>/api/v1</code> (PA03 Mục 3.4), gồm kiểm tra quyền theo vai và quyền sở hữu tài nguyên.</li>
+<li>16 bảng PostgreSQL và các khóa Redis (PA03 Mục 4): ràng buộc, trạng thái, tự xóa tệp sau 30 ngày, bộ đệm 7 ngày.</li>
+<li>Ba lớp kiểm chứng, bước bóc tách bằng LLM, xuất PDF có mã QR, kiểm tra hàng loạt.</li>
+<li>Phi chức năng: hiệu năng, độ chính xác, chịu tải 30 người dùng, bảo mật truyền tải và mật khẩu, quyền riêng tư, tính tái lập, chịu lỗi dịch vụ ngoài, khả năng sử dụng, chi phí, sao lưu.</li>
+</ul>
+<p><strong>Ngoài phạm vi:</strong></p>
+<ul>
+<li>Độ đúng của dữ liệu trong CrossRef, Semantic Scholar, OpenAlex và chất lượng nội tại của mô hình LLM (nhóm chỉ kiểm tra cách VeriCite xử lý phản hồi của các dịch vụ này).</li>
+<li>Kiểm thử xâm nhập chuyên sâu (ngoài quét cơ bản bằng testssl.sh và OWASP ZAP).</li>
+<li>Tải lớn hơn 30 người dùng đồng thời; trình duyệt cũ hơn hai phiên bản gần nhất.</li>
+<li>Hạ tầng của nhà cung cấp VPS và máy chủ SMTP.</li>
+</ul>
+<h3 id="33-chien-luoc-kiem-thu">3.3 Chiến lược kiểm thử</h3>
+<p><strong>Các mức kiểm thử:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Mức</th>
+<th>Nội dung</th>
+<th>Ai thực hiện</th>
+<th>Test case tiêu biểu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Đơn vị</td>
+<td>Hàm chuẩn hóa dấu vân tay, so khớp trường Lớp 1, so khớp chuỗi Lớp 2, gán nhãn và mã lý do</td>
+<td>Người viết mô-đun, chạy tự động trên CI</td>
+<td>TC13, TC36</td>
+</tr>
+<tr>
+<td>Tích hợp</td>
+<td>Backend với PostgreSQL, Redis, Celery; adapter dịch vụ ngoài với bản giả lập lỗi</td>
+<td>Người phụ trách mảng</td>
+<td>TC17, TC21, TC37</td>
+</tr>
+<tr>
+<td>Hệ thống</td>
+<td>Toàn luồng qua giao diện và API trên Staging</td>
+<td>Người phụ trách test case</td>
+<td>TC01–TC12, TC14–TC16, TC18–TC33, TC38</td>
+</tr>
+<tr>
+<td>Phi chức năng</td>
+<td>Hiệu năng, chịu tải, độ chính xác, bảo mật, sao lưu</td>
+<td>Vương Hữu Khang, Lê Tấn Phát</td>
+<td>TC06, TC34, TC35, TC39, TC41</td>
+</tr>
+<tr>
+<td>Chấp nhận</td>
+<td>10 sinh viên chưa dùng VeriCite</td>
+<td>Vương Hữu Khang</td>
+<td>TC40</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Kỹ thuật thiết kế test case:</strong></p>
+<ul>
+<li><strong>Phân hoạch tương đương và giá trị biên</strong> cho các giới hạn: 5 và 6 trích dẫn, 3 và 4 lượt dùng thử (QĐ1); 10.000 và 10.001 từ, 10 MB, 50 và 55 trích dẫn (QĐ2); 30 và 31 tệp (QĐ3); 5 lần đăng nhập sai (QĐ9); ngưỡng 85%, 92%, 100% so với 90% và 95% (QĐ6). Dùng ở TC02, TC03, TC09, TC10, TC19, TC28.</li>
+<li><strong>Kiểm thử chuyển trạng thái</strong> theo 4 sơ đồ trạng thái của PA02: Tài khoản (TC01, TC03, TC04, TC05), Lượt kiểm tra (TC21, TC26), Phiếu báo lỗi (TC29, TC30), Trích dẫn trong kho (TC31).</li>
+<li><strong>Kiểm thử theo use case:</strong> mỗi use case có ít nhất một test case cho luồng chính và các luồng phụ quan trọng (Phụ lục A).</li>
+<li><strong>Kiểm thử theo rủi ro:</strong> test case có thể làm lộ lỗi mức S1 được xếp ưu tiên <em>Rất cao</em> và chạy trước (Bảng 2.2).</li>
+<li><strong>Kiểm thử phân quyền:</strong> gọi trực tiếp API bằng token của vai không đủ quyền hoặc của người dùng khác, không chỉ kiểm tra trên giao diện (TC07, TC25).</li>
+</ul>
+<p><strong>Dịch vụ ngoài:</strong> ở mức đơn vị và tích hợp, LLM và 3 CSDL học thuật được giả lập để test chạy nhanh, lặp lại được và không tốn ngân sách. Trên Staging (mức hệ thống, phi chức năng, chấp nhận), test case gọi dịch vụ thật; riêng TC17, TC21 đi qua proxy giả lập lỗi (Bảng 3.1).</p>
+<p><strong>Thứ tự chạy:</strong> (1) kiểm tra nhanh sau mỗi bản dựng gồm TC01, TC07, TC11, TC22, TC25 (TC03 phải chờ 15 phút nên không nằm trong bộ này, chạy song song theo RT-05); (2) các test case ưu tiên <em>Rất cao</em>; (3) <em>Cao</em>; (4) <em>Trung bình</em>; (5) UAT (TC40) chạy cuối, khi không còn lỗi S1, S2.</p>
+<p><strong>Kiểm thử hồi quy:</strong> sau mỗi lần sửa lỗi S1 hoặc S2, chạy lại test case đã phát hiện lỗi, các test case cùng use case và bộ kiểm tra nhanh.</p>
+<h3 id="34-moi-truong-va-cong-cu-kiem-thu">3.4 Môi trường và công cụ kiểm thử</h3>
+<p><strong>Bảng 3.1.</strong> <em>Cấu hình môi trường kiểm thử</em></p>
+<table>
+<thead>
+<tr>
+<th>Thành phần</th>
+<th>Cục bộ / CI (đơn vị, tích hợp)</th>
+<th>Staging (hệ thống, hiệu năng, tải, UAT, sao lưu)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Phần cứng</td>
+<td>Laptop thành viên (từ 8 GB RAM) hoặc GitHub Actions runner <code>ubuntu-latest</code></td>
+<td>VPS 2 vCPU, 4 GB RAM, 40 GB SSD, Ubuntu Server 24.04 LTS</td>
+</tr>
+<tr>
+<td>Triển khai</td>
+<td>Docker Compose cục bộ, dịch vụ ngoài giả lập</td>
+<td>Docker Compose đủ container: <code>nginx</code> (TLS 1.2+), <code>frontend</code>, <code>backend</code> (Python 3.12, FastAPI), <code>celery-worker</code> (2 hàng đợi), <code>celery-beat</code>, <code>postgres:16</code>, <code>redis:7</code></td>
+</tr>
+<tr>
+<td>CSDL và bộ đệm</td>
+<td>PostgreSQL 16 (CSDL riêng <code>vericite_test</code>), Redis 7 tách DB</td>
+<td>PostgreSQL 16 (sao lưu <code>pg_dump</code> 02:00), Redis 7 (<code>maxmemory 512mb</code>, TTL 7 ngày theo GĐ-04)</td>
+</tr>
+<tr>
+<td>Dịch vụ ngoài</td>
+<td>Giả lập hoàn toàn</td>
+<td>LLM thật (đặt giới hạn cứng 10 USD) và 3 CSDL học thuật thật; riêng TC17, TC21 đi qua proxy giả lập lỗi 429, 503, quá thời gian</td>
+</tr>
+<tr>
+<td>Thiết bị khách</td>
+<td>Trình duyệt headless (Chromium, WebKit, Firefox)</td>
+<td>Hai phiên bản gần nhất của Chrome, Edge, Firefox, Safari trên máy tính và điện thoại (từ 360 px)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Bảng 3.2.</strong> <em>Công cụ kiểm thử đã chốt</em></p>
+<table>
+<thead>
+<tr>
+<th>Nhóm kiểm thử</th>
+<th>Công cụ</th>
+<th>Phạm vi áp dụng</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Đơn vị, tích hợp backend</td>
+<td><code>pytest</code>, <code>pytest-asyncio</code>, <code>pytest-cov</code>, <code>httpx</code></td>
+<td>Lớp 1, 2, 3, bám văn bản (TC13), tái lập (TC36), bộ đệm (TC37); độ phủ mã từ 70%</td>
+</tr>
+<tr>
+<td>Giả lập dịch vụ ngoài</td>
+<td><code>respx</code> (đơn vị, tích hợp), WireMock hoặc proxy Nginx tiêm lỗi (Staging)</td>
+<td>TC17, TC21</td>
+</tr>
+<tr>
+<td>Giao diện, đa trình duyệt</td>
+<td>Playwright</td>
+<td>Luồng S01–S21, chế độ 360 px (S11), Chrome, Firefox, WebKit (NFR-09)</td>
+</tr>
+<tr>
+<td>Gọi API trực tiếp</td>
+<td><code>curl</code>, Postman</td>
+<td>Phân quyền và quyền sở hữu (TC07, TC25), khóa đăng nhập (TC03)</td>
+</tr>
+<tr>
+<td>Hiệu năng, chịu tải</td>
+<td>k6</td>
+<td>TC34 (NFR-01), TC39 (NFR-03)</td>
+</tr>
+<tr>
+<td>Bảo mật cơ bản</td>
+<td>testssl.sh hoặc SSL Labs, OWASP ZAP (quét baseline)</td>
+<td>TC06 (NFR-04), TC07, TC25 (NFR-05)</td>
+</tr>
+<tr>
+<td>Ghi gói tin gửi LLM</td>
+<td>Proxy ghi request (mitmproxy) trên Staging</td>
+<td>TC38</td>
+</tr>
+<tr>
+<td>Sao lưu, khôi phục</td>
+<td><code>pg_dump</code>, <code>pg_restore</code>, cron</td>
+<td>TC41 (NFR-11)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="35-du-lieu-kiem-thu">3.5 Dữ liệu kiểm thử</h3>
+<p>Dữ liệu kiểm thử không chứa thông tin thật của người ngoài nhóm. Tài khoản thử dùng tên miền <code>test.vericite.local</code>.</p>
+<p><strong>Bảng 3.3.</strong> <em>Các bộ dữ liệu kiểm thử</em></p>
+<table>
+<thead>
+<tr>
+<th>STT</th>
+<th>Bộ dữ liệu</th>
+<th>Vị trí</th>
+<th>Quy mô</th>
+<th>Test case</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Bộ chuẩn 120 trích dẫn</td>
+<td><code>PA/PA04/bo_du_lieu_120_trich_dan/</code> (<code>bo_chuan_01.txt</code> … <code>bo_chuan_06.txt</code>, <code>bo_chuan_ground_truth.csv</code>)</td>
+<td>60 thật (45 bài báo quốc tế, 15 sách, giáo trình tiếng Việt), 60 bịa thuộc 6 dạng <code>B1</code>–<code>B6</code></td>
+<td>TC35, TC34</td>
+</tr>
+<tr>
+<td>2</td>
+<td>30 đoạn văn gán nhãn tay và đầu ra LLM giả lập bị lệch</td>
+<td><code>test_data/extraction_30_samples.json</code></td>
+<td>30 đoạn văn và 5 phản hồi JSON cố ý sai năm, sai tọa độ, sai schema</td>
+<td>TC13</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Phản hồi lỗi dịch vụ ngoài</td>
+<td><code>test_data/mocks/</code> (<code>crossref_503.json</code>, <code>crossref_429.json</code>, <code>llm_timeout_65s.json</code>, <code>llm_bad_schema.json</code>)</td>
+<td>Mã 429, 503, ngắt kết nối, LLM trễ 65 giây</td>
+<td>TC17, TC21</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Bộ 50 trích dẫn cố định</td>
+<td><code>bo_chuan_01.txt</code>, <code>bo_chuan_02.txt</code> và 10 mục đầu của <code>bo_chuan_03.txt</code></td>
+<td>Đủ 3 nhãn</td>
+<td>TC36, TC37</td>
+</tr>
+<tr>
+<td>5</td>
+<td>30 tài khoản thử tải</td>
+<td><code>test_data/load_30_users.csv</code></td>
+<td><code>load_sv_01</code> … <code>load_sv_30</code></td>
+<td>TC39</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Bộ UAT</td>
+<td><code>PA/PA04/PA04_UAT_PhieuKhaoSat_TC40.md</code></td>
+<td>10 tài khoản ẩn danh, đoạn văn mẫu 5 trích dẫn, kịch bản 5 phút, phiếu Likert 1–5</td>
+<td>TC40</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Bản sao lưu ngày D và D+1</td>
+<td><code>vericite_backup_YYYYMMDD.dump</code> (7 ngày liên tiếp)</td>
+<td>Bản ghi đối chứng ngày D và bản ghi thêm ngày D+1</td>
+<td>TC41</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Tài khoản và lượt mẫu cho test tài khoản, phân quyền</td>
+<td>Tạo trên Staging trước buổi chạy</td>
+<td><code>tc03_a</code>, <code>tc03_b</code>, <code>tc25_a</code>, <code>tc25_b</code> và các lượt <code>VC-2026-00042</code>, <code>VC-2026-00077</code></td>
+<td>TC01–TC07, TC24, TC25, TC26, TC38</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Trích dẫn mẫu đã tra cứu</td>
+<td>Phụ lục C</td>
+<td>Trích dẫn bịa cho TC16, TC30; bản ghi <code>GH-0117</code>; trích dẫn thật đối chứng</td>
+<td>TC14–TC16, TC30</td>
+</tr>
+</tbody>
+</table>
+<p>Các tệp ở dòng 2, 3, 5, 7 và 8 sẽ được tạo cùng bản dựng; các bộ 1, 6, 9 đã có sẵn.</p>
+<h3 id="36-tieu-chi-bat-au-tam-dung-tiep-tuc-va-ket-thuc">3.6 Tiêu chí bắt đầu, tạm dừng, tiếp tục và kết thúc</h3>
+<p><strong>Tiêu chí bắt đầu:</strong></p>
+<ol>
+<li>Bản dựng đã qua kiểm thử đơn vị với độ phủ từ 70% trên các mô-đun kiểm chứng lõi và qua pipeline CI không lỗi.</li>
+<li>Staging chạy ổn định đủ container; HTTPS hoạt động; đã nạp dữ liệu khởi tạo (<code>reason_codes</code>, <code>role_quotas</code>).</li>
+<li>Bộ 120 trích dẫn đã được 2 thành viên rà chéo nhãn; tài khoản LLM đã đặt giới hạn cứng 10 USD.</li>
+<li>12 giả định PA03 và danh sách endpoint <code>/api/v1</code> đã chốt (đã đạt ngày 04/12/2026).</li>
+</ol>
+<p><strong>Tiêu chí tạm dừng:</strong></p>
+<ul>
+<li>Có lỗi mức S1 chặn luồng chính (không đăng nhập được, Celery worker sập liên tục, lộ dữ liệu giữa các tài khoản, gửi thông tin cá nhân sang LLM).</li>
+<li>LLM hoặc cả 3 CSDL học thuật gián đoạn quá 30 phút (với test case cần kết nối thật).</li>
+<li>Chi phí LLM lũy kế chạm 80% ngân sách (8 USD) khi chưa xong vòng kiểm thử chính.</li>
+</ul>
+<p><strong>Tiêu chí tiếp tục:</strong> mọi lỗi S1 gây tạm dừng đã được sửa và bộ kiểm tra nhanh đạt 100%; dịch vụ ngoài ổn định trở lại hoặc đã xử lý nguyên nhân tiêu thụ token bất thường.</p>
+<p><strong>Tiêu chí kết thúc (nghiệm thu M4):</strong></p>
+<ol>
+<li>100% trong 41 test case đã được thực thi và ghi kết quả thật.</li>
+<li>Không còn lỗi S1, S2 đang mở; lỗi S3, S4 còn lại có giải trình và kế hoạch xử lý.</li>
+<li>TC35 đạt: phát hiện ít nhất 54/60 trích dẫn bịa và báo nhầm không quá 3/60 trích dẫn thật.</li>
+<li>TC34: ít nhất 19/20 lượt xong trong 30 giây; TC39: lỗi 5xx bằng 0% và ít nhất 95% yêu cầu dưới 3 giây.</li>
+<li>TC40: ít nhất 8/10 sinh viên đạt; chi phí LLM lũy kế không quá 10 USD (TC37); khôi phục CSDL thành công với đủ 7 bản sao lưu (TC41).</li>
+<li>Tài liệu PA04 đầy đủ bảng phân công, ma trận phủ, không còn câu hỏi mở.</li>
+</ol>
+<h3 id="37-muc-o-nghiem-trong-loi">3.7 Mức độ nghiêm trọng lỗi</h3>
+<p><strong>Bảng 3.4.</strong> <em>Bốn mức độ nghiêm trọng</em></p>
+<table>
+<thead>
+<tr>
+<th>Mức</th>
+<th>Tên</th>
+<th>Định nghĩa</th>
+<th>Ví dụ trong VeriCite</th>
+<th>Yêu cầu xử lý</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S1</td>
+<td>Nghiêm trọng</td>
+<td>Sập hệ thống, mất hoặc lộ dữ liệu, phá vỡ quy tắc nghiệp vụ cốt lõi</td>
+<td>Người dùng A xem hoặc xuất PDF báo cáo của B (NFR-05); gửi email, họ tên sang LLM (QĐ8); nhận định Lớp 3 bị gán <em>Đã xác minh</em> (QĐ5); ẩn mục <em>Mâu thuẫn với nguồn</em> hoặc <em>Chưa xác minh được</em> (QĐ7); lỗi LLM vẫn trừ hạn mức (NFR-08)</td>
+<td>Sửa ngay; chặn nghiệm thu</td>
+</tr>
+<tr>
+<td>S2</td>
+<td>Cao</td>
+<td>Chức năng chính sai hoặc không đạt tiêu chí nghiệm thu, vẫn có cách khắc phục tạm</td>
+<td>PDF lỗi dấu tiếng Việt hoặc liên kết không mở được (FR-11); 1 tệp hỏng làm dừng cả đợt hàng loạt (QĐ3); gửi báo lỗi làm đổi nhãn gốc ngay (QĐ10); sai hạn mức mặc định theo vai (SV 10, GV 60, Moderator và Admin 20 lượt/ngày) hoặc tài khoản bị khóa vẫn đăng nhập được (FR-16, GĐ-06)</td>
+<td>Sửa trước khi đóng vòng kiểm thử</td>
+</tr>
+<tr>
+<td>S3</td>
+<td>Trung bình</td>
+<td>Lỗi giao diện hoặc thông báo ở tình huống phụ, không làm sai kết quả kiểm chứng</td>
+<td>Báo cáo trên màn 360 px tràn ngang nhẹ (NFR-09); thông báo lỗi nhập liệu chưa chỉ rõ trường; cảnh báo 80% ngân sách chưa đủ nổi bật</td>
+<td>Sửa ở lượt vá lỗi trước khi nộp</td>
+</tr>
+<tr>
+<td>S4</td>
+<td>Thấp</td>
+<td>Lỗi thẩm mỹ, chính tả</td>
+<td>Sai chính tả nhỏ; biểu tượng lệch 1–2 px</td>
+<td>Sửa nếu còn thời gian</td>
+</tr>
+</tbody>
+</table>
+<h3 id="38-phan-cong-va-lich-kiem-thu">3.8 Phân công và lịch kiểm thử</h3>
+<p><strong>Phân công:</strong> theo Bảng 1.2. Không ai tự duyệt phần mình: Phát rà phần của Khang, Khang rà Minh, Minh rà Mạnh, Mạnh rà Phát trước khi ghép.</p>
+<p><strong>Bảng 3.5.</strong> <em>Lịch thực hiện</em></p>
+<table>
+<thead>
+<tr>
+<th>Thời gian</th>
+<th>Công việc</th>
+<th>Người thực hiện</th>
+<th>Trạng thái</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>30/11/2026</td>
+<td>Lập bảng phân công PA03, PA04</td>
+<td>Lê Tấn Phát</td>
+<td>Đã xong</td>
+</tr>
+<tr>
+<td>01/12 – 10/12/2026</td>
+<td>Rà test case của từng người theo PA03 bản chốt; soạn đặc tả chi tiết</td>
+<td>Cả nhóm</td>
+<td>Đã xong (Khang, Mạnh 03/12; Minh 04/12; Phát 10/12)</td>
+</tr>
+<tr>
+<td>02/12/2026</td>
+<td>Tra cứu trích dẫn bịa cho TC15, TC16 trên 3 CSDL</td>
+<td>Lâm Duy Minh</td>
+<td>Đã xong</td>
+</tr>
+<tr>
+<td>03/12/2026</td>
+<td>Bộ 120 trích dẫn và bộ công cụ UAT</td>
+<td>Vương Hữu Khang</td>
+<td>Đã xong</td>
+</tr>
+<tr>
+<td>04/12/2026</td>
+<td>Chốt 12 giả định PA03, nộp PA03</td>
+<td>Cả nhóm</td>
+<td>Đã xong</td>
+</tr>
+<tr>
+<td>10/12/2026</td>
+<td>Ghép PA04 bản cuối, đồng bộ với PA03, lập ma trận phủ</td>
+<td>Lê Tấn Phát</td>
+<td>Đã xong</td>
+</tr>
+<tr>
+<td>Trước buổi chạy test</td>
+<td>Tra cứu trích dẫn bịa cho TC30 trên 3 CSDL</td>
+<td>Tạ Quang Mạnh</td>
+<td>Chưa làm</td>
+</tr>
+<tr>
+<td>Khi có bản dựng chạy được</td>
+<td>Chạy 41 test case, điền Bảng 2.2 và Actual Output, Result ở Mục 2.2</td>
+<td>Người phụ trách từng test case</td>
+<td>Chưa có ngày: nhóm chưa có bản dựng</td>
+</tr>
+<tr>
+<td>Sau khi chạy</td>
+<td>UAT 10 sinh viên (TC40), cập nhật % đóng góp, xuất PDF và nộp</td>
+<td>Khang (UAT), Phát (ghép, nộp)</td>
+<td>Chưa làm</td>
+</tr>
+</tbody>
+</table>
+<h3 id="39-rui-ro-kiem-thu">3.9 Rủi ro kiểm thử</h3>
+<p><strong>Bảng 3.6.</strong> <em>Rủi ro và hướng xử lý</em></p>
+<table>
+<thead>
+<tr>
+<th>Mã</th>
+<th>Rủi ro</th>
+<th>Tác động</th>
+<th>Biện pháp</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RT-01</td>
+<td>Dịch vụ ngoài (LLM, CrossRef, Semantic Scholar, OpenAlex) giới hạn tốc độ, quá thời gian hoặc thay đổi dữ liệu</td>
+<td>Test chạy lại cho kết quả khác; khó tái lập TC24, TC27, TC30</td>
+<td>Giả lập phản hồi cho test chịu lỗi và hồi quy; chỉ gọi dịch vụ thật ở vòng tích hợp cuối, bật sẵn bộ đệm Redis</td>
+</tr>
+<tr>
+<td>RT-02</td>
+<td>Vượt ngân sách token khi chạy hàng loạt (TC27, TC28)</td>
+<td>Hết ngân sách trước khi xong kiểm thử</td>
+<td>Dùng tệp mẫu vừa phải; chỉ chạy 1–2 lượt đủ 30 tệp; bật cảnh báo 80% ở S16 và giới hạn cứng ở tài khoản LLM</td>
+</tr>
+<tr>
+<td>RT-03</td>
+<td>Trích dẫn "bịa" dùng làm dữ liệu test vô tình trùng một bài báo mới công bố</td>
+<td>Sai kết quả mong đợi ở Lớp 1 và Kho ma</td>
+<td>Tra lại trích dẫn mẫu trên cả 3 CSDL ngay trước buổi chạy (Phụ lục C)</td>
+</tr>
+<tr>
+<td>RT-04</td>
+<td>Chưa có bản dựng hoàn chỉnh</td>
+<td>Chưa điền được Actual Output, Result; dồn việc chạy vào cuối kỳ</td>
+<td>Chuẩn bị sẵn dữ liệu, để trống hai dòng này, chạy ngay khi có bản dựng</td>
+</tr>
+<tr>
+<td>RT-05</td>
+<td>Test tài khoản và phân quyền cần chờ thời gian thật (khóa 15 phút, liên kết 24 giờ, 30 phút)</td>
+<td>Kéo dài buổi chạy</td>
+<td>Chạy TC03, TC04 song song với test khác; không sửa tay dữ liệu để rút ngắn thời gian, vì làm vậy không kiểm được cơ chế hết hạn</td>
+</tr>
+</tbody>
+</table>
+<h3 id="310-san-pham-ban-giao">3.10 Sản phẩm bàn giao</h3>
+<table>
+<thead>
+<tr>
+<th>Sản phẩm</th>
+<th>Tệp</th>
+<th>Trạng thái</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tài liệu kiểm thử PA04 (bản nguồn, bản Word, bản PDF)</td>
+<td><code>PA/PA04/PA04_Nhom04_TaiLieuKiemThu.md</code>, <code>.docx</code>, <code>.pdf</code></td>
+<td>Đã có</td>
+</tr>
+<tr>
+<td>Phần đóng góp gốc của từng thành viên</td>
+<td><code>PA04_PhanCuaKhang_KiemThu.md</code>, <code>PA04_PhanCuaManh_KiemThu.md</code>, <code>TV2_Minh/PA04_Nhom04_TV2_Minh_KiemThu.md</code></td>
+<td>Đã có</td>
+</tr>
+<tr>
+<td>Bộ chuẩn 120 trích dẫn và nhãn chuẩn</td>
+<td><code>PA/PA04/bo_du_lieu_120_trich_dan/</code></td>
+<td>Đã có</td>
+</tr>
+<tr>
+<td>Bộ công cụ UAT (danh sách, kịch bản, phiếu khảo sát)</td>
+<td><code>PA/PA04/PA04_UAT_PhieuKhaoSat_TC40.md</code></td>
+<td>Đã có</td>
+</tr>
+<tr>
+<td>Script dựng bản Word từ bản nguồn</td>
+<td><code>PA/PA04/nguon_soan/build_docx.py</code></td>
+<td>Đã có</td>
+</tr>
+<tr>
+<td>Bảng theo dõi kết quả chạy 41 test case</td>
+<td>Bảng 2.2</td>
+<td>Chờ bản dựng</td>
+</tr>
+<tr>
+<td>Danh sách lỗi phân loại S1–S4 và báo cáo kiểm thử tổng kết</td>
+<td>Bổ sung khi chạy test</td>
+<td>Chờ bản dựng</td>
+</tr>
+<tr>
+<td>Script kiểm thử tự động (pytest, Playwright, k6)</td>
+<td>Kho mã nguồn VeriCite</td>
+<td>Chờ bản dựng</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="phu-luc-a-ma-tran-phu-yeu-cau">Phụ lục A. Ma trận phủ yêu cầu</h2>
+<p>Mỗi yêu cầu chức năng, phi chức năng và quy định nghiệp vụ có ít nhất một test case. Test case in đậm có đặc tả chi tiết ở Mục 2.2.</p>
+<p><strong>Bảng A.1.</strong> <em>Yêu cầu chức năng → test case</em></p>
+<table>
+<thead>
+<tr>
+<th>Yêu cầu</th>
+<th>Tên</th>
+<th>Test case</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FR-01</td>
+<td>Đăng ký, đăng nhập, phân quyền theo vai</td>
+<td>TC01, TC02, <strong>TC03</strong>, TC07</td>
+</tr>
+<tr>
+<td>FR-02</td>
+<td>Dùng thử cho khách vãng lai</td>
+<td>TC08, TC09</td>
+</tr>
+<tr>
+<td>FR-03</td>
+<td>Nhập dữ liệu kiểm tra, tải tài liệu nguồn</td>
+<td><strong>TC10</strong>, TC11, TC12</td>
+</tr>
+<tr>
+<td>FR-04</td>
+<td>Bóc tách trích dẫn, câu trích, nhận định</td>
+<td>TC13, TC21, <strong>TC35</strong></td>
+</tr>
+<tr>
+<td>FR-05</td>
+<td>Xác minh sự tồn tại của trích dẫn (Lớp 1)</td>
+<td>TC14, <strong>TC15</strong>, <strong>TC16</strong>, TC17, <strong>TC35</strong></td>
+</tr>
+<tr>
+<td>FR-06</td>
+<td>Đối chiếu chi tiết trường trích dẫn (Lớp 1)</td>
+<td>TC14, <strong>TC15</strong>, <strong>TC35</strong></td>
+</tr>
+<tr>
+<td>FR-07</td>
+<td>So khớp câu trích với tài liệu nguồn (Lớp 2)</td>
+<td>TC18, <strong>TC19</strong></td>
+</tr>
+<tr>
+<td>FR-08</td>
+<td>Nhận định thiếu nguồn và gợi ý tài liệu (Lớp 3)</td>
+<td>TC20</td>
+</tr>
+<tr>
+<td>FR-09</td>
+<td>Gán nhãn và tổng hợp báo cáo</td>
+<td>TC22</td>
+</tr>
+<tr>
+<td>FR-10</td>
+<td>Chế độ rủi ro kiểm tra</td>
+<td><strong>TC19</strong>, TC23, <strong>TC24</strong></td>
+</tr>
+<tr>
+<td>FR-11</td>
+<td>Xuất báo cáo PDF</td>
+<td><strong>TC24</strong></td>
+</tr>
+<tr>
+<td>FR-12</td>
+<td>Lịch sử kiểm tra cá nhân</td>
+<td><strong>TC25</strong>, TC26</td>
+</tr>
+<tr>
+<td>FR-13</td>
+<td>Kiểm tra hàng loạt cho giảng viên</td>
+<td><strong>TC27</strong>, TC28</td>
+</tr>
+<tr>
+<td>FR-14</td>
+<td>Báo lỗi kết quả</td>
+<td>TC29, <strong>TC30</strong></td>
+</tr>
+<tr>
+<td>FR-15</td>
+<td>Kiểm duyệt báo lỗi, quản lý kho trích dẫn</td>
+<td><strong>TC30</strong>, TC31</td>
+</tr>
+<tr>
+<td>FR-16</td>
+<td>Quản lý người dùng và hạn mức</td>
+<td>TC21, TC32</td>
+</tr>
+<tr>
+<td>FR-17</td>
+<td>Thống kê và giám sát chi phí API</td>
+<td>TC33, TC37</td>
+</tr>
+<tr>
+<td>FR-18</td>
+<td>Vòng đời tài khoản cá nhân</td>
+<td>TC01, TC04, TC05</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Bảng A.2.</strong> <em>Yêu cầu phi chức năng → test case</em></p>
+<table>
+<thead>
+<tr>
+<th>Yêu cầu</th>
+<th>Tên</th>
+<th>Test case</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>NFR-01</td>
+<td>Thời gian xử lý</td>
+<td>TC34</td>
+</tr>
+<tr>
+<td>NFR-02</td>
+<td>Độ chính xác phát hiện trích dẫn</td>
+<td><strong>TC35</strong></td>
+</tr>
+<tr>
+<td>NFR-03</td>
+<td>Chịu tải đồng thời</td>
+<td>TC39</td>
+</tr>
+<tr>
+<td>NFR-04</td>
+<td>Bảo mật truyền tải và mật khẩu</td>
+<td><strong>TC03</strong>, TC06</td>
+</tr>
+<tr>
+<td>NFR-05</td>
+<td>Bảo vệ tài liệu và kiểm soát truy cập</td>
+<td>TC07, <strong>TC25</strong>, TC26, TC38</td>
+</tr>
+<tr>
+<td>NFR-06</td>
+<td>Minh bạch kết quả</td>
+<td>TC13, <strong>TC15</strong>, <strong>TC16</strong>, TC22</td>
+</tr>
+<tr>
+<td>NFR-07</td>
+<td>Tái lập của lớp tất định</td>
+<td><strong>TC16</strong>, TC20, TC36</td>
+</tr>
+<tr>
+<td>NFR-08</td>
+<td>Chịu lỗi dịch vụ ngoài</td>
+<td>TC17, TC21, <strong>TC27</strong></td>
+</tr>
+<tr>
+<td>NFR-09</td>
+<td>Khả năng sử dụng, giao diện</td>
+<td>TC23, TC40</td>
+</tr>
+<tr>
+<td>NFR-10</td>
+<td>Kiểm soát chi phí API</td>
+<td>TC09, TC33, TC37</td>
+</tr>
+<tr>
+<td>NFR-11</td>
+<td>Sao lưu và khôi phục</td>
+<td>TC41</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Bảng A.3.</strong> <em>Quy định nghiệp vụ → test case</em></p>
+<table>
+<thead>
+<tr>
+<th>Quy định</th>
+<th>Nội dung</th>
+<th>Test case</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>QĐ1</td>
+<td>Hạn mức dùng thử của khách</td>
+<td>TC08, TC09</td>
+</tr>
+<tr>
+<td>QĐ2</td>
+<td>Giới hạn đầu vào một lượt</td>
+<td><strong>TC10</strong>, TC11, TC12</td>
+</tr>
+<tr>
+<td>QĐ3</td>
+<td>Giới hạn hàng loạt của giảng viên</td>
+<td><strong>TC27</strong>, TC28</td>
+</tr>
+<tr>
+<td>QĐ4</td>
+<td>Gán nhãn 3 trạng thái và mã lý do</td>
+<td>TC14, <strong>TC15</strong>, <strong>TC16</strong>, TC17, TC22, <strong>TC35</strong></td>
+</tr>
+<tr>
+<td>QĐ5</td>
+<td>Gợi ý tài liệu ở Lớp 3</td>
+<td>TC20</td>
+</tr>
+<tr>
+<td>QĐ6</td>
+<td>Ngưỡng so khớp câu trích</td>
+<td>TC18, <strong>TC19</strong></td>
+</tr>
+<tr>
+<td>QĐ7</td>
+<td>Hiển thị báo cáo, chế độ rủi ro</td>
+<td><strong>TC19</strong>, TC22, TC23, <strong>TC24</strong></td>
+</tr>
+<tr>
+<td>QĐ8</td>
+<td>Lưu trữ dữ liệu và quyền riêng tư</td>
+<td>TC05, <strong>TC25</strong>, TC26, TC38</td>
+</tr>
+<tr>
+<td>QĐ9</td>
+<td>Bảo mật tài khoản và xác thực</td>
+<td>TC01, TC02, <strong>TC03</strong>, TC04, TC05</td>
+</tr>
+<tr>
+<td>QĐ10</td>
+<td>Kiểm duyệt kho trích dẫn</td>
+<td>TC29, <strong>TC30</strong>, TC31</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Bảng A.4.</strong> <em>Use case → test case</em></p>
+<table>
+<thead>
+<tr>
+<th>Use case</th>
+<th>Test case</th>
+<th>Use case</th>
+<th>Test case</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>U001 Đăng ký</td>
+<td>TC01, TC02</td>
+<td>U010 Báo lỗi kết quả</td>
+<td>TC29, <strong>TC30</strong></td>
+</tr>
+<tr>
+<td>U002 Đăng nhập / đăng xuất</td>
+<td>TC01, <strong>TC03</strong></td>
+<td>U011 Duyệt báo lỗi</td>
+<td><strong>TC30</strong>, TC31</td>
+</tr>
+<tr>
+<td>U003 Dùng thử</td>
+<td>TC08, TC09</td>
+<td>U012 Quản lý kho trích dẫn</td>
+<td>TC31</td>
+</tr>
+<tr>
+<td>U004 Kiểm tra nội dung</td>
+<td><strong>TC10</strong>, TC11–TC14, <strong>TC15</strong>, <strong>TC16</strong>, TC17, TC18, <strong>TC19</strong>, TC20, TC21, TC34, <strong>TC35</strong>, TC36</td>
+<td>U013 Quản lý người dùng</td>
+<td>TC07, TC32</td>
+</tr>
+<tr>
+<td>U005 Tải tài liệu nguồn</td>
+<td>TC11, TC12, TC18, <strong>TC19</strong></td>
+<td>U014 Quản lý hạn mức</td>
+<td>TC32</td>
+</tr>
+<tr>
+<td>U006 Xem báo cáo</td>
+<td>TC22, TC23, <strong>TC25</strong></td>
+<td>U015 Thống kê, chi phí</td>
+<td>TC33, TC37</td>
+</tr>
+<tr>
+<td>U007 Xuất PDF</td>
+<td><strong>TC24</strong>, <strong>TC25</strong></td>
+<td>U016 Kích hoạt tài khoản</td>
+<td>TC01, TC04</td>
+</tr>
+<tr>
+<td>U008 Lịch sử kiểm tra</td>
+<td><strong>TC25</strong>, TC26</td>
+<td>U017 Đặt lại mật khẩu</td>
+<td>TC04</td>
+</tr>
+<tr>
+<td>U009 Kiểm tra hàng loạt</td>
+<td>TC07, <strong>TC27</strong>, TC28</td>
+<td>U018 Xóa tài khoản</td>
+<td>TC05</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="phu-luc-b-cau-hoi-va-gia-inh-a-chot">Phụ lục B. Câu hỏi và giả định đã chốt</h2>
+<h3 id="b1-bon-cau-hoi-con-mo-khi-lap-ke-hoach">B.1 Bốn câu hỏi còn mở khi lập kế hoạch</h3>
+<table>
+<thead>
+<tr>
+<th>STT</th>
+<th>Câu hỏi</th>
+<th>Trả lời</th>
+<th>Người trả lời</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Giữ đúng đánh số mục của mẫu (Test case là Mục 2) hay để Kế hoạch kiểm thử là Mục 2?</td>
+<td>Giữ đúng mẫu Template#3: Mục 1 Bảng đánh giá thành viên, Mục 2 Test case. Kế hoạch kiểm thử, phần mà đề yêu cầu nhưng mẫu không có mục riêng, đặt ở Mục 3.</td>
+<td>Lê Tấn Phát</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Tỷ lệ báo nhầm tính theo FR-05 hay NFR-02?</td>
+<td>Theo NFR-02: số trích dẫn thật bị gán <em>Mâu thuẫn với nguồn</em> chia 60, không quá 5% (tối đa 3/60). Nếu tính theo FR-05 ("khác <em>Đã xác minh</em>"), 15 sách, giáo trình tiếng Việt không có trên CSDL mở sẽ nhận <em>Chưa xác minh được</em> đúng theo QĐ4, làm tỷ lệ tối thiểu là 25%, nên tiêu chí không bao giờ đạt được. Kiến nghị sửa câu chữ tiêu chí 1 của FR-05 trong PA02 cho khớp NFR-02.</td>
+<td>Vương Hữu Khang</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Bộ 120 trích dẫn gồm những loại trích dẫn bịa nào?</td>
+<td>6 dạng: <code>B1</code> bịa hoàn toàn (12), <code>B2</code> tác giả thật với bài bịa trên tạp chí thật (12), <code>B3</code> sai năm (10), <code>B4</code> sai tác giả (10), <code>B5</code> sai nơi đăng (8), <code>B6</code> DOI trỏ sai bài (8). Mỗi tệp có 10 thật và 10 bịa.</td>
+<td>Vương Hữu Khang</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Văn bản quá 50 trích dẫn có được gọi LLM đếm trước rồi mới từ chối không (TC10)?</td>
+<td>Kiểm tra hai tầng. Tầng 1 không gọi LLM: kiểm tra định dạng, dung lượng, lớp văn bản, số từ, ô đồng ý và đếm nhanh tất định (mục đánh số, danh mục tham khảo, DOI); chắc chắn quá 50 thì từ chối ngay, không trừ hạn mức. Tầng 2: văn bản tự do không đếm chắc được thì gọi LLM bóc tách, giới hạn tối đa 51 mục; nếu quá 50 thì dừng trước Lớp 1–3, từ chối theo QĐ2, không trừ hạn mức và vẫn ghi token vào <code>api_usage_logs</code>.</td>
+<td>Lâm Duy Minh</td>
+</tr>
+</tbody>
+</table>
+<h3 id="b2-gia-inh-thiet-ke-pa03-ap-dung-vao-pa04">B.2 Giả định thiết kế PA03 áp dụng vào PA04</h3>
+<table>
+<thead>
+<tr>
+<th>Giả định</th>
+<th>Kết quả chốt ở PA03</th>
+<th>Ảnh hưởng tới PA04</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GĐ-01</td>
+<td>Polling tiến độ 1,5 giây, 5 giây khi tab ẩn</td>
+<td>TC11</td>
+</tr>
+<tr>
+<td>Tên endpoint</td>
+<td>Mọi API dùng tiền tố <code>/api/v1</code>; báo cáo là <code>GET /api/v1/checks/{id}</code></td>
+<td>TC25 và mọi test case dùng tên endpoint mới thay cho <code>/api/reports/{id}</code> của PA02</td>
+</tr>
+<tr>
+<td>GĐ-02</td>
+<td>PDF có mã lượt, thời điểm, mã băm rút gọn và QR tới trang xác thực</td>
+<td>TC24 kiểm tra mã QR và trang <code>GET /reports/{check_code}/verify</code></td>
+</tr>
+<tr>
+<td>GĐ-03</td>
+<td>Sau 30 ngày chỉ xóa tệp và văn bản gốc, giữ báo cáo</td>
+<td>TC26</td>
+</tr>
+<tr>
+<td>GĐ-04</td>
+<td>Bộ đệm 7 ngày cho kết quả thành công, 24 giờ cho "không tìm thấy", không lưu lỗi</td>
+<td>TC17, TC37</td>
+</tr>
+<tr>
+<td>GĐ-05</td>
+<td>13 mã lý do dạng <code>L{1,2,3}-TEN-LY-DO</code></td>
+<td>Mọi kết quả mong muốn dùng mã mới</td>
+</tr>
+<tr>
+<td>GĐ-06</td>
+<td>SV 10, GV 60, Moderator và Admin 20 lượt/ngày</td>
+<td>TC27, TC28, TC32 và ví dụ mức S2 dùng giá trị này</td>
+</tr>
+<tr>
+<td>GĐ-07</td>
+<td>Đăng ký bằng email đã có vẫn báo thông báo đồng nhất</td>
+<td>TC02</td>
+</tr>
+<tr>
+<td>GĐ-08</td>
+<td>Bỏ trường <em>Đề xuất</em> khỏi phiếu báo lỗi</td>
+<td>TC29, TC30 không dùng trường này</td>
+</tr>
+<tr>
+<td>GĐ-09</td>
+<td>Xóa tài khoản là xóa hẳn, phiếu và nhật ký bỏ liên kết</td>
+<td>TC05</td>
+</tr>
+<tr>
+<td>GĐ-10</td>
+<td>Mỗi tệp hàng loạt là một lượt; đợt chỉ nhận PDF, DOCX</td>
+<td>TC27, TC28</td>
+</tr>
+<tr>
+<td>GĐ-11</td>
+<td>Moderator mở phiếu thì khóa 30 phút</td>
+<td>TC30</td>
+</tr>
+<tr>
+<td>GĐ-12</td>
+<td>WeasyPrint sinh PDF, SMTP gửi email</td>
+<td>TC01, TC04, TC24</td>
+</tr>
+</tbody>
+</table>
+<h3 id="b3-viec-con-mo">B.3 Việc còn mở</h3>
+<ol>
+<li>Trích dẫn bịa của TC30 chưa được tra trên 3 CSDL (Phụ lục C).</li>
+<li>Đánh số mục (câu hỏi 1 ở B.1) theo đúng mẫu; cần giảng viên xác nhận nếu muốn Kế hoạch kiểm thử đứng trước Test case.</li>
+</ol>
+<hr />
+<h2 id="phu-luc-c-nhat-ky-tra-cuu-du-lieu-trich-dan-mau">Phụ lục C. Nhật ký tra cứu dữ liệu trích dẫn mẫu</h2>
+<table>
+<thead>
+<tr>
+<th>STT</th>
+<th>Trích dẫn</th>
+<th>Dùng cho</th>
+<th>CrossRef</th>
+<th>Semantic Scholar</th>
+<th>OpenAlex</th>
+<th>Kết luận</th>
+<th>Người tra, ngày</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Trần, T. H., &amp; Lee, J. (2022). A two-step verification workflow for AI research assistants. Journal of Applied Scholarly AI, 4(2), 55–71.</td>
+<td>Trích dẫn bịa của TC16</td>
+<td>0 kết quả</td>
+<td>0 kết quả</td>
+<td>0 kết quả</td>
+<td>Dùng được làm trích dẫn bịa</td>
+<td>Lâm Duy Minh, 02/12/2026</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Phạm, Q. A. (2021). Neural citation graphs can replace peer review. AI Review Letters, 7, 101–109.</td>
+<td>Bản ghi Kho ma <code>GH-0117</code> của TC15</td>
+<td>0 kết quả</td>
+<td>0 kết quả</td>
+<td>0 kết quả</td>
+<td>Dùng được làm trích dẫn bịa</td>
+<td>Lâm Duy Minh, 02/12/2026</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Walters, W. H., &amp; Wilder, E. I. (2023). Fabrication and errors in the bibliographic citations generated by ChatGPT. Scientific Reports, 13, 14045. DOI 10.1038/s41598-023-41032-5</td>
+<td>Trích dẫn thật đối chứng của TC14–TC16</td>
+<td>Khớp</td>
+<td>Khớp</td>
+<td>Khớp</td>
+<td>Trích dẫn thật</td>
+<td>Lâm Duy Minh, 02/12/2026</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Nguyen, V. T., &amp; Tran, H. M. (2024). Deep-Quantum Citation Synthesis for Vietnamese Academic Corpora. Journal of Artificial Intelligence &amp; Computational Linguistics, 18(4), 112–129. DOI 10.9999/jaicl.2024.01804</td>
+<td>Trích dẫn bịa của TC30</td>
+<td>Chưa tra</td>
+<td>Chưa tra</td>
+<td>Chưa tra</td>
+<td>Cần tra trước buổi chạy</td>
+<td>Tạ Quang Mạnh, chưa làm</td>
+</tr>
+</tbody>
+</table>
+</body>
+</html>

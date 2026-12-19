@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bài giải thực hành 2025-2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* VOICE: lời giải của giảng viên, rõ ràng, từng bước, đọc được từ cuối phòng.
+   IDEA: bài làm trên giấy thi chép lên máy chiếu, mỗi slide trả lời một ý của đề.
+   PICTURE: sơ đồ Use case, component diagram có interface, ba màn hình điện thoại cho chức năng Khiếu nại.
+   COLOUR and TYPE: nền trắng, dải màu trời, mực xanh đậm, cam cho quy tắc và con số của đề; Be Vietnam Pro + Inter.
+   LAYOUT: deck ngang cuộn có snap, thanh điều hướng dưới, mỗi slide vừa một màn hình 16:9. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0b1726);--ink:light-dark(#10223a,#e6eef7);--mut:light-dark(#4b5f78,#9db2c9);
+--line:light-dark(#d6e3ef,#24394f);--card:light-dark(#eef6fc,#11253c);--sky:light-dark(#4fb3e8,#4fb3e8);
+--sky2:light-dark(#a9d9f3,#2c6e97);--field:light-dark(#4fb3e8,#123552);--onfield:light-dark(#0b1f36,#e8f3fc);
+--accent:light-dark(#e8650c,#ff8a3d);--warm:light-dark(#fff1e6,#2e1d10);--lane:light-dark(#f7fbfe,#0f2135);
+--ok:light-dark(#1d7a4f,#5fd39b);--off:light-dark(#9aa9b9,#5b6f85);
+--fd:"Be Vietnam Pro","Segoe UI",system-ui,sans-serif;--fb:"Inter","Segoe UI",system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:clamp(15px,.55vw + 9px,20px)/1.5 var(--fb);overflow:hidden}
+.app{height:100%;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;gap:12px 20px;flex-wrap:wrap;padding:10px max(3vw,16px);border-bottom:1px solid var(--line);font-size:.82em}
+.top b{font-family:var(--fd);font-weight:600}
+.toc{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.toc button{font:inherit;color:var(--mut);background:none;border:1px solid transparent;border-radius:999px;padding:4px 12px;cursor:pointer}
+.toc button[aria-current=true]{color:var(--onfield);background:var(--sky2);border-color:var(--sky)}
+.deck{flex:1;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none}
+.deck::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;width:100%;scroll-snap-align:start;overflow-y:auto;padding:clamp(18px,2.4vw,40px) max(4vw,16px)}
+.in{max-width:1440px;margin:0 auto;display:flex;flex-direction:column;gap:clamp(12px,1.6vw,24px);min-height:100%}
+.sh{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap}
+.q{font:600 .8em var(--fd);background:var(--sky2);color:var(--onfield);border-radius:999px;padding:4px 12px;white-space:nowrap}
+h1,h2,h3{font-family:var(--fd);text-wrap:balance;margin:0;line-height:1.1}
+h1{font-size:clamp(34px,4.2vw,64px);font-weight:700}
+h2{font-size:clamp(26px,2.5vw,44px);font-weight:700}
+h3{font-size:1.05em;font-weight:600;margin-bottom:.35em}
+p{margin:0}
+.mut{color:var(--mut)}
+.small{font-size:.85em}
+.grid{display:grid;gap:clamp(12px,1.4vw,22px)}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.g5{grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.split{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(16px,2vw,32px);align-items:start;flex:1}
+.box{background:var(--card);border-radius:10px;padding:clamp(12px,1.2vw,20px)}
+ul.l{margin:0;padding-left:1.1em;display:grid;gap:.25em}
+.br{color:var(--accent);font-weight:600;white-space:nowrap}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;vertical-align:top;padding:.45em .7em;border-bottom:1px solid var(--line)}
+thead th{font-family:var(--fd);font-weight:600;border-bottom:2px solid var(--ink)}
+.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kv th{width:24%;font-family:var(--fd);font-weight:600;color:var(--mut)}
+.scroll{overflow-x:auto}
+.lane td.a{background:var(--lane)}
+.lane td.s{background:var(--card)}
+.lane td.x{background:var(--warm)}
+.lane td:first-child{font:600 1em var(--fd);color:var(--sky);width:3em;text-align:center}
+.alt{display:grid;gap:.45em;margin:0;padding:0;list-style:none}
+.alt li{display:grid;grid-template-columns:3.2em minmax(0,1fr);gap:.6em}
+.alt b{font-family:var(--fd);color:var(--accent)}
+.hero{background:var(--field);color:var(--onfield)}
+.hero .q{background:var(--bg);color:var(--ink)}
+.qs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px;margin-top:auto}
+.qc{background:var(--bg);color:var(--ink);border-radius:12px;padding:18px 20px;display:flex;flex-direction:column;gap:6px}
+.qc .pt{font:700 1.6em var(--fd);color:var(--accent)}
+.fig{position:relative;width:100%}
+.fig svg{display:block;width:100%;height:auto}
+.ucfig{height:min(calc(100vh - 210px),920px);min-height:420px}
+.ucfig svg{height:100%;width:100%}
+.ranks{display:flex;gap:6px;flex-wrap:wrap}
+.ranks span{font:600 .85em var(--fd);padding:3px 10px;border-radius:6px;background:var(--bg);white-space:nowrap}
+.tc td:first-child{font:600 1em var(--fd);color:var(--sky);white-space:nowrap}
+.tc td{font-size:.88em}
+.pass{color:var(--mut);font-style:italic}
+.phones{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:clamp(14px,2vw,32px);align-items:start}
+.ph{width:100%;max-width:300px;margin:0 auto;border:2px solid var(--ink);border-radius:30px;padding:12px 12px 16px;background:var(--bg);display:flex;flex-direction:column;gap:8px;font-size:.74em;line-height:1.4}
+.ph .notch{width:72px;height:6px;border-radius:3px;background:var(--line);margin:0 auto 2px}
+.ph .hd{display:flex;align-items:center;gap:8px;font:600 1.1em var(--fd);padding-bottom:6px;border-bottom:1px solid var(--line)}
+.ph .sum{display:flex;justify-content:space-between;align-items:baseline;background:var(--card);border-radius:10px;padding:8px 10px}
+.ph .sum b{font:700 1.8em var(--fd)}
+.ph .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;padding:6px 0;border-bottom:1px solid var(--line)}
+.ph .row .v{font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.ph .neg{color:var(--accent)}.ph .pos{color:var(--ok)}
+.ph .btn{display:inline-block;font-weight:600;border-radius:6px;padding:2px 8px;border:1px solid var(--sky);color:var(--ink);background:var(--card);text-align:center;white-space:nowrap}
+.ph .btn.dis{border-color:var(--line);color:var(--off);background:none}
+.ph .cta{display:block;text-align:center;font:600 1.05em var(--fd);border-radius:10px;padding:10px;background:var(--sky);color:#0b1f36}
+.ph .fld{display:grid;gap:3px}
+.ph .fld label{font-weight:600}
+.ph .in2{border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:var(--lane)}
+.ph .thumbs{display:flex;gap:6px}
+.ph .thumbs span{width:48px;height:48px;border-radius:6px;background:var(--sky2);display:grid;place-items:center;font-size:.85em}
+.ph .thumbs span.add{background:none;border:1px dashed var(--mut);color:var(--mut)}
+.ph .card{background:var(--warm);border-radius:10px;padding:8px 10px;display:grid;gap:2px}
+.ph .steps{list-style:none;margin:0;padding:0;display:grid;gap:0}
+.ph .steps li{display:grid;grid-template-columns:18px minmax(0,1fr);gap:8px;padding-bottom:10px;position:relative}
+.ph .steps li::before{content:"";width:14px;height:14px;border-radius:50%;border:2px solid var(--off);background:var(--bg);margin-top:2px}
+.ph .steps li.done::before{background:var(--ok);border-color:var(--ok)}
+.ph .steps li.now::before{background:var(--sky);border-color:var(--sky)}
+.num{display:inline-grid;place-items:center;width:1.5em;height:1.5em;border-radius:50%;background:var(--accent);color:#fff;font:700 .78em var(--fb);flex:none;vertical-align:middle}
+.cap{text-align:center;font:600 .9em var(--fd);margin-top:8px}
+.bar2{display:flex;align-items:center;gap:10px;padding:8px max(3vw,16px);border-top:1px solid var(--line)}
+.bar2 button{font:500 .9em var(--fb);min-height:44px;padding:0 18px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.bar2 button:disabled{opacity:.4;cursor:default}
+.bar2 .c{font-variant-numeric:tabular-nums;color:var(--mut);min-width:4.5em;text-align:center}
+.bar2 .sp{flex:1}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+svg .bd{fill:none;stroke:var(--mut);stroke-width:1}
+svg .act{fill:none;stroke:var(--ink);stroke-width:1.4}
+svg .as{fill:none;stroke:var(--mut);stroke-width:.9}
+svg .uc{fill:var(--card);stroke:var(--sky);stroke-width:1}
+svg .dep{fill:none;stroke:var(--ink);stroke-width:1;stroke-dasharray:4 3}
+svg .dep2{fill:none;stroke:var(--ink);stroke-width:1.2}
+svg .ahp{fill:none;stroke:var(--ink);stroke-width:1.5}
+svg .sys{fill:var(--warm);stroke:var(--accent);stroke-width:1}
+svg .srv{fill:none;stroke:var(--mut);stroke-width:1;stroke-dasharray:6 4}
+svg .cl{fill:var(--lane);stroke:var(--sky);stroke-width:1}
+svg .ly{fill:var(--card);stroke:var(--line);stroke-width:1}
+svg .mod{fill:var(--bg);stroke:var(--sky);stroke-width:1}
+svg .key{fill:var(--warm);stroke:var(--accent);stroke-width:1.4}
+svg .db{fill:var(--bg);stroke:var(--ink);stroke-width:1}
+svg .lol{fill:var(--bg);stroke:var(--accent);stroke-width:1.6}
+svg .t{fill:var(--ink);font:14px var(--fb)}
+svg .t2{fill:var(--ink);font:13px var(--fb)}
+svg .ts{fill:var(--mut);font:12px var(--fb)}
+svg .th{fill:var(--ink);font:600 14px var(--fd)}
+svg .ta{fill:var(--accent);font:600 12px var(--fb)}
+@media(max-width:900px){.split{grid-template-columns:minmax(0,1fr)}.ucfig{height:auto;min-height:0}.ucfig svg{height:auto}}
+@media(max-width:600px){.toc{display:none}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}.lane td:first-child{width:auto;text-align:start}}
+@media(prefers-reduced-motion:reduce){.deck{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="top">
+  <span><b>CSC13002</b> · Đề thi HK1 2025-2026 · Phần II thực hành</span>
+  <nav class="toc" id="toc" aria-label="Các phần">
+    <button type="button" data-go="0">Đề bài</button>
+    <button type="button" data-go="1">Bóc tách</button>
+    <button type="button" data-go="2">Câu 3a</button>
+    <button type="button" data-go="3">Câu 3b</button>
+    <button type="button" data-go="6">Câu 4</button>
+    <button type="button" data-go="8">Câu 5a</button>
+    <button type="button" data-go="10">Câu 5b</button>
+    <button type="button" data-go="12">Chấm điểm</button>
+  </nav>
+</header>
+
+<main class="deck" id="deck" tabindex="-1">
+
+<!-- 1 Đề bài -->
+<section class="slide hero" aria-label="Đề bài">
+<div class="in">
+  <span class="q">Nhập môn Công nghệ phần mềm · Thi ngày 24/01/2026 · 100 phút</span>
+  <h1>Hệ thống đánh giá tín nhiệm thành viên (MRS)</h1>
+  <p style="font-size:1.2em;max-width:62ch">Bài giải mẫu phần thực hành (5 điểm). Ứng dụng di động và web: thành viên có điểm tín nhiệm khởi điểm 1000, được cộng khi khai báo hoạt động tích cực, bị trừ khi vi phạm hoặc nợ quá hạn, và có quyền khiếu nại trong 30 ngày.</p>
+  <div class="qs">
+    <div class="qc"><span class="pt">2đ</span><h3>Câu 3</h3><p>a) Vẽ sơ đồ Use case. b) Đặc tả Use case «Khai báo hoạt động tích cực».</p></div>
+    <div class="qc"><span class="pt">1đ</span><h3>Câu 4</h3><p>Vẽ Component diagram và mô tả các thành phần kiến trúc.</p></div>
+    <div class="qc"><span class="pt">2đ</span><h3>Câu 5</h3><p>a) Viết ít nhất 02 test case cho «Khiếu nại». b) Thiết kế giao diện «Khiếu nại» trên di động.</p></div>
+  </div>
+  <p class="small">Thứ tự nên làm: bóc tách đề → 3a → 3b → 5a → 5b → 4. Test case và giao diện Khiếu nại dùng chung quy tắc 30 ngày và 4 trạng thái.</p>
+</div>
+</section>
+
+<!-- 2 Bóc tách -->
+<section class="slide" aria-label="Bóc tách đề">
+<div class="in">
+  <div class="sh"><span class="q">Bước nền · 8–10 phút nháp</span><h2>Bóc tách đề trước khi trả lời</h2></div>
+  <div class="grid g5">
+    <div class="box"><h3>Actor người</h3><ul class="l small">
+      <li>Khách (≥18 tuổi, chưa có tài khoản)</li><li>Thành viên</li><li>Nhân viên đối tác (duyệt thủ công)</li>
+      <li>Nhân viên giám sát</li><li>Nhân viên có thẩm quyền</li><li>Nhân viên xử lý khiếu nại</li><li>Quản trị viên</li></ul></div>
+    <div class="box"><h3>Actor hệ thống</h3><ul class="l small">
+      <li>Hệ thống dữ liệu nội bộ (xác thực danh tính)</li><li>Hệ thống đối tác (xác minh qua API)</li>
+      <li>Hệ thống giám sát tự động</li><li>Đối tác tài chính (nợ quá hạn)</li><li>Bộ định thời (trừ điểm định kỳ)</li><li>Mạng xã hội</li></ul></div>
+    <div class="box"><h3>Quy tắc nghiệp vụ</h3><ul class="l small">
+      <li><span class="br">BR1</span> Từ 18 tuổi, xác thực danh tính</li>
+      <li><span class="br">BR2</span> Điểm khởi điểm 1000</li>
+      <li><span class="br">BR3</span> Hạng theo điểm (bên dưới)</li>
+      <li><span class="br">BR4</span> Chỉ cộng điểm khi đối tác xác nhận</li>
+      <li><span class="br">BR5</span> Vi phạm phát hiện tự động phải có người xác nhận</li>
+      <li><span class="br">BR6</span> Nợ quá hạn trừ định kỳ đến khi trả xong</li>
+      <li><span class="br">BR7</span> Khiếu nại trong 30 ngày từ khi bị trừ</li>
+      <li><span class="br">BR8</span> 4 trạng thái khiếu nại</li>
+      <li><span class="br">BR9</span> Mặc định chỉ chủ tài khoản và quản trị viên xem điểm chi tiết</li></ul></div>
+    <div class="box"><h3>Thực thể dữ liệu</h3><ul class="l small">
+      <li>Thành viên · Hạng · Quyền lợi theo hạng</li><li>Giao dịch điểm (cộng / trừ, nguồn)</li><li>Hồ sơ hoạt động · Chứng từ</li>
+      <li>Biên bản vi phạm</li><li>Khoản nợ quá hạn</li><li>Khiếu nại · Bằng chứng</li><li>Cài đặt quyền riêng tư</li><li>Đối tác</li></ul></div>
+    <div class="box"><h3>Phi chức năng</h3><ul class="l small">
+      <li>Chạy trên di động và web</li><li>Kết nối nhiều đối tác, mỗi đối tác hạ tầng khác nhau</li>
+      <li>Tải chứng từ, bằng chứng</li><li>Bảo mật dữ liệu cá nhân, phân quyền theo vai trò</li><li>Minh bạch: mọi thay đổi điểm truy vết được</li></ul></div>
+  </div>
+  <div class="box"><h3>BR3 · Bảng hạng</h3>
+    <div class="ranks"><span>A ≥ 1200</span><span>B 1000–1199</span><span>C 800–999</span><span>D 600–799</span><span>E &lt; 600</span></div>
+    <p class="small mut" style="margin-top:6px">Hạng A được ưu đãi dịch vụ tài chính, miễn phí tiện ích; hạng D bị giới hạn tính năng cao cấp và hạn mức giao dịch.</p></div>
+</div>
+</section>
+
+<!-- 3 Câu 3a -->
+<section class="slide" aria-label="Câu 3a sơ đồ Use case">
+<div class="in">
+  <div class="sh"><span class="q">Câu 3a · phần của 2 điểm</span><h2>Sơ đồ Use case</h2></div>
+  <div class="split">
+    <div class="fig ucfig">
+<svg viewBox="0 0 1000 920" role="img" aria-label="Sơ đồ Use case hệ thống MRS: 3 actor bên trái, 10 actor bên phải, 18 use case">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahp" d="M2 1L8 5L2 9"/></marker></defs>
+<rect class="bd" x="190" y="30" width="595" height="840" rx="8"/>
+<text class="th" x="487" y="52" text-anchor="middle" dominant-baseline="central">Hệ thống đánh giá tín nhiệm thành viên (MRS)</text>
+<g class="act">
+<circle cx="95" cy="66" r="8"/><path d="M95 74V96M83 82H107M95 96L85 110M95 96L105 110"/>
+<circle cx="95" cy="296" r="8"/><path d="M95 304V326M83 312H107M95 326L85 340M95 326L105 340"/>
+<circle cx="95" cy="690" r="8"/><path d="M95 698V720M83 706H107M95 720L85 734M95 720L105 734"/>
+<circle cx="875" cy="246" r="8"/><path d="M875 254V276M863 262H887M875 276L865 290M875 276L885 290"/>
+<circle cx="875" cy="336" r="8"/><path d="M875 344V366M863 352H887M875 366L865 380M875 366L885 380"/>
+<circle cx="875" cy="506" r="8"/><path d="M875 514V536M863 522H887M875 536L865 550M875 536L885 550"/>
+<circle cx="875" cy="666" r="8"/><path d="M875 674V696M863 682H887M875 696L865 710M875 696L885 710"/>
+</g>
+<text class="t2" x="95" y="124" text-anchor="middle" dominant-baseline="central">Khách</text>
+<text class="t2" x="95" y="354" text-anchor="middle" dominant-baseline="central">Thành viên</text>
+<text class="t2" x="95" y="748" text-anchor="middle" dominant-baseline="central">Quản trị viên</text>
+<text class="t2" x="875" y="304" text-anchor="middle" dominant-baseline="central">NV xử lý khiếu nại</text>
+<text class="t2" x="875" y="394" text-anchor="middle" dominant-baseline="central">NV đối tác</text>
+<text class="t2" x="875" y="564" text-anchor="middle" dominant-baseline="central">NV giám sát</text>
+<text class="t2" x="875" y="724" text-anchor="middle" dominant-baseline="central">NV có thẩm quyền</text>
+<path class="as" d="M109 82L225 90M109 312L225 135M109 312L225 180M109 312L225 225M109 312L225 345M109 312L225 410M109 312L225 460M109 312L227 503M150 584L230 511M109 706L225 700M109 706L225 750M755 90H815M861 262L755 270M861 352L752 395M815 444L750 407M861 522L755 530M815 616L752 625M861 682L748 638M815 762L752 746M815 830L755 822"/>
+<g>
+<ellipse class="uc" cx="340" cy="90" rx="115" ry="19"/><text class="t" x="340" y="90" text-anchor="middle" dominant-baseline="central">Đăng ký tài khoản</text>
+<ellipse class="uc" cx="340" cy="135" rx="115" ry="19"/><text class="t" x="340" y="135" text-anchor="middle" dominant-baseline="central">Đăng nhập</text>
+<ellipse class="uc" cx="340" cy="180" rx="115" ry="19"/><text class="t" x="340" y="180" text-anchor="middle" dominant-baseline="central">Xem điểm và hạng</text>
+<ellipse class="uc" cx="340" cy="225" rx="115" ry="19"/><text class="t" x="340" y="225" text-anchor="middle" dominant-baseline="central">Xem lịch sử điểm</text>
+<ellipse class="uc" cx="340" cy="300" rx="115" ry="19"/><text class="t" x="340" y="300" text-anchor="middle" dominant-baseline="central">Khiếu nại trừ điểm</text>
+<ellipse class="uc" cx="340" cy="345" rx="115" ry="19"/><text class="t" x="340" y="345" text-anchor="middle" dominant-baseline="central">Theo dõi khiếu nại</text>
+<ellipse class="uc" cx="340" cy="410" rx="115" ry="19"/><text class="t" x="340" y="410" text-anchor="middle" dominant-baseline="central">Khai báo hoạt động tích cực</text>
+<ellipse class="uc" cx="340" cy="460" rx="115" ry="19"/><text class="t" x="340" y="460" text-anchor="middle" dominant-baseline="central">Cài đặt quyền riêng tư</text>
+<ellipse class="uc" cx="340" cy="505" rx="115" ry="19"/><text class="t" x="340" y="505" text-anchor="middle" dominant-baseline="central">Chia sẻ huy hiệu hạng</text>
+<ellipse class="uc" cx="340" cy="700" rx="115" ry="19"/><text class="t" x="340" y="700" text-anchor="middle" dominant-baseline="central">Tra cứu điểm thành viên</text>
+<ellipse class="uc" cx="340" cy="750" rx="115" ry="19"/><text class="t" x="340" y="750" text-anchor="middle" dominant-baseline="central">Cấu hình hạng, quyền lợi</text>
+<ellipse class="uc" cx="640" cy="90" rx="115" ry="19"/><text class="t" x="640" y="90" text-anchor="middle" dominant-baseline="central">Xác thực danh tính</text>
+<ellipse class="uc" cx="640" cy="270" rx="115" ry="19"/><text class="t" x="640" y="270" text-anchor="middle" dominant-baseline="central">Xử lý khiếu nại</text>
+<ellipse class="uc" cx="640" cy="400" rx="115" ry="19"/><text class="t" x="640" y="400" text-anchor="middle" dominant-baseline="central">Xác minh hoạt động</text>
+<ellipse class="uc" cx="640" cy="530" rx="115" ry="19"/><text class="t" x="640" y="530" text-anchor="middle" dominant-baseline="central">Lập biên bản vi phạm</text>
+<ellipse class="uc" cx="640" cy="630" rx="115" ry="19"/><text class="t" x="640" y="630" text-anchor="middle" dominant-baseline="central">Xác nhận vi phạm tự động</text>
+<ellipse class="uc" cx="640" cy="740" rx="115" ry="19"/><text class="t" x="640" y="740" text-anchor="middle" dominant-baseline="central">Ghi nhận nợ quá hạn</text>
+<ellipse class="uc" cx="640" cy="820" rx="115" ry="19"/><text class="t" x="640" y="820" text-anchor="middle" dominant-baseline="central">Trừ điểm nợ định kỳ</text>
+</g>
+<line class="dep" x1="455" y1="90" x2="522" y2="90" marker-end="url(#ah)"/>
+<text class="ts" x="489" y="76" text-anchor="middle" dominant-baseline="central">«include»</text>
+<line class="dep" x1="340" y1="281" x2="340" y2="246" marker-end="url(#ah)"/>
+<text class="ts" x="348" y="263" dominant-baseline="central">«extend» [chọn giao dịch trừ điểm]</text>
+<g>
+<rect class="sys" x="40" y="560" width="110" height="48" rx="4"/><text class="ts" x="95" y="575" text-anchor="middle" dominant-baseline="central">«system»</text><text class="th" x="95" y="594" text-anchor="middle" dominant-baseline="central">Mạng xã hội</text>
+<rect class="sys" x="815" y="66" width="150" height="48" rx="4"/><text class="ts" x="890" y="81" text-anchor="middle" dominant-baseline="central">«system»</text><text class="th" x="890" y="100" text-anchor="middle" dominant-baseline="central">HT dữ liệu nội bộ</text>
+<rect class="sys" x="815" y="420" width="150" height="48" rx="4"/><text class="ts" x="890" y="435" text-anchor="middle" dominant-baseline="central">«system»</text><text class="th" x="890" y="454" text-anchor="middle" dominant-baseline="central">HT đối tác (API)</text>
+<rect class="sys" x="815" y="592" width="150" height="48" rx="4"/><text class="ts" x="890" y="607" text-anchor="middle" dominant-baseline="central">«system»</text><text class="th" x="890" y="626" text-anchor="middle" dominant-baseline="central">HT giám sát tự động</text>
+<rect class="sys" x="815" y="738" width="150" height="48" rx="4"/><text class="ts" x="890" y="753" text-anchor="middle" dominant-baseline="central">«system»</text><text class="th" x="890" y="772" text-anchor="middle" dominant-baseline="central">Đối tác tài chính</text>
+<rect class="sys" x="815" y="806" width="150" height="48" rx="4"/><text class="ts" x="890" y="821" text-anchor="middle" dominant-baseline="central">«timer»</text><text class="th" x="890" y="840" text-anchor="middle" dominant-baseline="central">Bộ định thời</text>
+</g>
+<line class="dep" x1="200" y1="900" x2="240" y2="900" marker-end="url(#ah)"/><text class="ts" x="248" y="900" dominant-baseline="central">include / extend</text>
+<line class="as" x1="380" y1="900" x2="410" y2="900"/><text class="ts" x="418" y="900" dominant-baseline="central">association</text>
+<rect class="sys" x="520" y="891" width="22" height="18" rx="3"/><text class="ts" x="550" y="900" dominant-baseline="central">actor hệ thống ngoài</text>
+</svg>
+    </div>
+    <div class="grid">
+      <div class="box"><h3>Đọc sơ đồ theo cột</h3><ul class="l small">
+        <li>Cột trái: việc của <b>thành viên</b> và quản trị viên</li>
+        <li>Cột phải: việc của <b>nhân viên và hệ thống ngoài</b> làm thay đổi điểm</li></ul></div>
+      <div class="box"><h3>Quan hệ</h3><ul class="l small">
+        <li>Đăng ký <b>include</b> Xác thực danh tính: đề bắt buộc xác thực qua dữ liệu nội bộ</li>
+        <li>Khiếu nại <b>extend</b> Xem lịch sử điểm: đề viết «truy cập lịch sử điểm, chọn giao dịch và nhấn Khiếu nại»</li></ul></div>
+      <div class="box"><h3>Hai actor cùng một use case</h3><ul class="l small">
+        <li>Xác minh hoạt động: <b>HT đối tác</b> (tự động qua API) hoặc <b>NV đối tác</b> (thủ công), đúng như đề nói tùy hạ tầng đối tác</li>
+        <li>Xác nhận vi phạm tự động: HT giám sát phát hiện, NV có thẩm quyền xác nhận rồi mới trừ điểm</li></ul></div>
+      <div class="box"><h3>Lưu ý</h3><ul class="l small">
+        <li>Bộ định thời là actor kích hoạt việc trừ điểm định kỳ</li>
+        <li>Cộng / trừ điểm và tính lại hạng là bước bên trong từng use case, ghi trong đặc tả; có thể tách thành UC «Cập nhật điểm» được include nếu còn chỗ vẽ</li>
+        <li>Cấu hình hạng, quyền lợi của quản trị viên là <b>giả định</b></li></ul></div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- 4 Câu 3b thông tin chung -->
+<section class="slide" aria-label="Câu 3b thông tin chung">
+<div class="in">
+  <div class="sh"><span class="q">Câu 3b · phần 1/3</span><h2>Đặc tả Use case «Khai báo hoạt động tích cực»</h2></div>
+  <div class="scroll">
+  <table class="kv"><tbody>
+    <tr><th>Mã và tên</th><td>UC-07 · Khai báo hoạt động tích cực</td></tr>
+    <tr><th>Tóm tắt</th><td>Thành viên khai báo một đóng góp tích cực kèm chứng từ. Hệ thống chuyển hồ sơ đến Cổng tiếp nhận thông tin của đơn vị đối tác để xác minh; khi đối tác xác nhận, điểm thưởng được cộng tự động kèm thông báo.</td></tr>
+    <tr><th>Actor chính</th><td>Thành viên</td></tr>
+    <tr><th>Actor phụ</th><td>Cổng tiếp nhận của đối tác (Hệ thống đối tác qua API hoặc Nhân viên đối tác)</td></tr>
+    <tr><th>Kích hoạt</th><td>Thành viên chọn chức năng «Khai báo hoạt động».</td></tr>
+    <tr><th>Tiền điều kiện</th><td>Thành viên đã đăng nhập; tài khoản đã xác thực danh tính.</td></tr>
+    <tr><th>Hậu điều kiện – thành công</th><td>Hồ sơ hoạt động được lưu ở trạng thái «Chờ xác minh» và đã đến cổng đối tác. Điểm <b>chưa</b> thay đổi cho đến khi đối tác xác nhận (UC «Xác minh hoạt động»).</td></tr>
+    <tr><th>Hậu điều kiện – thất bại</th><td>Không có hồ sơ mới được gửi; điểm không đổi.</td></tr>
+    <tr><th>Use case liên quan</th><td>Kết quả được xử lý ở UC «Xác minh hoạt động»: xác nhận đúng thì cộng điểm, tính lại hạng, gửi thông báo.</td></tr>
+  </tbody></table>
+  </div>
+</div>
+</section>
+
+<!-- 5 Câu 3b luồng chính -->
+<section class="slide" aria-label="Câu 3b luồng chính">
+<div class="in">
+  <div class="sh"><span class="q">Câu 3b · phần 2/3</span><h2>Luồng chính</h2></div>
+  <div class="scroll">
+  <table class="lane stack">
+    <thead><tr><th>Bước</th><th>Thành viên</th><th>Hệ thống / Cổng đối tác</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td class="a">Chọn «Khai báo hoạt động».</td><td class="s"></td></tr>
+      <tr><td>2</td><td class="a"></td><td class="s">Hiển thị danh sách loại hoạt động và mức điểm tham khảo.</td></tr>
+      <tr><td>3</td><td class="a">Chọn loại hoạt động.</td><td class="s"></td></tr>
+      <tr><td>4</td><td class="a"></td><td class="s">Hiển thị biểu mẫu: tên hoạt động, thời gian, địa điểm, đơn vị phối hợp (danh sách đối tác theo loại), vùng tải chứng từ.</td></tr>
+      <tr><td>5</td><td class="a">Nhập thông tin chi tiết.</td><td class="s"></td></tr>
+      <tr><td>6</td><td class="a">Tải lên chứng từ chứng minh (ảnh, giấy xác nhận, hóa đơn).</td><td class="s"></td></tr>
+      <tr><td>7</td><td class="a">Nhấn «Gửi yêu cầu».</td><td class="s"></td></tr>
+      <tr><td>8</td><td class="a"></td><td class="s">Kiểm tra: đủ trường bắt buộc, có ít nhất 1 chứng từ hợp lệ, thời gian không ở tương lai, không trùng hồ sơ đã gửi.</td></tr>
+      <tr><td>9</td><td class="a"></td><td class="s">Lưu hồ sơ trạng thái «Chờ xác minh», gửi hồ sơ đến Cổng tiếp nhận của đơn vị phối hợp <span class="br">BR4</span>.</td></tr>
+      <tr><td>10</td><td class="a"></td><td class="x">Cổng đối tác xác nhận đã tiếp nhận hồ sơ.</td></tr>
+      <tr><td>11</td><td class="a"></td><td class="s">Hiển thị mã hồ sơ, trạng thái «Chờ xác minh» và thời gian xử lý dự kiến. Use case kết thúc.</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="small mut">Việc đối tác xác minh xảy ra sau, có thể qua API hoặc thủ công, nên tách thành UC riêng. Bước 10 là chỗ actor phụ tham gia.</p>
+</div>
+</section>
+
+<!-- 6 Câu 3b luồng thay thế -->
+<section class="slide" aria-label="Câu 3b luồng thay thế">
+<div class="in">
+  <div class="sh"><span class="q">Câu 3b · phần 3/3</span><h2>Luồng thay thế, quy tắc và ràng buộc</h2></div>
+  <div class="split">
+    <div class="box"><h3>Luồng thay thế / ngoại lệ</h3>
+      <ul class="alt">
+        <li><b>7a</b><span>Thành viên chọn «Lưu nháp»: lưu hồ sơ trạng thái «Nháp», chưa gửi đối tác, use case kết thúc (giả định).</span></li>
+        <li><b>8a</b><span>Thiếu trường bắt buộc: đánh dấu các trường thiếu, quay lại bước 5.</span></li>
+        <li><b>8b</b><span>Chưa có chứng từ, tệp không phải jpg/png/pdf hoặc vượt 10 MB: thông báo yêu cầu, quay lại bước 6.</span></li>
+        <li><b>8c</b><span>Thời gian hoạt động ở tương lai: báo lỗi tại ô thời gian, quay lại bước 5.</span></li>
+        <li><b>8d</b><span>Trùng hồ sơ đã gửi (cùng loại, thời gian, đơn vị phối hợp): thông báo và hiển thị hồ sơ cũ, use case kết thúc.</span></li>
+        <li><b>10a</b><span>Cổng đối tác không phản hồi: lưu hồ sơ «Chờ gửi», tự gửi lại sau 15 phút (tối đa 3 lần), báo thành viên «Hồ sơ đang được chuyển». Tiếp tục bước 11.</span></li>
+      </ul>
+      <h3 style="margin-top:1em">Kết quả xác minh (UC «Xác minh hoạt động»)</h3>
+      <ul class="alt">
+        <li><b>R1</b><span>Đối tác xác nhận đúng: cộng điểm theo loại hoạt động, tính lại hạng, gửi thông báo chi tiết.</span></li>
+        <li><b>R2</b><span>Đối tác từ chối: hồ sơ «Bị từ chối» kèm lý do, không cộng điểm, gửi thông báo.</span></li>
+      </ul>
+    </div>
+    <div class="grid">
+      <div class="box"><h3>Quy tắc nghiệp vụ</h3><ul class="l small">
+        <li><span class="br">BR4</span> Chỉ cộng điểm khi đối tác xác nhận</li>
+        <li>Bắt buộc: loại, tên, thời gian, địa điểm, đơn vị phối hợp, ≥ 1 chứng từ</li>
+        <li>Mức điểm theo loại hoạt động lấy từ bảng cấu hình (giả định)</li>
+        <li><span class="br">BR3</span> Sau khi cộng điểm, hạng được tính lại ngay</li></ul></div>
+      <div class="box"><h3>Ràng buộc phi chức năng</h3><ul class="l small">
+        <li>Chạy trên cả di động và web, cùng một luồng</li>
+        <li>Chứng từ ≤ 10 MB mỗi tệp, truyền qua HTTPS</li>
+        <li>Thông báo cộng điểm đến thành viên trong 1 phút sau khi đối tác xác nhận</li>
+        <li>Mọi lần đổi trạng thái hồ sơ được ghi nhật ký</li></ul></div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- 7 Câu 4 component diagram -->
+<section class="slide" aria-label="Câu 4 Component diagram">
+<div class="in">
+  <div class="sh"><span class="q">Câu 4 · 1 điểm · phần 1/2</span><h2>Component diagram</h2></div>
+  <div class="fig scroll">
+<svg viewBox="0 0 1000 530" role="img" aria-label="Component diagram MRS: 3 client, API Gateway, 10 thành phần nghiệp vụ, 5 thành phần tích hợp, 3 kho dữ liệu" style="min-width:640px;max-height:calc(100vh - 230px)">
+<defs><marker id="ah2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahp" d="M2 1L8 5L2 9"/></marker></defs>
+<rect class="cl" x="40" y="20" width="220" height="50" rx="6"/><text class="th" x="150" y="38" text-anchor="middle" dominant-baseline="central">Mobile App</text><text class="ts" x="150" y="57" text-anchor="middle" dominant-baseline="central">thành viên</text>
+<rect class="cl" x="290" y="20" width="220" height="50" rx="6"/><text class="th" x="400" y="38" text-anchor="middle" dominant-baseline="central">Web App</text><text class="ts" x="400" y="57" text-anchor="middle" dominant-baseline="central">thành viên</text>
+<rect class="cl" x="540" y="20" width="220" height="50" rx="6"/><text class="th" x="650" y="38" text-anchor="middle" dominant-baseline="central">Back-office Web</text><text class="ts" x="650" y="57" text-anchor="middle" dominant-baseline="central">nhân viên, quản trị viên</text>
+<line class="dep2" x1="150" y1="70" x2="150" y2="97" marker-end="url(#ah2)"/><line class="dep2" x1="400" y1="70" x2="400" y2="97" marker-end="url(#ah2)"/><line class="dep2" x1="650" y1="70" x2="650" y2="97" marker-end="url(#ah2)"/>
+<rect class="ly" x="40" y="100" width="720" height="40" rx="6"/>
+<text class="th" x="56" y="120" dominant-baseline="central">API Gateway</text><text class="ts" x="200" y="120" dominant-baseline="central">xác thực, phân quyền theo vai trò, định tuyến yêu cầu</text>
+<line class="dep2" x1="400" y1="140" x2="400" y2="163" marker-end="url(#ah2)"/>
+<rect class="srv" x="40" y="166" width="720" height="254" rx="10"/>
+<text class="th" x="56" y="184" dominant-baseline="central">Thành phần nghiệp vụ</text>
+<rect class="mod" x="56" y="196" width="165" height="46" rx="4"/><text class="t2" x="138" y="219" text-anchor="middle" dominant-baseline="central">Hoạt động tích cực</text>
+<rect class="mod" x="234" y="196" width="165" height="46" rx="4"/><text class="t2" x="316" y="219" text-anchor="middle" dominant-baseline="central">Vi phạm</text>
+<rect class="mod" x="412" y="196" width="165" height="46" rx="4"/><text class="t2" x="494" y="219" text-anchor="middle" dominant-baseline="central">Khiếu nại</text>
+<rect class="mod" x="590" y="196" width="165" height="46" rx="4"/><text class="t2" x="672" y="219" text-anchor="middle" dominant-baseline="central">Bộ lập lịch</text>
+<line class="dep" x1="138" y1="242" x2="402" y2="279" marker-end="url(#ah2)"/>
+<line class="dep" x1="316" y1="242" x2="404" y2="276" marker-end="url(#ah2)"/>
+<line class="dep" x1="494" y1="242" x2="416" y2="276" marker-end="url(#ah2)"/>
+<line class="dep" x1="672" y1="242" x2="418" y2="279" marker-end="url(#ah2)"/>
+<circle class="lol" cx="410" cy="283" r="7"/><line class="dep2" x1="410" y1="290" x2="410" y2="300"/>
+<text class="ta" x="398" y="294" text-anchor="end" dominant-baseline="central">IĐiểm</text>
+<rect class="mod" x="56" y="300" width="200" height="50" rx="4"/><text class="t2" x="156" y="318" text-anchor="middle" dominant-baseline="central">Tài khoản &amp; định danh</text><text class="ts" x="156" y="336" text-anchor="middle" dominant-baseline="central">đăng ký, xác thực ≥ 18 tuổi</text>
+<rect class="key" x="290" y="300" width="240" height="50" rx="4"/><text class="th" x="410" y="318" text-anchor="middle" dominant-baseline="central">Điểm tín nhiệm</text><text class="ts" x="410" y="336" text-anchor="middle" dominant-baseline="central">cộng / trừ · hạng A–E · quyền lợi</text>
+<rect class="mod" x="590" y="300" width="165" height="50" rx="4"/><text class="t2" x="672" y="318" text-anchor="middle" dominant-baseline="central">Thông báo</text><text class="ts" x="672" y="336" text-anchor="middle" dominant-baseline="central">push, email</text>
+<rect class="mod" x="56" y="364" width="250" height="44" rx="4"/><text class="t2" x="181" y="386" text-anchor="middle" dominant-baseline="central">Quyền riêng tư &amp; chia sẻ</text>
+<rect class="mod" x="330" y="364" width="250" height="44" rx="4"/><text class="t2" x="455" y="386" text-anchor="middle" dominant-baseline="central">Quản trị &amp; cấu hình hạng</text>
+<rect class="srv" x="790" y="166" width="195" height="254" rx="10"/>
+<text class="th" x="887" y="184" text-anchor="middle" dominant-baseline="central">Tích hợp</text>
+<rect class="sys" x="802" y="196" width="171" height="40" rx="4"/><text class="t2" x="887" y="210" text-anchor="middle" dominant-baseline="central">Cổng đối tác</text><text class="ts" x="887" y="226" text-anchor="middle" dominant-baseline="central">API + cổng thủ công</text>
+<rect class="sys" x="802" y="242" width="171" height="40" rx="4"/><text class="t2" x="887" y="256" text-anchor="middle" dominant-baseline="central">Adapter định danh</text><text class="ts" x="887" y="272" text-anchor="middle" dominant-baseline="central">HT dữ liệu nội bộ</text>
+<rect class="sys" x="802" y="288" width="171" height="40" rx="4"/><text class="t2" x="887" y="302" text-anchor="middle" dominant-baseline="central">Adapter tài chính</text><text class="ts" x="887" y="318" text-anchor="middle" dominant-baseline="central">đối tác tài chính</text>
+<rect class="sys" x="802" y="334" width="171" height="40" rx="4"/><text class="t2" x="887" y="348" text-anchor="middle" dominant-baseline="central">Adapter giám sát</text><text class="ts" x="887" y="364" text-anchor="middle" dominant-baseline="central">HT giám sát tự động</text>
+<rect class="sys" x="802" y="380" width="171" height="34" rx="4"/><text class="t2" x="887" y="397" text-anchor="middle" dominant-baseline="central">Chia sẻ mạng xã hội</text>
+<line class="dep2" x1="762" y1="292" x2="788" y2="292" marker-start="url(#ah2)" marker-end="url(#ah2)"/>
+<line class="dep2" x1="150" y1="420" x2="150" y2="452" marker-end="url(#ah2)"/><line class="dep2" x1="400" y1="420" x2="400" y2="452" marker-end="url(#ah2)"/><line class="dep2" x1="645" y1="420" x2="645" y2="452" marker-end="url(#ah2)"/>
+<rect class="db" x="40" y="455" width="230" height="56" rx="8"/><text class="th" x="155" y="475" text-anchor="middle" dominant-baseline="central">CSDL điểm &amp; giao dịch</text><text class="ts" x="155" y="496" text-anchor="middle" dominant-baseline="central">sổ cái cộng / trừ điểm</text>
+<rect class="db" x="285" y="455" width="230" height="56" rx="8"/><text class="th" x="400" y="475" text-anchor="middle" dominant-baseline="central">Kho chứng từ</text><text class="ts" x="400" y="496" text-anchor="middle" dominant-baseline="central">ảnh, xác nhận, hóa đơn</text>
+<rect class="db" x="530" y="455" width="230" height="56" rx="8"/><text class="th" x="645" y="475" text-anchor="middle" dominant-baseline="central">Nhật ký kiểm toán</text><text class="ts" x="645" y="496" text-anchor="middle" dominant-baseline="central">ai đổi điểm, lúc nào, vì sao</text>
+</svg>
+  </div>
+  <p class="small mut">Ký hiệu: hình tròn cam là interface <b>IĐiểm</b> do thành phần Điểm tín nhiệm cung cấp; mũi tên đứt nét là phụ thuộc vào interface đó. Bốn thành phần làm thay đổi điểm đều đi qua một cửa duy nhất.</p>
+</div>
+</section>
+
+<!-- 8 Câu 4 mô tả -->
+<section class="slide" aria-label="Câu 4 mô tả thành phần">
+<div class="in">
+  <div class="sh"><span class="q">Câu 4 · phần 2/2</span><h2>Mô tả các thành phần kiến trúc</h2></div>
+  <div class="scroll">
+  <table class="stack small">
+    <thead><tr><th>Thành phần</th><th>Trách nhiệm</th><th>Giao tiếp</th></tr></thead>
+    <tbody>
+      <tr><td><b>Mobile App, Web App</b></td><td>Giao diện thành viên: điểm, hạng, biểu đồ lịch sử, khai báo, khiếu nại, quyền riêng tư</td><td>API Gateway qua HTTPS</td></tr>
+      <tr><td><b>Back-office Web</b></td><td>Giao diện nhân viên giám sát, nhân viên xử lý khiếu nại, quản trị viên</td><td>API Gateway</td></tr>
+      <tr><td><b>API Gateway</b></td><td>Xác thực, phân quyền theo vai trò, định tuyến; chặn người không có quyền xem điểm chi tiết (BR9)</td><td>Mọi client; thành phần nghiệp vụ</td></tr>
+      <tr><td><b>Điểm tín nhiệm</b></td><td>Thành phần duy nhất được ghi giao dịch điểm; tính hạng A–E và quyền lợi theo hạng</td><td>Cung cấp <b>IĐiểm</b>; ghi CSDL điểm và nhật ký kiểm toán</td></tr>
+      <tr><td><b>Hoạt động tích cực</b></td><td>Nhận hồ sơ khai báo, lưu chứng từ, gửi và nhận kết quả xác minh</td><td>Dùng IĐiểm; Cổng đối tác; Kho chứng từ</td></tr>
+      <tr><td><b>Vi phạm</b></td><td>Nhận biên bản, nhận phát hiện tự động và chờ nhân viên có thẩm quyền xác nhận</td><td>Dùng IĐiểm; Adapter giám sát</td></tr>
+      <tr><td><b>Khiếu nại</b></td><td>Kiểm hạn 30 ngày, quản lý 4 trạng thái, hoàn điểm khi khiếu nại đúng</td><td>Dùng IĐiểm; Thông báo</td></tr>
+      <tr><td><b>Bộ lập lịch</b></td><td>Chạy định kỳ: trừ điểm nợ quá hạn đến khi trả xong</td><td>Dùng IĐiểm; Adapter tài chính</td></tr>
+      <tr><td><b>Tài khoản &amp; định danh</b></td><td>Đăng ký, kiểm tra ≥ 18 tuổi, cấp 1000 điểm khởi điểm</td><td>Adapter định danh</td></tr>
+      <tr><td><b>Tích hợp</b></td><td>Mỗi hệ thống ngoài có một adapter riêng; Cổng đối tác hỗ trợ cả API lẫn duyệt thủ công</td><td>Hệ thống ngoài qua Internet</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="small mut">Lý do thiết kế: mọi thay đổi điểm đi qua IĐiểm nên luôn được ghi nhật ký, đáp ứng yêu cầu minh bạch; đối tác mới chỉ cần thêm cấu hình trong Cổng đối tác.</p>
+</div>
+</section>
+
+<!-- 9 Câu 5a test case 1 -->
+<section class="slide" aria-label="Câu 5a test case phần 1">
+<div class="in">
+  <div class="sh"><span class="q">Câu 5a · phần 1/2</span><h2>Test case chức năng «Khiếu nại»</h2></div>
+  <p class="small mut">Ngữ cảnh chung: thành viên TV01 đã đăng nhập, điểm hiện tại 935 (hạng C). Giả định: hạn 30 ngày tính theo ngày lịch, ngày bị trừ điểm là ngày 0.</p>
+  <div class="scroll">
+  <table class="tc stack">
+    <thead><tr><th>ID</th><th>Mục tiêu</th><th>Tiền điều kiện</th><th>Dữ liệu và các bước</th><th>Kết quả mong đợi</th></tr></thead>
+    <tbody>
+      <tr><td>TC-KN01</td><td>Gửi khiếu nại hợp lệ trong hạn</td><td>Giao dịch GD01: −50 điểm «Vi phạm quy chế» ngày 12/01/2026; hôm nay 25/01/2026</td><td>1. Mở Lịch sử điểm · 2. Chọn GD01, nhấn «Khiếu nại» · 3. Lý do: «Nhầm lẫn thông tin»; mô tả 80 ký tự; bằng chứng anh.jpg 2 MB · 4. Nhấn «Gửi khiếu nại»</td><td>Tạo hồ sơ mã KN-…, trạng thái «Chờ xử lý»; hồ sơ chuyển đến bộ phận xử lý; nút Khiếu nại của GD01 chuyển thành «Đang khiếu nại»; điểm vẫn là 935</td></tr>
+      <tr><td>TC-KN02</td><td>Biên: ngày thứ 30 vẫn được gửi</td><td>GD02: −20 điểm ngày 01/01/2026; hôm nay 31/01/2026 23:00</td><td>Thực hiện như TC-KN01 với GD02</td><td>Gửi thành công, trạng thái «Chờ xử lý»</td></tr>
+      <tr><td>TC-KN03</td><td>Biên: ngày thứ 31 bị từ chối</td><td>GD02 như trên; hôm nay 01/02/2026 00:05</td><td>1. Mở Lịch sử điểm · 2. Chọn GD02</td><td>Nút hiển thị «Hết hạn khiếu nại», không bấm được; nếu gọi thẳng API thì hệ thống từ chối với thông báo «Đã quá thời hạn 30 ngày»; không tạo hồ sơ</td></tr>
+    </tbody>
+  </table>
+  </div>
+</div>
+</section>
+
+<!-- 10 Câu 5a test case 2 -->
+<section class="slide" aria-label="Câu 5a test case phần 2">
+<div class="in">
+  <div class="sh"><span class="q">Câu 5a · phần 2/2</span><h2>Test case ngoại lệ và trạng thái</h2></div>
+  <div class="scroll">
+  <table class="tc stack">
+    <thead><tr><th>ID</th><th>Mục tiêu</th><th>Tiền điều kiện</th><th>Dữ liệu và các bước</th><th>Kết quả mong đợi</th></tr></thead>
+    <tbody>
+      <tr><td>TC-KN04</td><td>Thiếu bằng chứng bị chặn</td><td>GD01 như TC-KN01</td><td>Mở form khiếu nại GD01, nhập lý do và mô tả, không tải bằng chứng, nhấn «Gửi khiếu nại»</td><td>Báo «Cần ít nhất 1 bằng chứng» dưới vùng tải tệp; không tạo hồ sơ; dữ liệu đã nhập được giữ nguyên</td></tr>
+      <tr><td>TC-KN05</td><td>Giao dịch cộng điểm không khiếu nại được</td><td>GD03: +30 điểm «Hiến máu tình nguyện» ngày 05/01/2026</td><td>Mở Lịch sử điểm, xem dòng GD03</td><td>Dòng GD03 không có nút «Khiếu nại»</td></tr>
+      <tr><td>TC-KN06</td><td>Đi đủ 4 trạng thái, khiếu nại đúng thì hoàn điểm</td><td>Hồ sơ KN từ TC-KN01 ở «Chờ xử lý»</td><td>1. NV xử lý nhận hồ sơ · 2. Cập nhật «Đang xác minh» · 3. Kết luận đúng, cập nhật «Đã xác minh» · 4. Đóng hồ sơ «Hoàn tất»</td><td>Thành viên thấy đúng thứ tự Chờ xử lý → Đang xác minh → Đã xác minh → Hoàn tất, có thời điểm từng bước; nhận thông báo ở mỗi bước; điểm thành 985, giao dịch hoàn điểm +50 có ghi chú mã KN</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="grid g3">
+    <div class="box small"><h3>Vì sao chọn các ca này</h3><p>1 ca thành công, 2 ca biên quanh mốc 30 ngày, 2 ca ngoại lệ, 1 ca trạng thái. Đề chỉ yêu cầu 2; viết thêm ca biên là cách lấy điểm cao.</p></div>
+    <div class="box small"><h3>Kết quả mong đợi</h3><p>Viết từ đặc tả, có con số cụ thể (935 → 985), không viết «hệ thống chạy đúng».</p></div>
+    <div class="box small"><h3>Hai cột để trống</h3><p>«Kết quả thực tế» và «Đạt / Không đạt» chỉ điền khi chạy thử, trên giấy thi để trống.</p></div>
+  </div>
+</div>
+</section>
+
+<!-- 11 Câu 5b giao diện -->
+<section class="slide" aria-label="Câu 5b giao diện di động">
+<div class="in">
+  <div class="sh"><span class="q">Câu 5b · phần 1/2</span><h2>Giao diện «Khiếu nại» trên di động: 3 màn hình</h2></div>
+  <div class="phones">
+    <div>
+      <div class="ph" aria-label="Màn hình lịch sử điểm">
+        <div class="notch"></div>
+        <div class="hd">← Lịch sử điểm</div>
+        <div class="sum"><span>Điểm hiện tại</span><span><b>935</b> · Hạng C</span></div>
+        <div class="row"><span>12/01 · Vi phạm quy chế</span><span class="v neg">−50</span><span class="mut">Biên bản BB-0841</span><span><span class="num">1</span> <span class="btn">Khiếu nại</span></span></div>
+        <div class="row"><span>10/01 · Nợ quá hạn</span><span class="v neg">−20</span><span class="mut">Đối tác tài chính</span><span class="btn">Khiếu nại</span></div>
+        <div class="row"><span>05/01 · Hiến máu tình nguyện</span><span class="v pos">+30</span><span class="mut">Đã xác minh</span><span></span></div>
+        <div class="row"><span>20/12 · Nợ quá hạn</span><span class="v neg">−20</span><span class="mut">Đối tác tài chính</span><span class="btn dis">Hết hạn khiếu nại</span></div>
+      </div>
+      <p class="cap">Màn hình A · Lịch sử điểm</p>
+    </div>
+    <div>
+      <div class="ph" aria-label="Màn hình gửi khiếu nại">
+        <div class="notch"></div>
+        <div class="hd">← Khiếu nại trừ điểm</div>
+        <div class="card"><span><span class="num">2</span> <b>Vi phạm quy chế · −50 điểm</b></span><span class="mut">12/01/2026 · Mã GD TX-0112-0841</span><span class="neg"><b>Còn 17 ngày để khiếu nại</b></span></div>
+        <div class="fld"><label><span class="num">3</span> Lý do *</label><div class="in2">Nhầm lẫn thông tin ▾</div></div>
+        <div class="fld"><label><span class="num">4</span> Mô tả *</label><div class="in2">Biên bản ghi biển số 59X-123.45, xe của tôi là 59X-128.45. Tôi không có mặt tại địa điểm.<br><span class="mut">96/500</span></div></div>
+        <div class="fld"><label><span class="num">5</span> Bằng chứng *</label><div class="thumbs"><span>ảnh</span><span>pdf</span><span class="add">+</span></div><span class="mut">Ảnh hoặc PDF, tối đa 10 MB mỗi tệp</span></div>
+        <span class="cta"><span class="num">6</span> Gửi khiếu nại</span>
+      </div>
+      <p class="cap">Màn hình B · Gửi khiếu nại</p>
+    </div>
+    <div>
+      <div class="ph" aria-label="Màn hình theo dõi khiếu nại">
+        <div class="notch"></div>
+        <div class="hd">← Khiếu nại KN-0192</div>
+        <div class="card"><b>Vi phạm quy chế · −50 điểm</b><span class="mut">Gửi lúc 25/01/2026 09:12</span></div>
+        <p><span class="num">7</span> <b>Trạng thái xử lý</b></p>
+        <ol class="steps">
+          <li class="done"><span><b>Chờ xử lý</b><br><span class="mut">25/01 09:12</span></span></li>
+          <li class="now"><span><b>Đang xác minh</b><br><span class="mut">26/01 14:30 · NV đang đối chiếu biên bản</span></span></li>
+          <li><span><b>Đã xác minh</b><br><span class="mut">Chưa đến</span></span></li>
+          <li><span><b>Hoàn tất</b><br><span class="mut">Chưa đến</span></span></li>
+        </ol>
+        <div class="row"><span>Lý do</span><span class="v">Nhầm lẫn thông tin</span></div>
+        <div class="row"><span>Bằng chứng</span><span class="v">2 tệp</span></div>
+        <p class="mut">Nếu khiếu nại đúng, 50 điểm được hoàn lại và bạn nhận thông báo.</p>
+      </div>
+      <p class="cap">Màn hình C · Theo dõi khiếu nại</p>
+    </div>
+  </div>
+  <p class="small mut">Dữ liệu trên màn hình là ví dụ. Luồng: A → nhấn ① → B → nhấn ⑥ → C.</p>
+</div>
+</section>
+
+<!-- 12 Câu 5b đặc tả màn hình -->
+<section class="slide" aria-label="Câu 5b đặc tả màn hình">
+<div class="in">
+  <div class="sh"><span class="q">Câu 5b · phần 2/2</span><h2>Đặc tả các thành phần trên màn hình</h2></div>
+  <div class="split">
+    <div class="scroll">
+    <table class="stack small">
+      <thead><tr><th>Số</th><th>Thành phần</th><th>Loại</th><th>Ràng buộc và hành vi</th></tr></thead>
+      <tbody>
+        <tr><td><span class="num">1</span></td><td>Nút Khiếu nại</td><td>Nút trên dòng giao dịch</td><td>Chỉ có ở giao dịch trừ điểm; quá 30 ngày thì đổi thành «Hết hạn khiếu nại» và mờ đi (BR7)</td></tr>
+        <tr><td><span class="num">2</span></td><td>Thẻ giao dịch</td><td>Thông tin chỉ đọc</td><td>Tự điền từ giao dịch đã chọn; hiển thị số ngày còn lại để khiếu nại</td></tr>
+        <tr><td><span class="num">3</span></td><td>Lý do</td><td>Danh sách chọn, bắt buộc</td><td>Nhầm lẫn thông tin · Dữ liệu chưa cập nhật · Khác</td></tr>
+        <tr><td><span class="num">4</span></td><td>Mô tả</td><td>Ô văn bản nhiều dòng, bắt buộc</td><td>20–500 ký tự, đếm ký tự trực tiếp, báo lỗi ngay dưới ô</td></tr>
+        <tr><td><span class="num">5</span></td><td>Bằng chứng</td><td>Tải tệp, bắt buộc</td><td>1–5 tệp jpg, png, pdf; tối đa 10 MB mỗi tệp; chụp ảnh trực tiếp từ camera</td></tr>
+        <tr><td><span class="num">6</span></td><td>Gửi khiếu nại</td><td>Nút chính</td><td>Mờ khi chưa đủ ③④⑤; bấm xong chuyển sang màn hình C</td></tr>
+        <tr><td><span class="num">7</span></td><td>Thanh trạng thái</td><td>Stepper 4 bước</td><td>Chờ xử lý → Đang xác minh → Đã xác minh → Hoàn tất, có thời điểm từng bước (BR8)</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="grid">
+      <div class="box small"><h3>Quy tắc thiết kế đã áp dụng (LT07)</h3><ul class="l">
+        <li>Giá trị định sẵn: thẻ giao dịch tự điền, không bắt nhập lại</li>
+        <li>Kiểm tra sớm: lỗi hiện ngay tại ô, nút Gửi mờ khi thiếu dữ liệu</li>
+        <li>Thông báo lịch sự, có gợi ý: «Còn 17 ngày», «tối đa 10 MB»</li>
+        <li>Ít màu: cam cho số điểm bị trừ, xanh cho trạng thái đã qua</li></ul></div>
+      <div class="box small"><h3>Riêng cho di động</h3><ul class="l">
+        <li>Một cột, nút chính rộng hết màn hình ở cuối</li>
+        <li>Vùng chạm tối thiểu 44 px</li>
+        <li>Tải bằng chứng từ thư viện ảnh hoặc chụp trực tiếp</li></ul></div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- 13 Chấm điểm -->
+<section class="slide" aria-label="Giám khảo tìm gì">
+<div class="in">
+  <div class="sh"><span class="q">Tổng kết</span><h2>Giám khảo tìm gì ở từng câu</h2></div>
+  <div class="grid g3">
+    <div class="box"><h3>Câu 3a Sơ đồ Use case</h3><ul class="l small">
+      <li>Đủ actor, nhất là hệ thống ngoài: dữ liệu nội bộ, đối tác, giám sát tự động, tài chính, mạng xã hội</li>
+      <li>Hai cách xác minh của đối tác đều có</li><li>Include, extend đúng chiều và có lý do</li></ul></div>
+    <div class="box"><h3>Câu 3b Đặc tả</h3><ul class="l small">
+      <li>Đủ mục theo mẫu</li><li>Đủ các trường đề liệt kê: tên, thời gian, địa điểm, đơn vị phối hợp, chứng từ</li>
+      <li>Có bước gửi cổng đối tác</li><li>Phân biệt rõ: gửi xong chưa cộng điểm</li></ul></div>
+    <div class="box"><h3>Câu 4 Component diagram</h3><ul class="l small">
+      <li>Đúng ký pháp: component, interface, phụ thuộc</li><li>Có thành phần tích hợp đối tác và hệ thống ngoài</li><li>Mỗi thành phần một dòng trách nhiệm</li></ul></div>
+    <div class="box"><h3>Câu 5a Test case</h3><ul class="l small">
+      <li>Đủ cột: ID, mục tiêu, tiền điều kiện, dữ liệu, bước, kết quả mong đợi</li><li>Có ca biên 30 ngày</li><li>Kết quả cụ thể, đo được</li></ul></div>
+    <div class="box"><h3>Câu 5b Giao diện</h3><ul class="l small">
+      <li>Khung điện thoại, bố cục một cột</li><li>Đánh số thành phần, có bảng đặc tả</li><li>Thể hiện hạn 30 ngày và 4 trạng thái</li></ul></div>
+    <div class="box"><h3>Chung cho cả bài</h3><ul class="l small">
+      <li>Tên UC giống nhau ở mọi câu</li><li>Giả định ghi rõ chữ «Giả định:»</li><li>Chừa 5 phút soát lại</li></ul></div>
+  </div>
+</div>
+</section>
+
+</main>
+
+<nav class="bar2" aria-label="Điều hướng slide">
+  <button type="button" id="prev">← Trước</button>
+  <span class="c" id="cnt" aria-live="polite">1 / 13</span>
+  <button type="button" id="next">Sau →</button>
+  <span class="sp"></span>
+  <span class="small mut">Phím ← → để chuyển slide</span>
+  <button type="button" id="fs">Toàn màn hình</button>
+</nav>
+</div>
+
+<script>
+new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true});
+{
+  const deck=document.getElementById('deck');
+  const slides=[...deck.querySelectorAll('.slide')];
+  const cnt=document.getElementById('cnt'),prev=document.getElementById('prev'),next=document.getElementById('next'),fs=document.getElementById('fs');
+  const tocBtns=[...document.querySelectorAll('#toc button')];
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let cur=0;
+  const update=()=>{
+    cnt.textContent=(cur+1)+' / '+slides.length;
+    prev.disabled=cur===0; next.disabled=cur===slides.length-1;
+    let active=0; tocBtns.forEach((b,k)=>{if(+b.dataset.go<=cur)active=k});
+    tocBtns.forEach((b,k)=>b.setAttribute('aria-current',k===active?'true':'false'));
+  };
+  const go=i=>{
+    i=Math.max(0,Math.min(slides.length-1,i));
+    deck.scrollTo({left:i*deck.clientWidth,behavior:reduce?'auto':'smooth'});
+    cur=i; update();
+  };
+  let st;
+  deck.addEventListener('scroll',()=>{
+    clearTimeout(st);
+    st=setTimeout(()=>{
+      const i=Math.round(deck.scrollLeft/Math.max(1,deck.clientWidth));
+      if(i!==cur){cur=i;update()}
+    },120);
+  },{passive:true});
+  prev.addEventListener('click',()=>go(cur-1));
+  next.addEventListener('click',()=>go(cur+1));
+  tocBtns.forEach(b=>b.addEventListener('click',()=>go(+b.dataset.go)));
+  document.addEventListener('keydown',e=>{
+    if(e.altKey||e.ctrlKey||e.metaKey)return;
+    if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();go(cur+1)}
+    else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();go(cur-1)}
+    else if(e.key==='Home'){e.preventDefault();go(0)}
+    else if(e.key==='End'){e.preventDefault();go(slides.length-1)}
+  });
+  addEventListener('resize',()=>{deck.scrollLeft=cur*deck.clientWidth});
+  if(!document.fullscreenEnabled){fs.hidden=true}
+  fs.addEventListener('click',()=>{
+    try{
+      if(document.fullscreenElement){document.exitFullscreen().catch(()=>{})}
+      else{const r=document.documentElement.requestFullscreen();if(r&&r.catch)r.catch(()=>{fs.hidden=true})}
+    }catch(err){fs.hidden=true}
+  });
+  document.addEventListener('fullscreenchange',()=>{fs.textContent=document.fullscreenElement?'Thoát toàn màn hình':'Toàn màn hình'});
+  update();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+@import "tailwindcss";
+
+/* 3 nhãn theo QĐ4 */
+@theme {
+  --color-verified: #15803d;
+  --color-unverified: #b45309;
+  --color-conflicted: #b91c1c;
+}
+
+@layer components {
+  .btn { @apply cursor-pointer rounded bg-slate-900 px-4 py-2 text-white disabled:opacity-40; }
+  .field { @apply w-full rounded border border-slate-300 px-3 py-2; }
+}

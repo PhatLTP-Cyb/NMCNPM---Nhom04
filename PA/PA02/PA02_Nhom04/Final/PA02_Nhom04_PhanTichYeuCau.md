@@ -1012,7 +1012,7 @@ Hộp thoại chọn loại lỗi (Nhãn sai, Nguồn đối chiếu sai, Khác)
 
 Hình 5.8. S08 – Xem trước bản PDF, trang 1 (U007; FR-11, QĐ7, BM2)
 
-![Hình 5.9. S08 – Xem trước bản PDF, trang 2](media/S09.png)
+![Hình 5.9. S08 – Xem trước bản PDF, trang 2](media/S08_2.png)
 
 Hình 5.9. S08 – Xem trước bản PDF, trang 2
 
@@ -1020,7 +1020,7 @@ Bản xem trước PDF có mã lượt, thời điểm, chế độ, phần tóm
 
 ### 5.3.9 S09 – Lịch sử kiểm tra
 
-![Hình 5.10. S09 – Lịch sử kiểm tra (U008; FR-12, QĐ8)](media/S10.png)
+![Hình 5.10. S09 – Lịch sử kiểm tra (U008; FR-12, QĐ8)](media/S09.png)
 
 Hình 5.10. S09 – Lịch sử kiểm tra (U008; FR-12, QĐ8)
 
@@ -1028,7 +1028,7 @@ Mỗi dòng lịch sử gồm thời điểm, tên tệp hoặc đoạn đầu v
 
 ### 5.3.10 S10 – Kiểm tra hàng loạt
 
-![Hình 5.11. S10 – Kiểm tra hàng loạt (U009; FR-13, QĐ3)](media/S11.png)
+![Hình 5.11. S10 – Kiểm tra hàng loạt (U009; FR-13, QĐ3)](media/S10.png)
 
 Hình 5.11. S10 – Kiểm tra hàng loạt (U009; FR-13, QĐ3)
 
@@ -1036,7 +1036,7 @@ Chỉ giảng viên thấy. Chọn tối đa 30 tệp (31 tệp bị từ chối
 
 ### 5.3.11 S11 – Báo cáo trên điện thoại (360 px)
 
-![Hình 5.12. S11 – Báo cáo trên điện thoại (360 px) (U006; FR-09, NFR-09)](media/S12.png)
+![Hình 5.12. S11 – Báo cáo trên điện thoại (360 px) (U006; FR-09, NFR-09)](media/S11.png)
 
 Hình 5.12. S11 – Báo cáo trên điện thoại (360 px) (U006; FR-09, NFR-09)
 
@@ -1044,7 +1044,7 @@ Báo cáo kết quả trên khổ điện thoại 360 px, giữ đủ tóm tắt
 
 ### 5.3.12 S12 – Hàng chờ duyệt báo lỗi
 
-![Hình 5.13. S12 – Hàng chờ duyệt báo lỗi (U011; FR-15, QĐ10)](media/S13.png)
+![Hình 5.13. S12 – Hàng chờ duyệt báo lỗi (U011; FR-15, QĐ10)](media/S12.png)
 
 Hình 5.13. S12 – Hàng chờ duyệt báo lỗi (U011; FR-15, QĐ10)
 
@@ -1052,7 +1052,7 @@ Hàng chờ báo lỗi ở trạng thái Chờ duyệt; chi tiết gồm mục b
 
 ### 5.3.13 S13 – Quản lý kho trích dẫn ma và danh sách trích dẫn thật
 
-![Hình 5.14. S13 – Quản lý kho trích dẫn ma và danh sách trích dẫn thật (U012; FR-15, QĐ10)](media/S14.png)
+![Hình 5.14. S13 – Quản lý kho trích dẫn ma và danh sách trích dẫn thật (U012; FR-15, QĐ10)](media/S13.png)
 
 Hình 5.14. S13 – Quản lý kho trích dẫn ma và danh sách trích dẫn thật (U012; FR-15, QĐ10)
 
@@ -1060,7 +1060,7 @@ Hai thẻ Kho trích dẫn ma và Danh sách trích dẫn thật đã xác nhậ
 
 ### 5.3.14 S14 – Quản lý người dùng và phân vai
 
-![Hình 5.15. S14 – Quản lý người dùng và phân vai (U013; FR-01, FR-16)](media/S15.png)
+![Hình 5.15. S14 – Quản lý người dùng và phân vai (U013; FR-01, FR-16)](media/S14.png)
 
 Hình 5.15. S14 – Quản lý người dùng và phân vai (U013; FR-01, FR-16)
 
@@ -1068,7 +1068,7 @@ Bảng tài khoản (email, vai, trạng thái); khoá, mở khoá, cấp hoặc
 
 ### 5.3.15 S15 – Quản lý hạn mức
 
-![Hình 5.16. S15 – Quản lý hạn mức (U014; FR-16, QĐ1 – QĐ3)](media/S16.png)
+![Hình 5.16. S15 – Quản lý hạn mức (U014; FR-16, QĐ1 – QĐ3)](media/S15.png)
 
 Hình 5.16. S15 – Quản lý hạn mức (U014; FR-16, QĐ1 – QĐ3)
 
@@ -1076,7 +1076,7 @@ Hạn mức số lượt mỗi ngày và số trích dẫn mỗi lượt, đặt
 
 ### 5.3.16 S16 – Thống kê lượt kiểm tra và chi phí API
 
-![Hình 5.17. S16 – Thống kê lượt kiểm tra và chi phí API (U015; FR-17, NFR-10)](media/S17.png)
+![Hình 5.17. S16 – Thống kê lượt kiểm tra và chi phí API (U015; FR-17, NFR-10)](media/S16.png)
 
 Hình 5.17. S16 – Thống kê lượt kiểm tra và chi phí API (U015; FR-17, NFR-10)
 
@@ -1084,7 +1084,7 @@ Thống kê theo ngày hoặc tuần: số lượt kiểm tra, số mục theo n
 
 ### 5.3.17 S17 – Từ chối quyền
 
-![Hình 5.18. S17 – Từ chối quyền (U009 (1a), U013; FR-01, NFR-05)](media/S18.png)
+![Hình 5.18. S17 – Từ chối quyền (U009 (1a), U013; FR-01, NFR-05)](media/S17.png)
 
 Hình 5.18. S17 – Từ chối quyền (U009 (1a), U013; FR-01, NFR-05)
 
@@ -1092,7 +1092,7 @@ Thông báo từ chối khi sinh viên mở chức năng Kiểm tra hàng loạt
 
 ### 5.3.18 S18 – Báo cáo chế độ Học thuật nghiêm ngặt
 
-![Hình 5.19. S18 – Báo cáo chế độ Học thuật nghiêm ngặt (U006 (4a), U007; FR-10, QĐ7)](media/S19.png)
+![Hình 5.19. S18 – Báo cáo chế độ Học thuật nghiêm ngặt (U006 (4a), U007; FR-10, QĐ7)](media/S18.png)
 
 Hình 5.19. S18 – Báo cáo chế độ Học thuật nghiêm ngặt (U006 (4a), U007; FR-10, QĐ7)
 
@@ -1100,7 +1100,7 @@ Cùng lượt VC-2026-00042 ở chế độ Học thuật nghiêm ngặt: chế 
 
 ### 5.3.19 S19 – Kích hoạt tài khoản qua email
 
-![Hình 5.20. S19 – Kích hoạt tài khoản qua email (U016; FR-18, QĐ9)](media/5c47d5_S19.png)
+![Hình 5.20. S19 – Kích hoạt tài khoản qua email (U016; FR-18, QĐ9)](media/S19.png)
 
 Hình 5.20. S19 – Kích hoạt tài khoản qua email (U016; FR-18, QĐ9)
 

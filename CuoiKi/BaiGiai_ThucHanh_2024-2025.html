@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bài giải thực hành 2024-2025</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* VOICE: lời giải của giảng viên, rõ ràng, từng bước, đọc được từ cuối phòng.
+   IDEA: bài làm trên giấy thi được chép lên máy chiếu, mỗi slide là một câu hỏi.
+   PICTURE: sơ đồ Use case, sơ đồ kiến trúc phân tầng, biểu đồ Gantt 16 tuần.
+   COLOUR and TYPE: nền trắng, dải màu trời, mực xanh đậm, cam cho quy tắc nghiệp vụ; Be Vietnam Pro + Inter.
+   LAYOUT: deck ngang cuộn có snap, thanh điều hướng dưới, mỗi slide vừa một màn hình 16:9. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0b1726);--ink:light-dark(#10223a,#e6eef7);--mut:light-dark(#4b5f78,#9db2c9);
+--line:light-dark(#d6e3ef,#24394f);--card:light-dark(#eef6fc,#11253c);--sky:light-dark(#4fb3e8,#4fb3e8);
+--sky2:light-dark(#a9d9f3,#2c6e97);--field:light-dark(#4fb3e8,#123552);--onfield:light-dark(#0b1f36,#e8f3fc);
+--accent:light-dark(#e8650c,#ff8a3d);--warm:light-dark(#fff1e6,#2e1d10);--lane:light-dark(#f7fbfe,#0f2135);
+--fd:"Be Vietnam Pro","Segoe UI",system-ui,sans-serif;--fb:"Inter","Segoe UI",system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:clamp(15px,.55vw + 9px,20px)/1.5 var(--fb);overflow:hidden}
+.app{height:100%;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;gap:12px 20px;flex-wrap:wrap;padding:10px max(3vw,16px);border-bottom:1px solid var(--line);font-size:.82em}
+.top b{font-family:var(--fd);font-weight:600}
+.toc{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.toc button{font:inherit;color:var(--mut);background:none;border:1px solid transparent;border-radius:999px;padding:4px 12px;cursor:pointer}
+.toc button[aria-current=true]{color:var(--onfield);background:var(--sky2);border-color:var(--sky)}
+.deck{flex:1;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none}
+.deck::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;width:100%;scroll-snap-align:start;overflow-y:auto;padding:clamp(18px,2.4vw,40px) max(4vw,16px)}
+.in{max-width:1440px;margin:0 auto;display:flex;flex-direction:column;gap:clamp(12px,1.6vw,24px);min-height:100%}
+.sh{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap}
+.q{font:600 .8em var(--fd);background:var(--sky2);color:var(--onfield);border-radius:999px;padding:4px 12px;white-space:nowrap}
+h1,h2,h3{font-family:var(--fd);text-wrap:balance;margin:0;line-height:1.1}
+h1{font-size:clamp(34px,4.2vw,64px);font-weight:700}
+h2{font-size:clamp(26px,2.5vw,44px);font-weight:700}
+h3{font-size:1.05em;font-weight:600;margin-bottom:.35em}
+p{margin:0}
+.mut{color:var(--mut)}
+.small{font-size:.85em}
+.grid{display:grid;gap:clamp(12px,1.4vw,22px)}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.g5{grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.split{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(16px,2vw,32px);align-items:start;flex:1}
+.box{background:var(--card);border-radius:10px;padding:clamp(12px,1.2vw,20px)}
+ul.l{margin:0;padding-left:1.1em;display:grid;gap:.25em}
+.br{color:var(--accent);font-weight:600;white-space:nowrap}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;vertical-align:top;padding:.45em .7em;border-bottom:1px solid var(--line)}
+thead th{font-family:var(--fd);font-weight:600;border-bottom:2px solid var(--ink)}
+.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.tot td{font-weight:600;border-top:2px solid var(--ink);border-bottom:0}
+.kv th{width:24%;font-family:var(--fd);font-weight:600;color:var(--mut)}
+.scroll{overflow-x:auto}
+.lane td.a{background:var(--lane)}
+.lane td.s{background:var(--card)}
+.lane td.x{background:var(--warm)}
+.lane td:first-child{font:600 1em var(--fd);color:var(--sky);width:3em;text-align:center}
+.alt{display:grid;gap:.45em;margin:0;padding:0;list-style:none}
+.alt li{display:grid;grid-template-columns:3.2em minmax(0,1fr);gap:.6em}
+.alt b{font-family:var(--fd);color:var(--accent)}
+.hero{background:var(--field);color:var(--onfield)}
+.hero .q{background:var(--bg);color:var(--ink)}
+.qs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px;margin-top:auto}
+.qc{background:var(--bg);color:var(--ink);border-radius:12px;padding:18px 20px;display:flex;flex-direction:column;gap:6px}
+.qc .pt{font:700 1.6em var(--fd);color:var(--accent)}
+.fig{position:relative;width:100%}
+.fig svg{display:block;width:100%;height:auto}
+.ucfig{height:min(calc(100vh - 210px),900px);min-height:420px}
+.ucfig svg{height:100%;width:100%}
+.gantt{display:grid;grid-template-columns:minmax(150px,1.5fr) repeat(16,minmax(22px,1fr));row-gap:6px;min-width:680px;align-items:center}
+.gantt .h{font-size:.75em;color:var(--mut);text-align:center;font-variant-numeric:tabular-nums}
+.gantt .lb{font-size:.88em;padding-right:10px}
+.gantt .lb small{display:block;color:var(--mut);font-size:.85em}
+.gantt .bar{height:22px;border-radius:5px;background:var(--sky)}
+.gantt .bar.sp{background:var(--sky2);border:1px solid var(--sky)}
+.gantt .ms{justify-self:center;width:14px;height:14px;background:var(--accent);transform:rotate(45deg)}
+.reason{display:grid;gap:8px}
+.reason .from{font-size:.88em;color:var(--mut)}
+.reason .to{font-weight:600}
+.k{font-family:var(--fd);font-weight:700;font-size:1.4em;color:var(--sky)}
+.bar2{display:flex;align-items:center;gap:10px;padding:8px max(3vw,16px);border-top:1px solid var(--line)}
+.bar2 button{font:500 .9em var(--fb);min-height:44px;padding:0 18px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.bar2 button:disabled{opacity:.4;cursor:default}
+.bar2 .c{font-variant-numeric:tabular-nums;color:var(--mut);min-width:4.5em;text-align:center}
+.bar2 .sp{flex:1}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+svg .bd{fill:none;stroke:var(--mut);stroke-width:1}
+svg .act{fill:none;stroke:var(--ink);stroke-width:1.4}
+svg .as{fill:none;stroke:var(--mut);stroke-width:.9}
+svg .uc{fill:var(--card);stroke:var(--sky);stroke-width:1}
+svg .dep{fill:none;stroke:var(--ink);stroke-width:1;stroke-dasharray:4 3}
+svg .dep2{fill:none;stroke:var(--ink);stroke-width:1.2}
+svg .ahp{fill:none;stroke:var(--ink);stroke-width:1.5}
+svg .gen{fill:var(--bg);stroke:var(--ink);stroke-width:1}
+svg .sys{fill:var(--warm);stroke:var(--accent);stroke-width:1}
+svg .ly{fill:var(--card);stroke:var(--line);stroke-width:1}
+svg .srv{fill:none;stroke:var(--mut);stroke-width:1;stroke-dasharray:6 4}
+svg .cl{fill:var(--lane);stroke:var(--sky);stroke-width:1}
+svg .mod{fill:var(--bg);stroke:var(--sky);stroke-width:1}
+svg .key{fill:var(--warm);stroke:var(--accent);stroke-width:1.4}
+svg .db{fill:var(--bg);stroke:var(--ink);stroke-width:1}
+svg .t{fill:var(--ink);font:14px var(--fb)}
+svg .t2{fill:var(--ink);font:13px var(--fb)}
+svg .ts{fill:var(--mut);font:12px var(--fb)}
+svg .th{fill:var(--ink);font:600 14px var(--fd)}
+@media(max-width:900px){.split{grid-template-columns:minmax(0,1fr)}.ucfig{height:auto;min-height:0}.ucfig svg{height:auto}}
+@media(max-width:600px){.toc{display:none}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}.lane td:first-child{width:auto;text-align:start}}
+@media(prefers-reduced-motion:reduce){.deck{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="top">
+  <span><b>CSC13002</b> · Đề thi HK1 2024-2025 · Phần II thực hành</span>
+  <nav class="toc" id="toc" aria-label="Các phần">
+    <button type="button" data-go="0">Đề bài</button>
+    <button type="button" data-go="1">Bóc tách</button>
+    <button type="button" data-go="2">II.1</button>
+    <button type="button" data-go="4">II.2a</button>
+    <button type="button" data-go="5">II.2b</button>
+    <button type="button" data-go="8">II.3</button>
+    <button type="button" data-go="11">Chấm điểm</button>
+  </nav>
+</header>
+
+<main class="deck" id="deck" tabindex="-1">
+
+<!-- 1. Đề bài -->
+<section class="slide hero" aria-label="Đề bài">
+<div class="in">
+  <span class="q">Nhập môn Công nghệ phần mềm · Thi ngày 07/01/2025 · 90 phút</span>
+  <h1>Ứng dụng hỗ trợ tổ chức &amp; khám phá tri thức</h1>
+  <p style="font-size:1.2em;max-width:60ch">Bài giải mẫu phần thực hành (6 điểm). Ứng dụng Web cho phép người dùng gom nguồn tri thức vào sổ tay điện tử, nhờ LLM của Google tóm tắt và hỏi đáp, mời bạn bè cùng khai thác.</p>
+  <div class="qs">
+    <div class="qc"><span class="pt">1,5đ</span><h3>Câu II.1</h3><p>Lập kế hoạch nhân sự, thời gian, chi phí để hoàn thành ứng dụng.</p></div>
+    <div class="qc"><span class="pt">2,5đ</span><h3>Câu II.2</h3><p>a) Vẽ sơ đồ Use case. b) Đặc tả Use case «Tạo sổ tay điện tử».</p></div>
+    <div class="qc"><span class="pt">2đ</span><h3>Câu II.3</h3><p>a) Đề xuất và vẽ kiến trúc phần mềm. b) Nêu ít nhất 02 lý do chọn kiến trúc.</p></div>
+  </div>
+  <p class="small">Thứ tự nên làm trong phòng thi: bóc tách đề → II.2a → II.2b → II.3 → II.1, vì kế hoạch và kiến trúc dùng lại danh sách Use case.</p>
+</div>
+</section>
+
+<!-- 2. Bóc tách -->
+<section class="slide" aria-label="Bóc tách đề">
+<div class="in">
+  <div class="sh"><span class="q">Bước nền · 8–10 phút nháp</span><h2>Bóc tách đề trước khi trả lời</h2></div>
+  <p class="mut">Gạch dưới 5 loại thông tin trong đề. Mọi câu phía sau đều lấy nguyên liệu từ bảng này.</p>
+  <div class="grid g5">
+    <div class="box"><h3>Actor</h3><ul class="l">
+      <li>Khách (chưa đăng nhập)</li><li>Người dùng (đã đăng nhập)</li><li>Chủ sổ tay</li><li>Thành viên sổ tay</li>
+      <li>Google LLM <span class="mut small">· hệ thống ngoài</span></li><li>Mạng xã hội <span class="mut small">· hệ thống ngoài</span></li>
+      <li>Dịch vụ email <span class="mut small">· giả định</span></li></ul></div>
+    <div class="box"><h3>Use case (16)</h3><ul class="l small">
+      <li>Đăng ký tài khoản · Đăng nhập</li><li>Tạo sổ tay điện tử</li><li>Thêm nguồn tri thức · Tóm tắt nguồn</li>
+      <li>Hỏi đáp trên sổ tay</li><li>Đánh giá, Lưu phản hồi</li><li>Xem, Xoá, Chia sẻ phản hồi đã lưu</li>
+      <li>Mời bạn bè · Xác nhận lời mời</li><li>Rời sổ tay</li><li>Loại bỏ nguồn, thành viên</li><li>Xem thống kê đóng góp</li></ul></div>
+    <div class="box"><h3>Quy tắc nghiệp vụ</h3><ul class="l small">
+      <li><span class="br">BR1</span> Sổ tay phải có tên</li>
+      <li><span class="br">BR2</span> Nguồn: URL web, URL YouTube, tệp pdf/doc, văn bản</li>
+      <li><span class="br">BR3</span> Tự động gọi LLM tóm tắt sau khi nạp nguồn</li>
+      <li><span class="br">BR4</span> Lời mời hết hạn sau 3 ngày</li>
+      <li><span class="br">BR5</span> Chỉ chủ được xoá nguồn, xoá thành viên, xem thống kê</li>
+      <li><span class="br">BR6</span> Thành viên rời sổ tay bất kỳ lúc nào</li></ul></div>
+    <div class="box"><h3>Thực thể dữ liệu</h3><ul class="l small">
+      <li>Người dùng</li><li>Sổ tay</li><li>Thành viên sổ tay (vai trò)</li><li>Lời mời (hạn, trạng thái)</li>
+      <li>Nguồn tri thức (loại, tóm tắt)</li><li>Câu hỏi · Phản hồi</li><li>Lượt chia sẻ</li></ul></div>
+    <div class="box"><h3>Phi chức năng</h3><ul class="l small">
+      <li>Chạy trên nền tảng Web</li><li>Nhiều người cộng tác trên một sổ tay</li>
+      <li>Phụ thuộc LLM bên ngoài: độ trễ, lỗi, chi phí gọi</li><li>Tải tệp lên</li><li>Phân quyền chủ / thành viên, riêng tư sổ tay</li></ul></div>
+  </div>
+  <p class="small mut">Chỗ đề không nói rõ (độ dài tên, dung lượng tệp, kênh gửi lời mời) thì ghi chữ <b>Giả định:</b> ngay trong bài.</p>
+</div>
+</section>
+
+<!-- 3. II.1 nhân sự & chi phí -->
+<section class="slide" aria-label="II.1 nhân sự và chi phí">
+<div class="in">
+  <div class="sh"><span class="q">Câu II.1 · 1,5 điểm · phần 1/2</span><h2>Kế hoạch nhân sự và chi phí</h2></div>
+  <div class="split">
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Vai trò</th><th class="n">SL</th><th class="n">Tháng</th><th class="n">Người-tháng</th><th class="n">Đơn giá (tr)</th><th class="n">Thành tiền (tr)</th></tr></thead>
+        <tbody>
+          <tr><td>Trưởng dự án (PM)</td><td class="n">1</td><td class="n">4</td><td class="n">4</td><td class="n">35</td><td class="n">140</td></tr>
+          <tr><td>Phân tích nghiệp vụ (BA)</td><td class="n">1</td><td class="n">2,5</td><td class="n">2,5</td><td class="n">25</td><td class="n">62,5</td></tr>
+          <tr><td>Thiết kế UI/UX</td><td class="n">1</td><td class="n">2</td><td class="n">2</td><td class="n">20</td><td class="n">40</td></tr>
+          <tr><td>Lập trình Front-end</td><td class="n">2</td><td class="n">3</td><td class="n">6</td><td class="n">25</td><td class="n">150</td></tr>
+          <tr><td>Lập trình Back-end</td><td class="n">2</td><td class="n">3</td><td class="n">6</td><td class="n">25</td><td class="n">150</td></tr>
+          <tr><td>Kỹ sư AI/LLM</td><td class="n">1</td><td class="n">2,5</td><td class="n">2,5</td><td class="n">35</td><td class="n">87,5</td></tr>
+          <tr><td>Kiểm thử (Tester/QA)</td><td class="n">1</td><td class="n">3</td><td class="n">3</td><td class="n">18</td><td class="n">54</td></tr>
+          <tr><td>DevOps</td><td class="n">1</td><td class="n">1</td><td class="n">1</td><td class="n">30</td><td class="n">30</td></tr>
+          <tr class="tot"><td>Cộng nhân công</td><td class="n">10</td><td></td><td class="n">27</td><td></td><td class="n">714</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="grid">
+      <div class="box"><h3>Giả định</h3><ul class="l small">
+        <li>Quy trình Scrum, sprint 2 tuần, tổng 16 tuần (4 tháng)</li>
+        <li>Phạm vi: 16 Use case như phần bóc tách</li>
+        <li>Đơn giá là lương tháng bình quân giả định, đơn vị triệu VNĐ</li></ul></div>
+      <div class="box"><h3>Chi phí khác (4 tháng)</h3>
+        <table class="small"><tbody>
+          <tr><td>Máy chủ cloud (dev + prod)</td><td class="n">40</td></tr>
+          <tr><td>Phí gọi Google LLM API khi phát triển, kiểm thử</td><td class="n">20</td></tr>
+          <tr><td>Tên miền, SSL, công cụ (Jira, Figma)</td><td class="n">15</td></tr>
+          <tr class="tot"><td>Cộng</td><td class="n">75</td></tr></tbody></table></div>
+      <div class="box"><p class="small mut">Tổng = 714 + 75 = 789 tr, cộng dự phòng rủi ro 10% (≈ 79 tr)</p>
+        <p><span class="k">≈ 868 triệu VNĐ</span></p></div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- 4. II.1 thời gian -->
+<section class="slide" aria-label="II.1 tiến độ">
+<div class="in">
+  <div class="sh"><span class="q">Câu II.1 · phần 2/2</span><h2>Giai đoạn, mốc và chuyển giao trong 16 tuần</h2></div>
+  <div class="scroll">
+    <div class="gantt" role="img" aria-label="Biểu đồ Gantt 16 tuần gồm 8 hạng mục và 5 mốc">
+      <div></div>
+      <div class="h">1</div><div class="h">2</div><div class="h">3</div><div class="h">4</div><div class="h">5</div><div class="h">6</div><div class="h">7</div><div class="h">8</div>
+      <div class="h">9</div><div class="h">10</div><div class="h">11</div><div class="h">12</div><div class="h">13</div><div class="h">14</div><div class="h">15</div><div class="h">16</div>
+      <div class="lb">Phân tích yêu cầu<small>SRS, sơ đồ và đặc tả UC, prototype</small></div><div class="bar" style="grid-column:2/5"></div>
+      <div class="lb">Thiết kế<small>Kiến trúc, CSDL, giao diện</small></div><div class="bar" style="grid-column:4/7"></div>
+      <div class="lb">Sprint 1<small>Tài khoản, tạo sổ tay, thêm nguồn</small></div><div class="bar sp" style="grid-column:7/9"></div>
+      <div class="lb">Sprint 2<small>Tóm tắt LLM, hỏi đáp</small></div><div class="bar sp" style="grid-column:9/11"></div>
+      <div class="lb">Sprint 3<small>Phản hồi, mời bạn bè (hạn 3 ngày)</small></div><div class="bar sp" style="grid-column:11/13"></div>
+      <div class="lb">Sprint 4<small>Quản trị của chủ, thống kê</small></div><div class="bar sp" style="grid-column:13/15"></div>
+      <div class="lb">Kiểm thử hệ thống &amp; UAT<small>Chức năng, hiệu năng, bảo mật</small></div><div class="bar" style="grid-column:13/17"></div>
+      <div class="lb">Triển khai &amp; chuyển giao<small>Lên môi trường thật, đào tạo</small></div><div class="bar" style="grid-column:17/18"></div>
+      <div class="lb"><b>Mốc</b></div>
+      <div class="ms" style="grid-column:4" title="M1"></div><div class="ms" style="grid-column:6" title="M2"></div>
+      <div class="ms" style="grid-column:14" title="M3"></div><div class="ms" style="grid-column:16" title="M4"></div><div class="ms" style="grid-column:17" title="M5"></div>
+    </div>
+  </div>
+  <div class="scroll">
+  <table class="small stack">
+    <thead><tr><th>Mốc</th><th>Thời điểm</th><th>Thành phẩm được duyệt / chuyển giao</th></tr></thead>
+    <tbody>
+      <tr><td><span class="br">M1</span></td><td>Cuối tuần 3</td><td>Tài liệu đặc tả yêu cầu (SRS) và prototype</td></tr>
+      <tr><td><span class="br">M2</span></td><td>Cuối tuần 5</td><td>Tài liệu thiết kế: kiến trúc, dữ liệu, giao diện</td></tr>
+      <tr><td><span class="br">M3</span></td><td>Cuối tuần 13</td><td>Bản Beta đủ 16 Use case, demo sau mỗi sprint</td></tr>
+      <tr><td><span class="br">M4</span></td><td>Cuối tuần 15</td><td>Báo cáo kiểm thử, biên bản UAT</td></tr>
+      <tr><td><span class="br">M5</span></td><td>Tuần 16</td><td>Nghiệm thu, bàn giao mã nguồn, tài liệu, hướng dẫn sử dụng; bảo hành 3 tháng</td></tr>
+    </tbody>
+  </table>
+  </div>
+</div>
+</section>
+
+<!-- 5. II.2a Use case -->
+<section class="slide" aria-label="II.2a sơ đồ Use case">
+<div class="in">
+  <div class="sh"><span class="q">Câu II.2a</span><h2>Sơ đồ Use case</h2></div>
+  <div class="split">
+    <div class="fig ucfig">
+<svg viewBox="0 0 680 885" role="img" aria-label="Sơ đồ Use case: 5 actor người, 3 actor hệ thống, 17 use case với quan hệ include, extend và kế thừa actor">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahp" d="M2 1L8 5L2 9"/></marker></defs>
+<rect class="bd" x="135" y="40" width="420" height="790" rx="8"/>
+<text class="th" x="345" y="62" text-anchor="middle" dominant-baseline="central">Ứng dụng hỗ trợ tổ chức &amp; khám phá tri thức</text>
+<g class="act">
+<circle cx="72" cy="95" r="8"/><path d="M72 103V125M60 111H84M72 125L62 139M72 125L82 139"/>
+<circle cx="72" cy="190" r="8"/><path d="M72 198V220M60 206H84M72 220L62 234M72 220L82 234"/>
+<circle cx="72" cy="400" r="8"/><path d="M72 408V430M60 416H84M72 430L62 444M72 430L82 444"/>
+<circle cx="72" cy="600" r="8"/><path d="M72 608V630M60 616H84M72 630L62 644M72 630L82 644"/>
+<circle cx="72" cy="725" r="8"/><path d="M72 733V755M60 741H84M72 755L62 769M72 755L82 769"/>
+</g>
+<text class="t2" x="72" y="153" text-anchor="middle" dominant-baseline="central">Khách</text>
+<text class="t2" x="72" y="248" text-anchor="middle" dominant-baseline="central">Người dùng</text>
+<text class="t2" x="78" y="458" text-anchor="middle" dominant-baseline="central">Người tham gia</text>
+<text class="t2" x="78" y="472" text-anchor="middle" dominant-baseline="central">sổ tay</text>
+<text class="t2" x="72" y="658" text-anchor="middle" dominant-baseline="central">Thành viên</text>
+<text class="t2" x="72" y="783" text-anchor="middle" dominant-baseline="central">Chủ sổ tay</text>
+<path class="act" d="M72 390V272M72 590V496M60 741H25V425H50" style="stroke-width:1"/>
+<polygon class="gen" points="72,260 66,272 78,272"/><polygon class="gen" points="72,484 66,496 78,496"/><polygon class="gen" points="62,425 50,419 50,431"/>
+<path class="as" d="M88 111L150 95M88 111L150 140M88 206L150 185M88 206L150 230M88 416L150 295M88 416L150 355M88 416L150 480M88 616L150 610M88 741L150 660M88 741L150 705M88 741L150 750M88 741L150 795M545 295L570 315M340 357L570 338M545 550H570M340 660H570"/>
+<g>
+<ellipse class="uc" cx="245" cy="95" rx="95" ry="19"/><text class="t" x="245" y="95" text-anchor="middle" dominant-baseline="central">Đăng ký tài khoản</text>
+<ellipse class="uc" cx="245" cy="140" rx="95" ry="19"/><text class="t" x="245" y="140" text-anchor="middle" dominant-baseline="central">Đăng nhập</text>
+<ellipse class="uc" cx="245" cy="185" rx="95" ry="19"/><text class="t" x="245" y="185" text-anchor="middle" dominant-baseline="central">Xác nhận lời mời</text>
+<ellipse class="uc" cx="245" cy="230" rx="95" ry="19"/><text class="t" x="245" y="230" text-anchor="middle" dominant-baseline="central">Tạo sổ tay điện tử</text>
+<ellipse class="uc" cx="245" cy="295" rx="95" ry="19"/><text class="t" x="245" y="295" text-anchor="middle" dominant-baseline="central">Thêm nguồn tri thức</text>
+<ellipse class="uc" cx="245" cy="355" rx="95" ry="19"/><text class="t" x="245" y="355" text-anchor="middle" dominant-baseline="central">Hỏi đáp trên sổ tay</text>
+<ellipse class="uc" cx="245" cy="480" rx="95" ry="19"/><text class="t" x="245" y="480" text-anchor="middle" dominant-baseline="central">Xem phản hồi đã lưu</text>
+<ellipse class="uc" cx="245" cy="610" rx="95" ry="19"/><text class="t" x="245" y="610" text-anchor="middle" dominant-baseline="central">Rời sổ tay</text>
+<ellipse class="uc" cx="245" cy="660" rx="95" ry="19"/><text class="t" x="245" y="660" text-anchor="middle" dominant-baseline="central">Mời bạn bè</text>
+<ellipse class="uc" cx="245" cy="705" rx="95" ry="19"/><text class="t" x="245" y="705" text-anchor="middle" dominant-baseline="central">Loại bỏ nguồn tri thức</text>
+<ellipse class="uc" cx="245" cy="750" rx="95" ry="19"/><text class="t" x="245" y="750" text-anchor="middle" dominant-baseline="central">Loại bỏ thành viên</text>
+<ellipse class="uc" cx="245" cy="795" rx="95" ry="19"/><text class="t" x="245" y="795" text-anchor="middle" dominant-baseline="central">Xem thống kê đóng góp</text>
+<ellipse class="uc" cx="470" cy="295" rx="75" ry="19"/><text class="t2" x="470" y="295" text-anchor="middle" dominant-baseline="central">Tóm tắt nguồn</text>
+<ellipse class="uc" cx="470" cy="400" rx="75" ry="19"/><text class="t2" x="470" y="400" text-anchor="middle" dominant-baseline="central">Đánh giá phản hồi</text>
+<ellipse class="uc" cx="470" cy="450" rx="75" ry="19"/><text class="t2" x="470" y="450" text-anchor="middle" dominant-baseline="central">Lưu phản hồi</text>
+<ellipse class="uc" cx="470" cy="500" rx="75" ry="19"/><text class="t2" x="470" y="500" text-anchor="middle" dominant-baseline="central">Xoá phản hồi đã lưu</text>
+<ellipse class="uc" cx="470" cy="550" rx="75" ry="19"/><text class="t2" x="470" y="550" text-anchor="middle" dominant-baseline="central">Chia sẻ lên MXH</text>
+</g>
+<g class="dep">
+<line x1="245" y1="249" x2="245" y2="274" marker-end="url(#ah)"/>
+<line x1="340" y1="295" x2="393" y2="295" marker-end="url(#ah)"/>
+<line x1="396" y1="398" x2="334" y2="365" marker-end="url(#ah)"/>
+<line x1="396" y1="448" x2="300" y2="375" marker-end="url(#ah)"/>
+<line x1="396" y1="500" x2="342" y2="485" marker-end="url(#ah)"/>
+<line x1="396" y1="548" x2="305" y2="497" marker-end="url(#ah)"/>
+</g>
+<text class="ts" x="252" y="262" dominant-baseline="central">«include»</text>
+<text class="ts" x="367" y="282" text-anchor="middle" dominant-baseline="central">«include»</text>
+<text class="ts" x="372" y="410" text-anchor="middle" dominant-baseline="central">«extend»</text>
+<text class="ts" x="322" y="436" text-anchor="middle" dominant-baseline="central">«extend»</text>
+<text class="ts" x="368" y="474" text-anchor="middle" dominant-baseline="central">«extend»</text>
+<text class="ts" x="325" y="540" text-anchor="middle" dominant-baseline="central">«extend»</text>
+<rect class="sys" x="570" y="303" width="100" height="48" rx="4"/><text class="ts" x="620" y="318" text-anchor="middle" dominant-baseline="central">«system»</text><text class="th" x="620" y="337" text-anchor="middle" dominant-baseline="central">Google LLM</text>
+<rect class="sys" x="570" y="526" width="100" height="48" rx="4"/><text class="ts" x="620" y="541" text-anchor="middle" dominant-baseline="central">«system»</text><text class="th" x="620" y="560" text-anchor="middle" dominant-baseline="central">Mạng xã hội</text>
+<rect class="sys" x="570" y="636" width="100" height="48" rx="4"/><text class="ts" x="620" y="651" text-anchor="middle" dominant-baseline="central">«system»</text><text class="th" x="620" y="670" text-anchor="middle" dominant-baseline="central">Dịch vụ email</text>
+<line class="dep" x1="140" y1="860" x2="180" y2="860" marker-end="url(#ah)"/><text class="ts" x="188" y="860" dominant-baseline="central">include / extend</text>
+<line class="act" x1="296" y1="860" x2="318" y2="860" style="stroke-width:1"/><polygon class="gen" points="330,860 318,854 318,866"/><text class="ts" x="340" y="860" dominant-baseline="central">kế thừa actor</text>
+<line class="as" x1="450" y1="860" x2="480" y2="860"/><text class="ts" x="488" y="860" dominant-baseline="central">association</text>
+</svg>
+    </div>
+    <div class="grid">
+      <div class="box"><h3>Kế thừa actor</h3><p class="small">Chủ sổ tay và Thành viên cùng làm được Thêm nguồn, Hỏi đáp, Xem phản hồi đã lưu, nên gom vào actor cha <b>Người tham gia sổ tay</b>. Actor này kế thừa Người dùng vì ai vào sổ tay cũng đã đăng nhập.</p></div>
+      <div class="box"><h3>Include: luôn xảy ra</h3><ul class="l small">
+        <li>Tạo sổ tay → Thêm nguồn: đề viết «sau đó… lần lượt cung cấp nguồn»</li>
+        <li>Thêm nguồn → Tóm tắt nguồn: đề viết «tự động kết nối LLM»</li></ul></div>
+      <div class="box"><h3>Extend: có thể xảy ra</h3><ul class="l small">
+        <li>Đánh giá, Lưu phản hồi mở rộng Hỏi đáp: đề viết «có thể»</li>
+        <li>Xoá, Chia sẻ mở rộng Xem phản hồi đã lưu</li></ul></div>
+      <div class="box"><h3>Lưu ý khi chấm</h3><ul class="l small">
+        <li>Không vẽ include tới Đăng nhập: đó là tiền điều kiện</li>
+        <li>Con số «3 ngày» và 4 loại nguồn không lên sơ đồ, chúng vào đặc tả</li>
+        <li>Dịch vụ email là <b>giả định</b> vì đề chỉ nói «nhận được yêu cầu xác nhận»</li></ul></div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- 6. II.2b thông tin chung -->
+<section class="slide" aria-label="II.2b thông tin chung">
+<div class="in">
+  <div class="sh"><span class="q">Câu II.2b · phần 1/3</span><h2>Đặc tả Use case «Tạo sổ tay điện tử»</h2></div>
+  <div class="scroll">
+  <table class="kv">
+    <tbody>
+      <tr><th>Mã và tên</th><td>UC-03 · Tạo sổ tay điện tử</td></tr>
+      <tr><th>Tóm tắt</th><td>Người dùng tạo sổ tay mới, đặt tên và cung cấp các nguồn tri thức. Hệ thống tự động gọi LLM của Google tóm tắt từng nguồn và lưu bản tóm tắt vào sổ tay.</td></tr>
+      <tr><th>Actor chính</th><td>Người dùng (đã đăng nhập)</td></tr>
+      <tr><th>Actor phụ</th><td>Hệ thống LLM của Google</td></tr>
+      <tr><th>Kích hoạt</th><td>Người dùng chọn chức năng «Tạo sổ tay mới».</td></tr>
+      <tr><th>Tiền điều kiện</th><td>Người dùng đã đăng nhập thành công.</td></tr>
+      <tr><th>Hậu điều kiện – thành công</th><td>Sổ tay mới được lưu, người tạo được ghi nhận là <b>Chủ sổ tay</b>. Mỗi nguồn hợp lệ được lưu kèm bản tóm tắt, hoặc trạng thái «Chưa tóm tắt» nếu LLM lỗi.</td></tr>
+      <tr><th>Hậu điều kiện – thất bại</th><td>Không có sổ tay nào được tạo, dữ liệu không thay đổi.</td></tr>
+      <tr><th>Use case liên quan</th><td>Include «Thêm nguồn tri thức», «Tóm tắt nguồn tri thức»</td></tr>
+    </tbody>
+  </table>
+  </div>
+</div>
+</section>
+
+<!-- 7. II.2b luồng chính -->
+<section class="slide" aria-label="II.2b luồng chính">
+<div class="in">
+  <div class="sh"><span class="q">Câu II.2b · phần 2/3</span><h2>Luồng chính: actor và hệ thống xen kẽ</h2></div>
+  <div class="scroll">
+  <table class="lane stack">
+    <thead><tr><th>Bước</th><th>Người dùng</th><th>Hệ thống / Google LLM</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td class="a">Chọn «Tạo sổ tay mới».</td><td class="s"></td></tr>
+      <tr><td>2</td><td class="a"></td><td class="s">Hiển thị ô nhập tên sổ tay.</td></tr>
+      <tr><td>3</td><td class="a">Nhập tên và xác nhận.</td><td class="s"></td></tr>
+      <tr><td>4</td><td class="a"></td><td class="s">Kiểm tra tên hợp lệ <span class="br">BR1</span>, tạo sổ tay trạng thái «Nháp», gán người dùng làm Chủ sổ tay, hiển thị màn hình thêm nguồn.</td></tr>
+      <tr><td>5</td><td class="a">Chọn loại nguồn (URL web, URL YouTube, tệp pdf/doc, đoạn văn bản) và cung cấp nội dung.</td><td class="s"></td></tr>
+      <tr><td>6</td><td class="a"></td><td class="s">Kiểm tra nguồn hợp lệ <span class="br">BR2</span>, trích xuất nội dung văn bản, hiển thị nguồn trong danh sách.</td></tr>
+      <tr><td>7</td><td class="a">Lặp lại bước 5–6 đến khi đủ nguồn, chọn «Hoàn tất».</td><td class="s"></td></tr>
+      <tr><td>8</td><td class="a"></td><td class="s">Gửi nội dung từng nguồn đến Google LLM kèm yêu cầu tóm tắt <span class="br">BR3</span>.</td></tr>
+      <tr><td>9</td><td class="a"></td><td class="x">Google LLM trả về bản tóm tắt cho từng nguồn.</td></tr>
+      <tr><td>10</td><td class="a"></td><td class="s">Lưu tóm tắt, chuyển sổ tay sang «Hoạt động», hiển thị trang sổ tay cùng các tóm tắt. Use case kết thúc.</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="small mut">Mỗi bước một hành động. Bước 9 là chỗ actor phụ tham gia, giám khảo sẽ tìm bước này.</p>
+</div>
+</section>
+
+<!-- 8. II.2b luồng thay thế -->
+<section class="slide" aria-label="II.2b luồng thay thế">
+<div class="in">
+  <div class="sh"><span class="q">Câu II.2b · phần 3/3</span><h2>Luồng thay thế, quy tắc và ràng buộc</h2></div>
+  <div class="split">
+    <div class="box">
+      <h3>Luồng thay thế / ngoại lệ</h3>
+      <ul class="alt">
+        <li><b>3a</b><span>Tên để trống hoặc dài quá 100 ký tự: báo lỗi ngay tại ô nhập, quay lại bước 3.</span></li>
+        <li><b>3b</b><span>Người dùng chọn «Huỷ»: không tạo sổ tay, use case kết thúc (thất bại).</span></li>
+        <li><b>6a</b><span>URL không truy cập được hoặc không phải video YouTube: thông báo «Không đọc được nguồn», quay lại bước 5.</span></li>
+        <li><b>6b</b><span>Tệp không phải pdf/doc/docx hoặc vượt 50 MB: thông báo định dạng và dung lượng cho phép, quay lại bước 5.</span></li>
+        <li><b>6c</b><span>Đoạn văn bản rỗng: yêu cầu nhập nội dung, quay lại bước 5.</span></li>
+        <li><b>7a</b><span>Chọn «Hoàn tất» khi chưa có nguồn nào: nhắc «Cần ít nhất 1 nguồn tri thức», quay lại bước 5.</span></li>
+        <li><b>7b</b><span>Rời trang trước khi hoàn tất: sổ tay giữ trạng thái «Nháp», lần sau tiếp tục từ bước 5.</span></li>
+        <li><b>8a</b><span>LLM không phản hồi sau 60 giây hoặc trả lỗi: vẫn lưu nguồn với trạng thái «Chưa tóm tắt», thông báo và cho phép «Tóm tắt lại». Tiếp tục bước 10.</span></li>
+      </ul>
+    </div>
+    <div class="grid">
+      <div class="box"><h3>Quy tắc nghiệp vụ</h3><ul class="l small">
+        <li><span class="br">BR1</span> Tên bắt buộc, 1–100 ký tự. Giả định: được trùng tên sổ tay khác.</li>
+        <li><span class="br">BR2</span> Chỉ nhận 4 loại nguồn; tệp tối đa 50 MB (giả định).</li>
+        <li><span class="br">BR3</span> Sổ tay phải có ít nhất 1 nguồn khi hoàn tất; tóm tắt chạy tự động.</li></ul></div>
+      <div class="box"><h3>Ràng buộc phi chức năng</h3><ul class="l small">
+        <li>Tóm tắt mỗi nguồn trả về trong 30 giây ở điều kiện bình thường.</li>
+        <li>Tệp tải lên truyền qua HTTPS.</li>
+        <li>Khoá API của LLM chỉ nằm ở máy chủ, không gửi về trình duyệt.</li></ul></div>
+      <div class="box"><h3>Cách tìm luồng thay thế</h3><p class="small">Ở mỗi bước hệ thống kiểm tra, hỏi 4 câu: dữ liệu sai thì sao, vi phạm quy tắc thì sao, hệ thống ngoài lỗi thì sao, actor huỷ thì sao. Mỗi nhánh ghi rõ quay về bước nào.</p></div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- 9. II.3a kiến trúc -->
+<section class="slide" aria-label="II.3a sơ đồ kiến trúc">
+<div class="in">
+  <div class="sh"><span class="q">Câu II.3a · phần 1/2</span><h2>Client–Server, máy chủ tổ chức theo kiến trúc phân tầng</h2></div>
+  <div class="fig scroll">
+<svg viewBox="0 0 1000 600" role="img" aria-label="Sơ đồ kiến trúc: client trình duyệt, máy chủ 4 tầng, 3 kho dữ liệu và 3 dịch vụ ngoài" style="min-width:640px;max-height:calc(100vh - 230px)">
+<defs><marker id="ah2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahp" d="M2 1L8 5L2 9"/></marker></defs>
+<rect class="cl" x="20" y="20" width="760" height="64" rx="8"/>
+<text class="th" x="40" y="44" dominant-baseline="central">Client · Trình duyệt Web</text>
+<text class="ts" x="40" y="66" dominant-baseline="central">Web App: Sổ tay · Nguồn tri thức · Chat hỏi đáp · Cộng tác · Tài khoản</text>
+<line class="dep2" x1="400" y1="88" x2="400" y2="128" marker-start="url(#ah2)" marker-end="url(#ah2)"/>
+<text class="ts" x="412" y="108" dominant-baseline="central">HTTPS / REST (JSON)</text>
+<rect class="srv" x="20" y="132" width="760" height="356" rx="10"/>
+<text class="th" x="40" y="152" dominant-baseline="central">Máy chủ ứng dụng · kiến trúc phân tầng</text>
+<rect class="ly" x="40" y="168" width="720" height="46" rx="6"/>
+<text class="th" x="56" y="191" dominant-baseline="central">① Tầng giao tiếp (API)</text>
+<text class="ts" x="300" y="191" dominant-baseline="central">định tuyến · xác thực phiên · kiểm tra quyền chủ / thành viên</text>
+<rect class="ly" x="40" y="224" width="720" height="120" rx="6"/>
+<text class="th" x="56" y="242" dominant-baseline="central">② Tầng nghiệp vụ</text>
+<g>
+<rect class="mod" x="56" y="258" width="160" height="32" rx="4"/><text class="t2" x="136" y="274" text-anchor="middle" dominant-baseline="central">Tài khoản</text>
+<rect class="mod" x="232" y="258" width="160" height="32" rx="4"/><text class="t2" x="312" y="274" text-anchor="middle" dominant-baseline="central">Sổ tay</text>
+<rect class="mod" x="408" y="258" width="160" height="32" rx="4"/><text class="t2" x="488" y="274" text-anchor="middle" dominant-baseline="central">Nguồn tri thức</text>
+<rect class="mod" x="584" y="258" width="160" height="32" rx="4"/><text class="t2" x="664" y="274" text-anchor="middle" dominant-baseline="central">Hỏi đáp</text>
+<rect class="mod" x="56" y="300" width="160" height="32" rx="4"/><text class="t2" x="136" y="316" text-anchor="middle" dominant-baseline="central">Cộng tác &amp; lời mời</text>
+<rect class="mod" x="232" y="300" width="160" height="32" rx="4"/><text class="t2" x="312" y="316" text-anchor="middle" dominant-baseline="central">Phản hồi đã lưu</text>
+<rect class="mod" x="408" y="300" width="160" height="32" rx="4"/><text class="t2" x="488" y="316" text-anchor="middle" dominant-baseline="central">Thống kê</text>
+</g>
+<rect class="ly" x="40" y="354" width="720" height="80" rx="6"/>
+<text class="th" x="56" y="372" dominant-baseline="central">③ Tầng tích hợp dịch vụ ngoài</text>
+<rect class="key" x="56" y="390" width="160" height="32" rx="4"/><text class="t2" x="136" y="406" text-anchor="middle" dominant-baseline="central">LLM Adapter</text>
+<rect class="mod" x="232" y="390" width="160" height="32" rx="4"/><text class="t2" x="312" y="406" text-anchor="middle" dominant-baseline="central">Trích xuất nội dung</text>
+<rect class="mod" x="408" y="390" width="160" height="32" rx="4"/><text class="t2" x="488" y="406" text-anchor="middle" dominant-baseline="central">Chia sẻ MXH</text>
+<rect class="mod" x="584" y="390" width="160" height="32" rx="4"/><text class="t2" x="664" y="406" text-anchor="middle" dominant-baseline="central">Gửi email</text>
+<rect class="ly" x="40" y="444" width="720" height="34" rx="6"/>
+<text class="th" x="56" y="461" dominant-baseline="central">④ Tầng truy cập dữ liệu (Repository)</text>
+<line class="dep2" x1="150" y1="490" x2="150" y2="516" marker-end="url(#ah2)"/>
+<line class="dep2" x1="400" y1="490" x2="400" y2="516" marker-end="url(#ah2)"/>
+<line class="dep2" x1="650" y1="490" x2="650" y2="516" marker-end="url(#ah2)"/>
+<rect class="db" x="40" y="520" width="220" height="60" rx="8"/><text class="th" x="150" y="540" text-anchor="middle" dominant-baseline="central">CSDL quan hệ</text><text class="ts" x="150" y="562" text-anchor="middle" dominant-baseline="central">tài khoản, sổ tay, phản hồi</text>
+<rect class="db" x="290" y="520" width="220" height="60" rx="8"/><text class="th" x="400" y="540" text-anchor="middle" dominant-baseline="central">Kho lưu tệp</text><text class="ts" x="400" y="562" text-anchor="middle" dominant-baseline="central">tệp pdf, doc đã tải lên</text>
+<rect class="db" x="540" y="520" width="220" height="60" rx="8"/><text class="th" x="650" y="540" text-anchor="middle" dominant-baseline="central">Chỉ mục ngữ nghĩa</text><text class="ts" x="650" y="562" text-anchor="middle" dominant-baseline="central">đoạn nội dung để tra cứu</text>
+<rect class="srv" x="810" y="300" width="170" height="190" rx="10"/>
+<text class="th" x="895" y="322" text-anchor="middle" dominant-baseline="central">Dịch vụ ngoài</text>
+<rect class="sys" x="825" y="340" width="140" height="36" rx="4"/><text class="t2" x="895" y="358" text-anchor="middle" dominant-baseline="central">Google LLM API</text>
+<rect class="sys" x="825" y="388" width="140" height="36" rx="4"/><text class="t2" x="895" y="406" text-anchor="middle" dominant-baseline="central">API mạng xã hội</text>
+<rect class="sys" x="825" y="436" width="140" height="36" rx="4"/><text class="t2" x="895" y="454" text-anchor="middle" dominant-baseline="central">Dịch vụ email</text>
+<line class="dep2" x1="762" y1="406" x2="808" y2="406" marker-start="url(#ah2)" marker-end="url(#ah2)"/>
+</svg>
+  </div>
+  <p class="small mut">Quy tắc «thang máy» của mô hình nhiều tầng: mỗi tầng chỉ gọi tầng ngay dưới, không gọi vượt tầng. Client không bao giờ gọi Google LLM trực tiếp.</p>
+</div>
+</section>
+
+<!-- 10. II.3a thành phần -->
+<section class="slide" aria-label="II.3a mô tả thành phần">
+<div class="in">
+  <div class="sh"><span class="q">Câu II.3a · phần 2/2</span><h2>Mô tả thành phần và kết nối</h2></div>
+  <div class="scroll">
+  <table class="stack">
+    <thead><tr><th>Thành phần</th><th>Trách nhiệm</th><th>Kết nối với</th></tr></thead>
+    <tbody>
+      <tr><td><b>Web App</b></td><td>Hiển thị giao diện, nhận thao tác, gọi API</td><td>Tầng ① qua HTTPS</td></tr>
+      <tr><td><b>① Tầng giao tiếp</b></td><td>Nhận yêu cầu, xác thực phiên, kiểm tra quyền chủ / thành viên</td><td>Client; tầng ②</td></tr>
+      <tr><td><b>Sổ tay, Nguồn tri thức</b></td><td>Tạo sổ tay, kiểm tra nguồn, điều phối tóm tắt</td><td>Trích xuất nội dung, LLM Adapter; tầng ④</td></tr>
+      <tr><td><b>Hỏi đáp</b></td><td>Tìm đoạn liên quan trong chỉ mục, gửi kèm câu hỏi cho LLM, lưu phản hồi và đánh giá</td><td>LLM Adapter; tầng ④</td></tr>
+      <tr><td><b>Cộng tác &amp; lời mời</b></td><td>Gửi lời mời, kiểm hạn 3 ngày, thêm / xoá thành viên, xử lý rời sổ tay</td><td>Gửi email; tầng ④</td></tr>
+      <tr><td><b>Thống kê</b></td><td>Tổng hợp đóng góp nguồn và lượt hỏi đáp theo từng thành viên</td><td>Tầng ④</td></tr>
+      <tr><td><b>LLM Adapter</b></td><td>Bọc lời gọi Google LLM: định dạng yêu cầu, giới hạn thời gian chờ, thử lại</td><td>Google LLM API</td></tr>
+      <tr><td><b>④ Repository</b></td><td>Đọc / ghi dữ liệu, che giấu loại CSDL với tầng nghiệp vụ</td><td>CSDL quan hệ, kho tệp, chỉ mục ngữ nghĩa</td></tr>
+    </tbody>
+  </table>
+  </div>
+</div>
+</section>
+
+<!-- 11. II.3b lý do -->
+<section class="slide" aria-label="II.3b lý do">
+<div class="in">
+  <div class="sh"><span class="q">Câu II.3b</span><h2>Bốn lý do chọn kiến trúc, mỗi lý do bám một chi tiết của đề</h2></div>
+  <div class="grid g2">
+    <div class="box reason"><span class="k">1</span><p class="from">Đề: mời bạn bè cùng bổ sung nguồn, cùng hỏi đáp trên một sổ tay.</p><p class="to">Dữ liệu tập trung ở máy chủ (Client–Server).</p><p class="small">Mọi thành viên thấy cùng một trạng thái sổ tay, quyền truy cập được kiểm soát ở một chỗ.</p></div>
+    <div class="box reason"><span class="k">2</span><p class="from">Đề: ứng dụng tự động kết nối hệ thống LLM của Google.</p><p class="to">Tách tầng tích hợp với LLM Adapter.</p><p class="small">Đổi nhà cung cấp LLM hoặc Google đổi API thì chỉ sửa Adapter, tầng nghiệp vụ giữ nguyên (dễ sửa đổi).</p></div>
+    <div class="box reason"><span class="k">3</span><p class="from">Đề: chỉ chủ sổ tay được loại bỏ nguồn, loại bỏ thành viên, xem thống kê.</p><p class="to">Kiểm tra quyền tập trung ở tầng ① và ②.</p><p class="small">Client không tự quyết quyền và không giữ khoá API của LLM, nên bảo mật và chi phí gọi LLM được kiểm soát.</p></div>
+    <div class="box reason"><span class="k">4</span><p class="from">Đề: tóm tắt nhiều nguồn web, YouTube, pdf, doc sau mỗi lần nạp.</p><p class="to">Các tầng tách rời, mở rộng riêng phần xử lý tóm tắt.</p><p class="small">Thêm máy chủ hoặc hàng đợi cho tác vụ tóm tắt chậm mà không ảnh hưởng phần giao diện và hỏi đáp.</p></div>
+  </div>
+  <p class="small mut">Đề yêu cầu ít nhất 02 lý do; viết 3–4 lý do để an toàn. Lý do chung chung như «dễ bảo trì» mà không gắn chi tiết đề thì không có điểm.</p>
+</div>
+</section>
+
+<!-- 12. Chấm điểm -->
+<section class="slide" aria-label="Giám khảo tìm gì">
+<div class="in">
+  <div class="sh"><span class="q">Tổng kết</span><h2>Giám khảo tìm gì ở từng câu</h2></div>
+  <div class="grid g3">
+    <div class="box"><h3>II.1 Kế hoạch</h3><ul class="l small">
+      <li>Có ghi giả định</li><li>Vai trò × số lượng × thời gian ra người-tháng</li><li>Tổng chi phí có dự phòng</li><li>Giai đoạn và mốc gắn với thành phẩm</li><li>Con số nhất quán với nhau</li></ul></div>
+    <div class="box"><h3>II.2a Sơ đồ Use case</h3><ul class="l small">
+      <li>Có khung hệ thống và tên</li><li>Đủ actor, kể cả hệ thống ngoài</li><li>Tên UC là động từ + đối tượng</li><li>Include, extend đúng chiều</li><li>Mỗi actor có UC, mỗi UC có actor</li></ul></div>
+    <div class="box"><h3>II.2b Đặc tả</h3><ul class="l small">
+      <li>Đủ mục theo mẫu, có tiền và hậu điều kiện</li><li>Luồng chính đánh số, xen kẽ actor và hệ thống</li><li>Có bước tương tác actor phụ</li><li>Luồng thay thế có điểm quay về</li><li>Mọi con số trong đề xuất hiện</li></ul></div>
+    <div class="box"><h3>II.3 Kiến trúc</h3><ul class="l small">
+      <li>Gọi đúng tên mô hình đã học</li><li>Hình vẽ có tầng, thành phần, kết nối</li><li>Bảng mô tả từng thành phần</li><li>Lý do gắn với chi tiết đề</li></ul></div>
+    <div class="box"><h3>Chung cho cả bài</h3><ul class="l small">
+      <li>Tên UC giống nhau ở sơ đồ, đặc tả, kế hoạch</li><li>Giả định ghi rõ chữ «Giả định:»</li><li>Chừa 5 phút soát lại</li></ul></div>
+  </div>
+</div>
+</section>
+
+</main>
+
+<nav class="bar2" aria-label="Điều hướng slide">
+  <button type="button" id="prev">← Trước</button>
+  <span class="c" id="cnt" aria-live="polite">1 / 12</span>
+  <button type="button" id="next">Sau →</button>
+  <span class="sp"></span>
+  <span class="small mut">Phím ← → để chuyển slide</span>
+  <button type="button" id="fs">Toàn màn hình</button>
+</nav>
+</div>
+
+<script>
+new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true});
+{
+  const deck=document.getElementById('deck');
+  const slides=[...deck.querySelectorAll('.slide')];
+  const cnt=document.getElementById('cnt'),prev=document.getElementById('prev'),next=document.getElementById('next'),fs=document.getElementById('fs');
+  const tocBtns=[...document.querySelectorAll('#toc button')];
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let cur=0;
+  const update=()=>{
+    cnt.textContent=(cur+1)+' / '+slides.length;
+    prev.disabled=cur===0; next.disabled=cur===slides.length-1;
+    let active=0; tocBtns.forEach((b,k)=>{if(+b.dataset.go<=cur)active=k});
+    tocBtns.forEach((b,k)=>b.setAttribute('aria-current',k===active?'true':'false'));
+  };
+  const go=i=>{
+    i=Math.max(0,Math.min(slides.length-1,i));
+    deck.scrollTo({left:i*deck.clientWidth,behavior:reduce?'auto':'smooth'});
+    cur=i; update();
+  };
+  let st;
+  deck.addEventListener('scroll',()=>{
+    clearTimeout(st);
+    st=setTimeout(()=>{
+      const i=Math.round(deck.scrollLeft/Math.max(1,deck.clientWidth));
+      if(i!==cur){cur=i;update()}
+    },120);
+  },{passive:true});
+  prev.addEventListener('click',()=>go(cur-1));
+  next.addEventListener('click',()=>go(cur+1));
+  tocBtns.forEach(b=>b.addEventListener('click',()=>go(+b.dataset.go)));
+  document.addEventListener('keydown',e=>{
+    if(e.altKey||e.ctrlKey||e.metaKey)return;
+    if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();go(cur+1)}
+    else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();go(cur-1)}
+    else if(e.key==='Home'){e.preventDefault();go(0)}
+    else if(e.key==='End'){e.preventDefault();go(slides.length-1)}
+  });
+  addEventListener('resize',()=>{deck.scrollLeft=cur*deck.clientWidth});
+  if(!document.fullscreenEnabled){fs.hidden=true}
+  fs.addEventListener('click',()=>{
+    try{
+      if(document.fullscreenElement){document.exitFullscreen().catch(()=>{})}
+      else{const r=document.documentElement.requestFullscreen();if(r&&r.catch)r.catch(()=>{fs.hidden=true})}
+    }catch(err){fs.hidden=true}
+  });
+  document.addEventListener('fullscreenchange',()=>{fs.textContent=document.fullscreenElement?'Thoát toàn màn hình':'Toàn màn hình'});
+  update();
+}
+</script>
+</body>
+</html>
