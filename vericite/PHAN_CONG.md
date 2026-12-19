@@ -30,7 +30,7 @@ Lập ngày 19/12/2026. Hạn: hết Chủ nhật 20/12.
 
 | Ưu tiên | Việc | Tệp | Xong khi |
 |---|---|---|---|
-| 1 | Chạy `docker compose up` lần đầu, sửa lỗi, cho CI xanh. Thêm `GEMINI_API_KEY` vào compose và `.env.example` | `docker-compose.yml`, `nginx/`, `.github/workflows/` | 3 job CI đạt |
+| 1 | Chạy `docker compose up` trên máy mình (CI đã xanh). Thêm `GEMINI_API_KEY` vào compose và `.env.example` | `docker-compose.yml`, `nginx/`, `.github/workflows/` | Chạy được trên máy, CI vẫn đạt |
 | 1 | Lớp 2 với tài liệu nguồn dạng dán: nhận `source_text` trong `POST /checks`, lưu thành tệp `.txt` và một dòng `uploaded_files`; bóc câu trích trong ngoặc kép; so bằng RapidFuzz (ngưỡng 90/95, dưới 70 là không tìm thấy) | `app/pipeline/layer2.py` (mới), `run.py`, `api/v1/checks.py` | Đủ các mã `L2-*`, có test (TC18, TC19) |
 | 2 | Đọc tệp PDF/DOCX tải lên | `api/v1/checks.py`, `app/services/` | TC11, TC12 |
 

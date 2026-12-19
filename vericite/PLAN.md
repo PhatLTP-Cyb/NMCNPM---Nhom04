@@ -8,7 +8,7 @@ Hạn: hết Chủ nhật 20/12. Mã đặt trong repo này.
 
 Khung đã dựng xong: luồng ở mục 1 chạy được trên trình duyệt, 8 test backend đạt, frontend build được. Chạy theo [README.md](README.md).
 
-Chưa kiểm chứng: Docker Compose và CI (máy dựng khung chưa có Docker; CI chạy khi đẩy lên GitHub).
+CI đạt cả 3 job (backend, frontend, Docker Compose) ngày 19/12/2026. Chưa chạy Docker Compose trên máy cá nhân nào.
 
 Khác PA03 ở bản khung (sửa khi làm chức năng tương ứng):
 
