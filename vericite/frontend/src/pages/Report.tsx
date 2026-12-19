@@ -226,11 +226,12 @@ export default function Report() {
     return { conflicted, unverified, verified, total }
   }, [report])
 
-  const filteredItems = useMemo(() => {
-    if (!report) return []
-    const base = filter === 'all' ? report.items : report.items.filter((i) => i.label === filter)
-    return sortBySeverity(base)
-  }, [report, filter])
+    const filteredItems = useMemo(() => {
+        if (!report) return []
+        const base = filter === 'all' ? report.items : report.items.filter((i) => i.label === filter)
+        // Chỉ chế độ nghiêm ngặt (S18) mới xếp Mâu thuẫn lên đầu; chế độ thường giữ thứ tự gốc
+        return isStrict ? sortBySeverity(base) : [...base].sort((a, b) => a.order - b.order)
+    }, [report, filter, isStrict])
 
   const urgentItems = useMemo(
     () => filteredItems.filter((i) => i.label === 'conflicted' || i.label === 'unverified'),
