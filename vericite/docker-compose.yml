@@ -1,0 +1,58 @@
+# Chạy trên máy cá nhân: HTTP ở cổng 8080. TLS 1.2+ và cổng 443 cấu hình khi triển khai VPS.
+x-backend: &backend
+  build: ./backend
+  environment:
+    DATABASE_URL: postgresql+psycopg://vericite:${POSTGRES_PASSWORD:?đặt trong .env}@postgres:5432/vericite
+    REDIS_URL: redis://redis:6379/1
+    JWT_SECRET: ${JWT_SECRET:?đặt trong .env}
+
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: vericite
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?đặt trong .env}
+      POSTGRES_DB: vericite
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U vericite"]
+      interval: 3s
+      retries: 20
+
+  redis:
+    image: redis:7
+    # volatile-lru: chỉ loại khóa có TTL (cache), không bao giờ loại hàng đợi Celery
+    command: redis-server --maxmemory 256mb --maxmemory-policy volatile-lru
+
+  backend:
+    <<: *backend
+    command: sh -c "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000"
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_started }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health')"]
+      interval: 3s
+      retries: 20
+
+  celery-worker:
+    <<: *backend
+    command: celery -A app.worker.celery_app worker -Q single_check,batch_check --loglevel=info
+    depends_on:
+      backend: { condition: service_healthy }
+
+  celery-beat:
+    <<: *backend
+    # Lịch dọn tệp 30 ngày và sao lưu: khai báo khi làm các việc đó
+    command: celery -A app.worker.celery_app beat --loglevel=info --schedule /tmp/celerybeat-schedule
+    depends_on:
+      backend: { condition: service_healthy }
+
+  nginx:
+    build: { context: ., dockerfile: nginx/Dockerfile }
+    ports: ["127.0.0.1:8080:80"]
+    depends_on:
+      backend: { condition: service_healthy }
+
+volumes:
+  pgdata:
