@@ -13,8 +13,11 @@ class Settings(BaseSettings):
     # Dịch vụ ngoài (LLM & CSDL học thuật)
     gemini_api_key: str | None = None
     gemini_model: str = "gemini-3.5-flash-lite"
-    academic_backend: str = "crossref"  # "crossref" hoặc "fake"
+    academic_backend: str = "multi"  # "multi" (CrossRef+S2+OpenAlex), "crossref", hoặc "fake"
     crossref_mailto: str | None = None
+    semantic_scholar_api_key: str | None = None
+    academic_cache_ttl_seconds: int = 604800  # 7 ngày (GĐ-04)
+    academic_not_found_ttl_seconds: int = 86400  # 24 giờ cho kết quả không tìm thấy
     external_timeout_seconds: float = 15.0
 
 
