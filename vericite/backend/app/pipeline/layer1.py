@@ -1,5 +1,6 @@
 """Lớp 1: trích dẫn có thật không. Hoàn toàn tất định."""
 import re
+import unicodedata
 from dataclasses import dataclass
 
 from sqlalchemy import select
@@ -39,7 +40,31 @@ def _first_author_surname(authors: str) -> str:
     return tokens[-1] if tokens else ""
 
 
-_VENUE_STOP = {"the", "of", "on", "in", "and", "for", "a", "an", "proceedings", "journal", "conference",
+def _plain(text: str) -> str:
+    """Chuẩn hóa và bỏ dấu: CSDL hay ghi 'Muller' cho 'Müller', 'Nguyen' cho 'Nguyễn'."""
+    text = unicodedata.normalize("NFKD", (text or "").replace("đ", "d").replace("Đ", "D"))
+    return normalize("".join(ch for ch in text if not unicodedata.combining(ch)))
+
+
+def _missing_coauthors(submitted: str | None, official: str | None) -> list[str]:
+    """Họ trong danh sách tác giả đã ghi mà không xuất hiện ở bản gốc (vd. ghi 'Ng, Schmidhuber' thay 'Bengio, Hinton').
+
+    So theo từ: bỏ chữ viết tắt một ký tự, 'and', 'et al'. Bản gốc không có tác giả thì không kết luận.
+    """
+    if not submitted or not official:
+        return []
+    official_tokens = set(_plain(official).split())
+    if not official_tokens:
+        return []
+    out = []
+    for tok in _plain(submitted).split():
+        if len(tok) < 2 or tok in {"and", "et", "al"} or tok in official_tokens or tok in out:
+            continue
+        out.append(tok)
+    return out
+
+
+_VENUE_STOP ={"the", "of", "on", "in", "and", "for", "a", "an", "proceedings", "journal", "conference",
                "international", "annual", "meeting", "transactions", "advances", "workshop", "volume", "vol"}
 
 
@@ -111,8 +136,12 @@ def verify(db: Session, academic, c: Citation) -> Verdict:
 
     sub_last = _first_author_surname(c.authors) or first_author_last(c.authors)
     off_last = _first_author_surname(record.authors) or first_author_last(record.authors)
-    if sub_last and off_last and sub_last != off_last:
+    if sub_last and off_last and _plain(sub_last) != _plain(off_last):
         wrong.append("tác giả đầu")
+    else:
+        missing = _missing_coauthors(c.authors, record.authors)
+        if missing:
+            wrong.append(f"đồng tác giả ({', '.join(missing)} không có trong bản gốc)")
 
     if not _venue_matches(c.venue, record.venue):
         wrong.append(f"nơi đăng (bản gốc: {record.venue})")

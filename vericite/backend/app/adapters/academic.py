@@ -288,7 +288,8 @@ class SemanticScholarAcademic(_HttpAcademicAdapter):
 
     @staticmethod
     def _to_record(item: dict, matched_by: str) -> Record:
-        authors = ", ".join(str(a.get("name", "")).strip() for a in (item.get("authors") or []) if a.get("name"))
+        # "; " vì tên ở dạng "Tên Họ": nối bằng dấu phẩy sẽ bị đọc như "Họ, Tên" của CrossRef
+        authors = "; ".join(str(a.get("name", "")).strip() for a in (item.get("authors") or []) if a.get("name"))
         ext_ids = item.get("externalIds") or {}
         doi = clean_doi(ext_ids.get("DOI"))
         url = f"https://doi.org/{doi}" if doi else str(item.get("url") or "").strip()
@@ -337,19 +338,22 @@ class OpenAlexAcademic(_HttpAcademicAdapter):
     provider_name = "OpenAlex"
     _BASE_URL = "https://api.openalex.org/works"
 
-    def __init__(self, mailto: str | None = None, **kwargs):
+    def __init__(self, mailto: str | None = None, api_key: str | None = None, **kwargs):
         super().__init__(**kwargs)
         self._mailto = mailto
+        self._api_key = api_key
 
     def _with_mailto(self, params: dict | None = None) -> dict:
         out = dict(params or {})
         if self._mailto:
             out["mailto"] = self._mailto
+        if self._api_key:  # không có khóa: hạn mức miễn phí theo ngày, dùng chung theo IP (~100 lượt tìm)
+            out["api_key"] = self._api_key
         return out
 
     @staticmethod
     def _to_record(item: dict, matched_by: str) -> Record:
-        authors = ", ".join(
+        authors = "; ".join(
             str((a.get("author") or {}).get("display_name") or "").strip()
             for a in (item.get("authorships") or [])
             if (a.get("author") or {}).get("display_name")
@@ -397,6 +401,13 @@ class OpenAlexAcademic(_HttpAcademicAdapter):
         if best_item is not None and best_score >= self._title_threshold:
             return self._to_record(best_item, matched_by="title")
         return None
+
+
+def _agreement(citation: Citation, record: Record) -> tuple[bool, bool]:
+    """(năm khớp, họ tác giả đầu khớp); thiếu dữ liệu ở một bên thì coi là khớp."""
+    year_ok = citation.year is None or record.year is None or citation.year == record.year
+    a, b = _first_surname(citation.authors), _first_surname(record.authors)
+    return year_ok, not a or not b or a == b
 
 
 class CachedMultiAcademic:
@@ -457,22 +468,38 @@ class CachedMultiAcademic:
             if hit:
                 return cached_record
 
-        had_error = False
+        had_error = primary_error = False
         last_exc: AcademicLookupError | None = None
-        for provider in self._providers:
+        candidates: list[Record] = []
+        for index, provider in enumerate(self._providers):
             try:
                 record = provider.find(citation)
             except AcademicLookupError as exc:
-                had_error = True
-                last_exc = exc
+                had_error, last_exc = True, exc
+                primary_error = primary_error or index == 0
                 continue
-            if record is not None:
+            if record is None:
+                continue
+            # DOI là căn cứ chắc chắn; bản ghi theo tiêu đề khớp năm và tác giả đầu thì dừng.
+            # Còn lệch (thường là bản đăng lại, bản preprint) thì tra tiếp nguồn sau rồi chọn bản khớp nhất.
+            if record.matched_by == "doi" or _agreement(citation, record) == (True, True):
                 if cache_key:
                     self._write_cache(cache_key, record)
                 return record
+            candidates.append(record)
 
-        if had_error:
+        if candidates:
+            best = max(candidates, key=lambda r: _agreement(citation, r))  # max giữ bản đầu khi bằng điểm
+            if cache_key:
+                self._write_cache(cache_key, best)
+            return best
+
+        # Nguồn chính (CrossRef) lỗi: chưa tra được, không kết luận (NFR-08). Chỉ nguồn phụ lỗi (OpenAlex hết
+        # hạn mức miễn phí theo ngày, Semantic Scholar 429) thì vẫn là "không tìm thấy" nhưng không ghi đệm.
+        if primary_error:
             raise last_exc or AcademicLookupError("Không thể tra cứu CSDL học thuật.")
+        if had_error:
+            return None
 
         if cache_key:
             self._write_cache(cache_key, None)
@@ -507,10 +534,14 @@ def get_academic():
             not_found_ttl=settings.academic_not_found_ttl_seconds,
         )
 
-    s2 = SemanticScholarAcademic(api_key=settings.semantic_scholar_api_key, timeout=timeout)
-    openalex = OpenAlexAcademic(mailto=settings.crossref_mailto, timeout=timeout)
+    openalex = OpenAlexAcademic(mailto=settings.crossref_mailto, api_key=settings.openalex_api_key, timeout=timeout)
+    providers = [crossref, openalex]
+    # Không có khóa thì Semantic Scholar gần như luôn trả 429; lỗi đó làm mọi trích dẫn bịa thành
+    # "không tra cứu được" thay vì "không tìm thấy" (TC16). Chỉ dùng khi có khóa.
+    if settings.semantic_scholar_api_key:
+        providers.insert(1, SemanticScholarAcademic(api_key=settings.semantic_scholar_api_key, timeout=timeout))
     return CachedMultiAcademic(
-        providers=[crossref, s2, openalex],
+        providers=providers,
         cache=_build_redis_cache(),
         found_ttl=settings.academic_cache_ttl_seconds,
         not_found_ttl=settings.academic_not_found_ttl_seconds,
