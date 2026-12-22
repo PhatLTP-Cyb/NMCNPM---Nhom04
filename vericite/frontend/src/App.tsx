@@ -1,6 +1,8 @@
-import { Link, Route, Routes } from 'react-router-dom'
-import type { Role } from './api'
+import { useState } from 'react'
+import { Link, Route, Routes, useLocation } from 'react-router-dom'
+import { ROLE_LABELS, type Role } from './api'
 import { Guard, useAuth } from './auth'
+import Home from './pages/Home'
 import Login from './pages/Login'
 import NewCheck from './pages/NewCheck'
 import Processing from './pages/Processing'
@@ -11,16 +13,16 @@ const USER: Role[] = ['student', 'lecturer']
 
 function Todo({ screen, title }: { screen: string; title: string }) {
   return (
-    <div>
-      <h1 className="text-2xl font-semibold">{title}</h1>
-      <p className="text-slate-500">Màn hình {screen} chưa cài đặt.</p>
+    <div className="card space-y-2">
+      <h1 className="text-xl font-bold text-slate-900 sm:text-2xl">{title}</h1>
+      <p className="text-sm text-slate-500">Màn hình {screen} chưa cài đặt.</p>
+      <Link className="btn-secondary mt-2" to="/">Về trang chủ</Link>
     </div>
   )
 }
 
 // [đường dẫn, mã màn hình, tên, vai được vào (bỏ trống = công khai), đưa lên menu]
 const PAGES: [string, string, string, Role[]?, boolean?][] = [
-  ['/', 'S01', 'Trang chủ và Dùng thử'],
   ['/register', 'S02', 'Đăng ký tài khoản'],
   ['/activate', 'S19', 'Kích hoạt tài khoản'],
   ['/reset-password', 'S20', 'Đặt lại mật khẩu'],
@@ -39,21 +41,162 @@ const PAGES: [string, string, string, Role[]?, boolean?][] = [
 
 export default function App() {
   const { me, logout } = useAuth()
+  const location = useLocation()
+  const [menuOpen, setMenuOpen] = useState(false)
+
+  const menuLinks = [
+    ...(me ? [{ path: '/checks/new', title: 'Kiểm tra mới' }] : []),
+    ...PAGES.filter(([, , , roles, menu]) => menu && me && roles?.includes(me.role)).map(([path, , title]) => ({
+      path,
+      title,
+    })),
+  ]
+
+  const isActive = (path: string) =>
+    path === '/' ? location.pathname === '/' : location.pathname.startsWith(path)
+
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
-      <nav className="flex flex-wrap items-center gap-4 border-b bg-white px-4 py-3">
-        <Link to="/" className="font-bold">VeriCite</Link>
-        {me && <Link to="/checks/new">Kiểm tra mới</Link>}
-        {PAGES.filter(([, , , roles, menu]) => menu && me && roles?.includes(me.role)).map(([path, , title]) => (
-          <Link key={path} to={path}>{title}</Link>
-        ))}
-        <span className="ml-auto">
-          {me ? <button className="cursor-pointer underline" onClick={logout}>Đăng xuất ({me.email})</button>
-            : <Link to="/login">Đăng nhập</Link>}
-        </span>
-      </nav>
-      <main className="mx-auto max-w-3xl p-4">
+    <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900 overflow-x-clip">
+      <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/95 backdrop-blur">
+        <nav className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
+          <div className="flex items-center gap-5 min-w-0">
+            <Link
+              to="/"
+              className="flex shrink-0 items-center gap-2 font-bold tracking-tight text-slate-900"
+              onClick={() => setMenuOpen(false)}
+            >
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-slate-900 text-xs font-bold text-white">
+                VC
+              </span>
+              <span className="text-base sm:text-lg">VeriCite</span>
+            </Link>
+
+            {/* Desktop menu */}
+            <div className="hidden items-center gap-1 md:flex">
+              {menuLinks.map(({ path, title }) => (
+                <Link
+                  key={path}
+                  to={path}
+                  className={`rounded-lg px-3 py-1.5 text-sm font-medium transition ${
+                    isActive(path)
+                      ? 'bg-slate-900 text-white'
+                      : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                  }`}
+                >
+                  {title}
+                </Link>
+              ))}
+            </div>
+          </div>
+
+          {/* Desktop auth area */}
+          <div className="hidden items-center gap-3 md:flex">
+            {me ? (
+              <>
+                <div className="flex items-center gap-2 text-xs text-slate-600">
+                  <span className="rounded-full bg-slate-100 px-2.5 py-0.5 font-medium text-slate-700">
+                    {ROLE_LABELS[me.role]}
+                  </span>
+                  <span className="max-w-[180px] truncate" title={me.email}>
+                    {me.email}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  className="btn-secondary px-3 py-1.5 text-xs"
+                  onClick={logout}
+                >
+                  Đăng xuất
+                </button>
+              </>
+            ) : (
+              <>
+                <Link to="/login" className="text-sm font-medium text-slate-700 hover:text-slate-900">
+                  Đăng nhập
+                </Link>
+                <Link to="/register" className="btn px-3 py-1.5 text-xs">
+                  Đăng ký
+                </Link>
+              </>
+            )}
+          </div>
+
+          {/* Mobile menu toggle */}
+          <button
+            type="button"
+            aria-label="Mở menu điều hướng"
+            aria-expanded={menuOpen}
+            className="btn-secondary px-2.5 py-1.5 text-xs md:hidden"
+            onClick={() => setMenuOpen((v) => !v)}
+          >
+            {menuOpen ? 'Đóng' : 'Menu'}
+          </button>
+        </nav>
+
+        {/* Mobile dropdown menu */}
+        {menuOpen && (
+          <div className="border-t border-slate-200 bg-white px-4 py-3 md:hidden">
+            <div className="flex flex-col gap-1">
+              <Link
+                to="/"
+                onClick={() => setMenuOpen(false)}
+                className={`rounded-lg px-3 py-2 text-sm font-medium ${
+                  isActive('/') ? 'bg-slate-900 text-white' : 'text-slate-700 hover:bg-slate-100'
+                }`}
+              >
+                Trang chủ
+              </Link>
+              {menuLinks.map(({ path, title }) => (
+                <Link
+                  key={path}
+                  to={path}
+                  onClick={() => setMenuOpen(false)}
+                  className={`rounded-lg px-3 py-2 text-sm font-medium ${
+                    isActive(path) ? 'bg-slate-900 text-white' : 'text-slate-700 hover:bg-slate-100'
+                  }`}
+                >
+                  {title}
+                </Link>
+              ))}
+            </div>
+            <div className="mt-3 border-t border-slate-100 pt-3">
+              {me ? (
+                <div className="space-y-2">
+                  <div className="flex flex-wrap items-center gap-2 text-xs text-slate-600">
+                    <span className="rounded-full bg-slate-100 px-2 py-0.5 font-medium text-slate-700">
+                      {ROLE_LABELS[me.role]}
+                    </span>
+                    <span className="break-all">{me.email}</span>
+                  </div>
+                  <button
+                    type="button"
+                    className="btn-secondary w-full"
+                    onClick={() => {
+                      setMenuOpen(false)
+                      logout()
+                    }}
+                  >
+                    Đăng xuất
+                  </button>
+                </div>
+              ) : (
+                <div className="grid grid-cols-2 gap-2">
+                  <Link to="/login" className="btn-secondary" onClick={() => setMenuOpen(false)}>
+                    Đăng nhập
+                  </Link>
+                  <Link to="/register" className="btn" onClick={() => setMenuOpen(false)}>
+                    Đăng ký
+                  </Link>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+      </header>
+
+      <main className="mx-auto w-full max-w-6xl flex-1 px-3 py-4 sm:px-4 sm:py-6">
         <Routes>
+          <Route path="/" element={<Home />} />
           <Route path="/login" element={<Login />} />
           <Route path="/checks/new" element={<Guard roles={ALL}><NewCheck /></Guard>} />
           <Route path="/checks/:id/processing" element={<Guard roles={ALL}><Processing /></Guard>} />
@@ -62,9 +205,13 @@ export default function App() {
             const page = <Todo screen={screen} title={title} />
             return <Route key={path} path={path} element={roles ? <Guard roles={roles}>{page}</Guard> : page} />
           })}
-          <Route path="*" element={<p>Không tìm thấy trang.</p>} />
+          <Route path="*" element={<div className="card text-sm text-slate-600">Không tìm thấy trang.</div>} />
         </Routes>
       </main>
+
+      <footer className="border-t border-slate-200 bg-white px-4 py-4 text-center text-xs text-slate-500">
+        VeriCite · Kiểm chứng trích dẫn học thuật · Nhóm 04 NMCNPM
+      </footer>
     </div>
   )
 }
