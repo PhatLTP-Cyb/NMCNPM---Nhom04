@@ -9,6 +9,7 @@ from app.api.stub import stub
 from app.core.deps import current_user, owned_check
 from app.db.models import CheckItems, Checks, CheckStatusEnum, InputTypeEnum, ReasonCodes, RiskModeEnum, Users
 from app.db.session import get_db
+from app.pipeline import layer2
 from app.services.quota import VN, get_quota
 from app.worker.tasks import run_check
 
@@ -18,11 +19,12 @@ router = APIRouter(tags=["checks"])
 class CheckIn(BaseModel):
     title: str = Field(min_length=1, max_length=150)
     text: str = Field(min_length=1, max_length=100_000)
+    source_text: str | None = Field(default=None, max_length=100_000)
     risk_mode: RiskModeEnum = RiskModeEnum.NORMAL
     llm_consent: bool
 
 
-# ponytail: khung chỉ nhận JSON dán văn bản. PA03 dùng multipart/form-data: đổi khi làm tải tệp (U004, U005).
+# ponytail: khung nhận JSON dán văn bản (+ source_text cho Lớp 2). Đọc tệp PDF/DOCX multipart ở ưu tiên 2 (U004, U005).
 @router.post("/checks", status_code=202)
 def create_check(body: CheckIn, user: Users = Depends(current_user), db: Session = Depends(get_db)):
     if not body.llm_consent:
@@ -36,6 +38,12 @@ def create_check(body: CheckIn, user: Users = Depends(current_user), db: Session
     if not 0 < words <= quota["max_words"]:
         raise HTTPException(422, f"Văn bản phải có từ 1 đến {quota['max_words']} từ")
 
+    source_text = body.source_text if body.source_text and body.source_text.strip() else None
+    if source_text is not None:
+        source_words = len(source_text.split())
+        if source_words > quota["max_words"]:
+            raise HTTPException(422, f"Tài liệu nguồn không được vượt quá {quota['max_words']} từ")
+
     number = db.scalar(text("SELECT nextval('check_code_seq')"))
     year = datetime.now(VN).year
     check = Checks(
@@ -44,6 +52,14 @@ def create_check(body: CheckIn, user: Users = Depends(current_user), db: Session
         status=CheckStatusEnum.QUEUED, word_count=words, raw_text_snapshot=body.text, quota_deducted=True,
     )
     db.add(check)
+    db.flush()  # lấy check.id trước khi lưu tệp tài liệu nguồn
+
+    if source_text is not None:
+        try:
+            layer2.save_source_text(db, check, user, source_text)
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from exc
+
     db.commit()
     run_check.delay(str(check.id))
     return {"id": check.id, "check_code": check.check_code}
@@ -70,10 +86,13 @@ def report(check: Checks = Depends(owned_check), db: Session = Depends(get_db)):
         "llm_model_version": check.llm_model_version, "prompt_version": check.prompt_version,
         "verified_at": check.verified_at,
         "items": [{
-            "id": i.id, "order": i.item_order, "raw_text": i.raw_text,
+            "id": i.id, "order": i.item_order, "item_type": i.item_type.value,
+            "verification_layer": i.verification_layer, "raw_text": i.raw_text,
             "char_start": i.char_start, "char_end": i.char_end, "label": i.label.value,
             "reason_code": i.reason_code, "reason_title": title, "reason_text": i.reason_text_vi,
             "source_url": i.source_url,
+            "similarity_score": float(i.similarity_score) if i.similarity_score is not None else None,
+            "verification_detail": i.verification_detail,
         } for i, title in rows],
     }
 
