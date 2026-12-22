@@ -5,7 +5,7 @@ Thiết kế: `../PA/PA03`. Kế hoạch: [PLAN.md](PLAN.md).
 
 ## Chạy bằng Docker
 
-    cp .env.example .env      # điền 2 biến
+    cp .env.example .env      # điền POSTGRES_PASSWORD và JWT_SECRET; các biến khác tùy chọn
     docker compose up --build
     docker compose exec backend python -m scripts.create_user --email sv@example.com --role student
 
@@ -19,6 +19,7 @@ Cần Python 3.12, `uv` và Node 24. Chạy trong PowerShell:
     uv venv --python 3.12 .venv
     uv pip install --python .venv -r requirements-dev.txt
     $env:DEMO_PASSWORD = "dat-mat-khau-demo"
+    $env:ACADEMIC_BACKEND = "fake"   # bỏ dòng này để tra CrossRef thật (cần mạng)
     .venv\Scripts\python -m scripts.dev
 
 Cửa sổ thứ hai:
@@ -29,13 +30,17 @@ Cửa sổ thứ hai:
 
 Mở http://localhost:5173, đăng nhập `student@example.com` (hoặc `lecturer@`, `moderator@`, `admin@`) với mật khẩu demo.
 
+Đăng ký tài khoản mới ở trang Đăng ký. Chưa có SMTP nên liên kết kích hoạt được ghi ra cửa sổ chạy API (dòng `Liên kết kích hoạt (thay email): ...`); mở liên kết đó để kích hoạt. Khi chạy Docker: `docker compose logs backend | grep "kích hoạt"`.
+
 ## Dữ liệu thử
 
-LLM và CrossRef hiện là bản giả. Dán 3 dòng sau để thấy đủ 3 nhãn:
+Không đặt `GEMINI_API_KEY` thì dùng LLM giả. CSDL học thuật mặc định là CrossRef thật; đặt `ACADEMIC_BACKEND=fake` để dùng bản giả. Với bản giả, dán 3 dòng sau để thấy đủ 3 nhãn (cũng dùng được ở ô Dùng thử trên trang chủ):
 
     Vaswani, A., Shazeer, N. (2017). Attention is all you need. Advances in Neural Information Processing Systems.
     Devlin, J., Chang, M. (2018). BERT: Pre-training of deep bidirectional transformers for language understanding. Proceedings of NAACL-HLT.
     Nguyen, V. A. (2023). Mot bai bao khong ton tai. Tap chi Gia Dinh.
+
+Để thử Lớp 2, dán thêm vào ô *Tài liệu nguồn* một đoạn chứa câu trích, và trong văn bản đặt câu trích trong ngoặc kép.
 
 ## Kiểm thử
 

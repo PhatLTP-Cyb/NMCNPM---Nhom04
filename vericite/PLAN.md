@@ -19,6 +19,32 @@ Khác PA03 ở bản khung (sửa khi làm chức năng tương ứng):
 
 Việc còn lại, người làm và thứ tự ưu tiên: [PHAN_CONG.md](PHAN_CONG.md).
 
+### Trạng thái sau khi gộp (22/12/2026)
+
+Đã gộp PR #19 (Minh), #20 (Khang), #18 (Mạnh) vào `feat/khung-vericite` và làm xong phần ưu tiên 1, 2 của Phát (đăng ký, kích hoạt, lịch sử, dùng thử). 39 test backend đạt, frontend build được; luồng đầy đủ đã chạy trên trình duyệt ở 1280 px và 360 px.
+
+| Test case | Kết quả khi chạy thử | Ghi chú |
+|---|---|---|
+| TC01, TC02 | Đạt | Email kích hoạt thay bằng log |
+| TC03 | Đạt (test tự động) | Lần sai thứ 5 trả `423` ngay |
+| TC04 | Đạt phần kích hoạt | Quên/đặt lại mật khẩu chưa làm |
+| TC08, TC09 | Đạt | Không có Redis thì đếm lượt khách trong bộ nhớ |
+| TC10 | Đạt 10C, 10D, 10E | 10A, 10B cần tải tệp (chưa làm) |
+| TC13, TC14–TC17 | Đạt; TC15, TC16 đã chạy với CrossRef thật | TC14 phần Semantic Scholar, OpenAlex chưa làm |
+| TC18, TC19 | Đạt cả 3 lượt của TC19 | |
+| TC22, TC23 | Đạt | |
+| TC25, TC26 | Đạt phần xóa lượt | Dọn tệp sau 30 ngày (celery-beat) chưa làm |
+| TC35 | Đạt: phát hiện bịa 59/60, báo nhầm thật thành *Mâu thuẫn* 0/60 | FakeLLM + CrossRef thật; chỉ 29/45 bài quốc tế ra *Đã xác minh* vì mới có CrossRef |
+| TC38 | Đạt (test tự động) | |
+
+Quyết định khi gộp (đã sửa mã, cần nhóm xác nhận):
+
+- S06 xếp mục theo mức cảnh báo ở **cả hai** chế độ (PA03 S06, TC16); PR #18 từng giữ thứ tự gốc ở chế độ thường.
+- Lớp 2: câu trích **sửa số liệu** (vd. 18% → 55%) là *Mâu thuẫn* dù độ tương đồng ký tự cao (~97%). TC19 ghi câu này "khoảng 85%", nhưng RapidFuzz đo được 97%.
+- Lớp 1: bản ghi tìm theo tiêu đề mà lệch từ 2 trường trở lên (thường là bản đăng lại) cho *Chưa xác minh được*, không cho *Mâu thuẫn*. Nơi đăng chấp nhận tên viết tắt (NeurIPS, NAACL, EMNLP).
+- Xóa lượt không hoàn hạn mức trong ngày (ghi `audit_logs` hành động `DELETE_CHECK`).
+- Thiếu đồng ý gửi LLM trả `400` (TC10E); trước đây trả `422`.
+
 ### LLM đề xuất
 
 Gemini `gemini-3.5-flash-lite`: có bậc miễn phí; bản trả phí 0,30 USD / 1 triệu token vào và 2,50 USD / 1 triệu token ra, nằm trong trần 10 USD của PA03. Nguồn: [bảng giá Gemini](https://ai.google.dev/gemini-api/docs/pricing). Ở bậc miễn phí, Google dùng nội dung gửi lên để cải thiện sản phẩm, nên chỉ gửi dữ liệu thử; có người dùng thật thì bật trả phí.

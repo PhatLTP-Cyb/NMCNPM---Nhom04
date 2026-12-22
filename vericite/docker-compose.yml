@@ -6,6 +6,9 @@ x-backend: &backend
     REDIS_URL: redis://redis:6379/1
     JWT_SECRET: ${JWT_SECRET:?đặt trong .env}
     GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+    ACADEMIC_BACKEND: ${ACADEMIC_BACKEND:-crossref}
+    CROSSREF_MAILTO: ${CROSSREF_MAILTO:-}
+    APP_BASE_URL: ${APP_BASE_URL:-http://localhost:8080}
     UPLOAD_DIR: /var/vericite/uploads
   volumes: [uploads:/var/vericite/uploads]
 
