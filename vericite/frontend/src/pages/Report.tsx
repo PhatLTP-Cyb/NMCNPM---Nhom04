@@ -1,16 +1,18 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
-import { api, type Item, type Label, type Report as ReportData } from '../api'
+import { Link, Navigate, useParams } from 'react-router-dom'
+import { api, type DiffToken, type Item, type Label, type Report as ReportData } from '../api'
 import { useAuth } from '../auth'
 
 export const LABELS: Record<
   Label,
-  { name: string; text: string; border: string; bg: string; badge: string; mark: string; priority: number }
+  { name: string; icon: string; text: string; border: string; left: string; bg: string; badge: string; mark: string; priority: number }
 > = {
   conflicted: {
     name: 'Mâu thuẫn với nguồn',
+    icon: '!',
     text: 'text-conflicted',
     border: 'border-conflicted',
+    left: 'border-l-conflicted',
     bg: 'bg-red-50/70',
     badge: 'bg-red-100 text-conflicted border-red-200',
     mark: 'bg-red-100 text-red-950 border-b-2 border-conflicted hover:bg-red-200/80',
@@ -18,8 +20,10 @@ export const LABELS: Record<
   },
   unverified: {
     name: 'Chưa xác minh được',
+    icon: '?',
     text: 'text-unverified',
     border: 'border-unverified',
+    left: 'border-l-unverified',
     bg: 'bg-amber-50/70',
     badge: 'bg-amber-100 text-unverified border-amber-200',
     mark: 'bg-amber-100 text-amber-950 border-b-2 border-unverified hover:bg-amber-200/80',
@@ -27,8 +31,10 @@ export const LABELS: Record<
   },
   verified: {
     name: 'Đã xác minh',
+    icon: '✓',
     text: 'text-verified',
     border: 'border-verified',
+    left: 'border-l-verified',
     bg: 'bg-green-50/70',
     badge: 'bg-green-100 text-verified border-green-200',
     mark: 'bg-green-100 text-green-950 border-b-2 border-verified hover:bg-green-200/80',
@@ -60,17 +66,48 @@ function formatDateTime(value?: string | null): string | null {
   })
 }
 
-function parseLayer(reasonCode: string): string | null {
-  const m = /^L([123])-/i.exec(reasonCode)
+const ITEM_TYPES: Record<string, string> = { citation: 'Trích dẫn', quote: 'Câu trích', claim: 'Nhận định' }
+
+function parseLayer(item: Item): string | null {
+  if (item.verification_layer) return `Lớp ${item.verification_layer}`
+  const m = /^L([123])-/i.exec(item.reason_code)
   return m ? `Lớp ${m[1]}` : null
 }
 
+/** Xếp theo mức cảnh báo (PA03 S06): Mâu thuẫn, Chưa xác minh, Đã xác minh; cùng nhãn thì theo severity_rank rồi vị trí. */
 function sortBySeverity(items: Item[]): Item[] {
-  return [...items].sort((a, b) => {
-    const pDiff = LABELS[a.label].priority - LABELS[b.label].priority
-    if (pDiff !== 0) return pDiff
-    return a.order - b.order
-  })
+  return [...items].sort(
+    (a, b) =>
+      LABELS[a.label].priority - LABELS[b.label].priority ||
+      (a.severity_rank ?? 5) - (b.severity_rank ?? 5) ||
+      a.order - b.order,
+  )
+}
+
+/** Câu trích Lớp 2: tô sáng từ bị sửa so với tài liệu nguồn (QĐ6). */
+function DiffView({ tokens }: { tokens: DiffToken[] }) {
+  return (
+    <p className="leading-relaxed break-words">
+      {tokens.map((t, i) => {
+        if (t.op === 'equal') return <span key={i}>{t.text} </span>
+        return (
+          <span key={i}>
+            {t.submitted && (
+              <del className="rounded bg-red-100 px-0.5 text-red-900" title="Câu trích đã viết">
+                {t.submitted}
+              </del>
+            )}
+            {t.submitted && t.source && ' '}
+            {t.source && (
+              <ins className="rounded bg-green-100 px-0.5 text-green-900 no-underline" title="Tài liệu nguồn">
+                {t.source}
+              </ins>
+            )}{' '}
+          </span>
+        )
+      })}
+    </p>
+  )
 }
 
 function buildHighlightedSegments(text: string, items: Item[]): TextSegment[] {
@@ -131,22 +168,31 @@ function ItemCard({
   cardRef: (el: HTMLLIElement | null) => void
 }) {
   const style = LABELS[item.label]
-  const layer = parseLayer(item.reason_code)
+  const layer = parseLayer(item)
+  const detail = item.verification_detail
+  const tokens = detail?.diff_tokens ?? []
+  const hasDiff = tokens.some((t) => t.op !== 'equal')
 
   return (
     <li
       ref={cardRef}
       id={`item-card-${item.id}`}
       onClick={() => onSelect(item.id)}
-      className={`min-w-0 cursor-pointer rounded-xl border border-l-4 bg-white p-3.5 shadow-sm transition sm:p-4 ${style.border} ${
-        selected ? 'border-slate-900 ring-2 ring-slate-900/15' : 'border-slate-200 hover:border-slate-300'
+      className={`min-w-0 cursor-pointer rounded-xl border border-l-4 bg-white p-3.5 shadow-sm transition sm:p-4 ${style.left} ${
+        selected ? 'border-slate-200 ring-2 ring-slate-900/40' : 'border-slate-200 hover:shadow-md'
       }`}
     >
       <div className="flex flex-wrap items-center gap-1.5 text-xs">
         <span className="font-mono font-semibold text-slate-500">#{item.order}</span>
-        <span className={`inline-flex items-center rounded-full border px-2 py-0.5 font-semibold ${style.badge}`}>
+        <span className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-semibold ${style.badge}`}>
+          <span aria-hidden="true">{style.icon}</span>
           {style.name}
         </span>
+        {item.item_type && (
+          <span className="rounded bg-slate-100 px-2 py-0.5 font-medium text-slate-700">
+            {ITEM_TYPES[item.item_type] ?? item.item_type}
+          </span>
+        )}
         {layer && (
           <span className="rounded bg-slate-100 px-2 py-0.5 font-medium text-slate-700">
             {layer}
@@ -169,6 +215,32 @@ function ItemCard({
         <p className="mt-0.5 text-slate-600 break-words">{item.reason_text}</p>
       </div>
 
+      {item.verification_layer === 2 && detail && (
+        <div className="mt-2 space-y-1.5 rounded-lg border border-slate-200 p-2.5 text-xs text-slate-700 sm:text-sm">
+          <p className="font-semibold text-slate-800">
+            {item.similarity_score != null && `${Math.round(item.similarity_score)}%`}
+            {detail.page_number != null && ` · trang ${detail.page_number}`}
+            {detail.paragraph_index != null && `, đoạn ${detail.paragraph_index}`}
+            {detail.threshold_applied != null && (
+              <span className="font-normal text-slate-500"> (ngưỡng {detail.threshold_applied}%)</span>
+            )}
+          </p>
+          {hasDiff ? (
+            <>
+              <p className="text-slate-500">
+                So với tài liệu nguồn: <del className="bg-red-100 px-0.5">đã viết</del>{' '}
+                <ins className="bg-green-100 px-0.5 no-underline">bản gốc</ins>
+              </p>
+              <DiffView tokens={tokens} />
+            </>
+          ) : (
+            detail.matched_excerpt && (
+              <p className="break-words text-slate-600">Trích đoạn gốc: “{detail.matched_excerpt}”</p>
+            )
+          )}
+        </div>
+      )}
+
       <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs sm:text-sm">
         {item.source_url && (
           <a
@@ -182,13 +254,15 @@ function ItemCard({
           </a>
         )}
         {canFeedback && checkId && (
-          <Link
-            to={`/checks/${checkId}/items/${item.id}/feedback`}
-            className="ml-auto text-slate-600 underline underline-offset-2 hover:text-slate-900"
+          <button
+            type="button"
+            disabled
+            title="Báo kết quả sai (U010) chưa có trong bản này"
+            className="ml-auto inline-flex min-h-11 items-center text-slate-400 underline underline-offset-2"
             onClick={(e) => e.stopPropagation()}
           >
             Báo kết quả sai
-          </Link>
+          </button>
         )}
       </div>
     </li>
@@ -226,12 +300,12 @@ export default function Report() {
     return { conflicted, unverified, verified, total }
   }, [report])
 
-    const filteredItems = useMemo(() => {
-        if (!report) return []
-        const base = filter === 'all' ? report.items : report.items.filter((i) => i.label === filter)
-        // Chỉ chế độ nghiêm ngặt (S18) mới xếp Mâu thuẫn lên đầu; chế độ thường giữ thứ tự gốc
-        return isStrict ? sortBySeverity(base) : [...base].sort((a, b) => a.order - b.order)
-    }, [report, filter, isStrict])
+  // Cả hai chế độ đều xếp theo mức cảnh báo (PA03 S06, TC16); S18 chia thêm nhóm "Cần xử lý khẩn cấp"
+  const filteredItems = useMemo(() => {
+    if (!report) return []
+    const base = filter === 'all' ? report.items : report.items.filter((i) => i.label === filter)
+    return sortBySeverity(base)
+  }, [report, filter])
 
   const urgentItems = useMemo(
     () => filteredItems.filter((i) => i.label === 'conflicted' || i.label === 'unverified'),
@@ -270,6 +344,20 @@ export default function Report() {
     )
   }
 
+  if (['initialized', 'queued', 'extracting', 'verifying'].includes(report.status)) {
+    return <Navigate to={`/checks/${id}/processing`} replace />
+  }
+  if (report.status === 'failed') {
+    return (
+      <div className="card space-y-3 border-red-200 bg-red-50">
+        <p role="alert" className="font-medium text-conflicted">
+          Lượt {report.check_code} gặp lỗi khi xử lý và không bị tính vào hạn mức.
+        </p>
+        <Link className="btn-secondary" to="/checks/new">Tạo lượt kiểm tra mới</Link>
+      </div>
+    )
+  }
+
   const verifiedAt = formatDateTime(report.verified_at)
 
   return (
@@ -289,12 +377,20 @@ export default function Report() {
                     : 'bg-slate-100 text-slate-700 border border-slate-200'
                 }`}
               >
-                {isStrict ? 'Học thuật nghiêm ngặt (S18)' : 'Thông thường'}
+                {isStrict ? 'Học thuật nghiêm ngặt (ngưỡng câu trích 95%)' : 'Thông thường (ngưỡng câu trích 90%)'}
               </span>
             </div>
             <h1 className="text-xl font-bold text-slate-900 break-words sm:text-2xl">{report.title}</h1>
             <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-500">
               {verifiedAt && <span>Hoàn tất: {verifiedAt}</span>}
+              <span>
+                Tài liệu nguồn:{' '}
+                {report.source_files?.length
+                  ? report.source_files.join(', ')
+                  : report.files_purged
+                    ? 'đã tự xóa sau 30 ngày'
+                    : 'Không cung cấp'}
+              </span>
               {report.llm_model_version && <span>Mô hình: {report.llm_model_version}</span>}
               {report.prompt_version && <span>Prompt: {report.prompt_version}</span>}
             </div>
@@ -305,9 +401,9 @@ export default function Report() {
               Kiểm tra mới
             </Link>
             {canUserActions && (
-              <Link to={`/checks/${id}/pdf`} className="btn">
+              <button type="button" className="btn" disabled title="Xuất PDF (U007) chưa có trong bản này">
                 Xuất PDF
-              </Link>
+              </button>
             )}
           </div>
         </div>
@@ -350,7 +446,10 @@ export default function Report() {
                 active ? `${style.border} ring-2 ring-slate-900/10` : 'border-slate-200 hover:border-slate-300'
               }`}
             >
-              <p className={`text-xs font-medium ${style.text}`}>{style.name}</p>
+              <p className={`text-xs font-medium ${style.text}`}>
+                <span aria-hidden="true">{style.icon} </span>
+                {style.name}
+              </p>
               <p className={`mt-1 flex items-baseline gap-1.5 text-2xl font-bold ${style.text}`}>
                 {count}
                 <span className="text-xs font-medium opacity-80">({percent(count, counts.total)}%)</span>

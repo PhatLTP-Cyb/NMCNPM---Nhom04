@@ -99,7 +99,7 @@ export default function NewCheck() {
     }
     if (overCitations) {
       setError(
-        `Phát hiện khoảng ${estimatedCitations} trích dẫn, vượt giới hạn ${maxCitations} trích dẫn/lượt (QĐ2).`,
+        `Phát hiện khoảng ${estimatedCitations} trích dẫn, vượt giới hạn ${maxCitations} trích dẫn/lượt.`,
       )
       return
     }
@@ -233,13 +233,13 @@ export default function NewCheck() {
           />
           {overWords && (
             <p role="alert" className="text-xs font-medium text-conflicted">
-              Vượt giới hạn số từ: {words.toLocaleString('vi-VN')}/{maxWords.toLocaleString('vi-VN')} từ (QĐ2).
+              Vượt giới hạn số từ: {words.toLocaleString('vi-VN')}/{maxWords.toLocaleString('vi-VN')} từ.
               Vui lòng rút gọn văn bản.
             </p>
           )}
           {overCitations && (
             <p role="alert" className="text-xs font-medium text-conflicted">
-              Ước lượng khoảng {estimatedCitations} trích dẫn, vượt giới hạn {maxCitations} trích dẫn/lượt (QĐ2).
+              Ước lượng khoảng {estimatedCitations} trích dẫn, vượt giới hạn {maxCitations} trích dẫn/lượt.
               Hệ thống không gọi LLM và không trừ hạn mức.
             </p>
           )}
@@ -306,7 +306,7 @@ export default function NewCheck() {
                 className="mt-1"
               />
               <span>
-                <span className="block font-semibold text-slate-900">Thông thường (S06)</span>
+                <span className="block font-semibold text-slate-900">Thông thường</span>
                 <span className="block text-xs text-slate-600">
                   Ngưỡng khớp câu trích Lớp 2 là 90%. Phù hợp kiểm tra nháp hàng ngày.
                 </span>
@@ -329,7 +329,7 @@ export default function NewCheck() {
                 className="mt-1"
               />
               <span>
-                <span className="block font-semibold text-slate-900">Học thuật nghiêm ngặt (S18)</span>
+                <span className="block font-semibold text-slate-900">Học thuật nghiêm ngặt</span>
                 <span className="block text-xs text-slate-600">
                   Nâng ngưỡng câu trích lên 95% và ưu tiên xếp <em>Mâu thuẫn</em>, <em>Chưa xác minh</em> lên đầu báo cáo.
                 </span>
@@ -362,7 +362,7 @@ export default function NewCheck() {
 
         <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
           <span className="text-xs text-slate-500">
-            Lượt lỗi hệ thống không bị trừ hạn mức (NFR-08).
+            Lượt lỗi hệ thống không bị trừ hạn mức.
           </span>
           <button className="btn w-full sm:w-auto" disabled={!canSubmit}>
             {sending ? 'Đang gửi yêu cầu…' : 'Bắt đầu kiểm tra'}

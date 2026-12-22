@@ -2,10 +2,13 @@ import { useState } from 'react'
 import { Link, Route, Routes, useLocation } from 'react-router-dom'
 import { ROLE_LABELS, type Role } from './api'
 import { Guard, useAuth } from './auth'
+import Activate from './pages/Activate'
+import History from './pages/History'
 import Home from './pages/Home'
 import Login from './pages/Login'
 import NewCheck from './pages/NewCheck'
 import Processing from './pages/Processing'
+import Register from './pages/Register'
 import Report from './pages/Report'
 
 const ALL: Role[] = ['student', 'lecturer', 'moderator', 'admin']
@@ -15,7 +18,7 @@ function Todo({ screen, title }: { screen: string; title: string }) {
   return (
     <div className="card space-y-2">
       <h1 className="text-xl font-bold text-slate-900 sm:text-2xl">{title}</h1>
-      <p className="text-sm text-slate-500">Màn hình {screen} chưa cài đặt.</p>
+      <p className="text-sm text-slate-500" title={screen}>Chức năng này chưa có trong bản hiện tại.</p>
       <Link className="btn-secondary mt-2" to="/">Về trang chủ</Link>
     </div>
   )
@@ -23,12 +26,9 @@ function Todo({ screen, title }: { screen: string; title: string }) {
 
 // [đường dẫn, mã màn hình, tên, vai được vào (bỏ trống = công khai), đưa lên menu]
 const PAGES: [string, string, string, Role[]?, boolean?][] = [
-  ['/register', 'S02', 'Đăng ký tài khoản'],
-  ['/activate', 'S19', 'Kích hoạt tài khoản'],
   ['/reset-password', 'S20', 'Đặt lại mật khẩu'],
   ['/checks/:id/items/:itemId/feedback', 'S07', 'Báo kết quả sai', USER],
   ['/checks/:id/pdf', 'S08', 'Xem trước bản PDF', USER],
-  ['/history', 'S09', 'Lịch sử', USER, true],
   ['/batches', 'S10', 'Hàng loạt', ['lecturer'], true],
   ['/moderation/feedbacks', 'S12', 'Duyệt báo lỗi', ['moderator'], true],
   ['/moderation/citations', 'S13', 'Kho trích dẫn', ['moderator'], true],
@@ -46,6 +46,7 @@ export default function App() {
 
   const menuLinks = [
     ...(me ? [{ path: '/checks/new', title: 'Kiểm tra mới' }] : []),
+    ...(me && USER.includes(me.role) ? [{ path: '/history', title: 'Lịch sử' }] : []),
     ...PAGES.filter(([, , , roles, menu]) => menu && me && roles?.includes(me.role)).map(([path, , title]) => ({
       path,
       title,
@@ -198,6 +199,9 @@ export default function App() {
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
+          <Route path="/activate" element={<Activate />} />
+          <Route path="/history" element={<Guard roles={USER}><History /></Guard>} />
           <Route path="/checks/new" element={<Guard roles={ALL}><NewCheck /></Guard>} />
           <Route path="/checks/:id/processing" element={<Guard roles={ALL}><Processing /></Guard>} />
           <Route path="/checks/:id" element={<Guard roles={ALL}><Report /></Guard>} />
@@ -205,7 +209,15 @@ export default function App() {
             const page = <Todo screen={screen} title={title} />
             return <Route key={path} path={path} element={roles ? <Guard roles={roles}>{page}</Guard> : page} />
           })}
-          <Route path="*" element={<div className="card text-sm text-slate-600">Không tìm thấy trang.</div>} />
+          <Route
+            path="*"
+            element={
+              <div className="card space-y-3 text-sm text-slate-600">
+                <p>Không tìm thấy trang.</p>
+                <Link className="btn-secondary" to="/">Về trang chủ</Link>
+              </div>
+            }
+          />
         </Routes>
       </main>
 

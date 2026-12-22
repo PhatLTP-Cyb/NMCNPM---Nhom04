@@ -17,9 +17,30 @@ export interface Me {
   quota: Quota
 }
 
+export interface DiffToken {
+  op: 'equal' | 'replace' | 'delete' | 'insert'
+  text?: string
+  submitted?: string
+  source?: string
+}
+
+export interface VerificationDetail {
+  source_filename?: string
+  page_number?: number
+  paragraph_index?: number
+  matched_excerpt?: string
+  threshold_applied?: number
+  diff_tokens?: DiffToken[]
+}
+
 export interface Item {
   id: string
   order: number
+  severity_rank?: number
+  item_type?: 'citation' | 'quote' | 'claim'
+  verification_layer?: number
+  similarity_score?: number | null
+  verification_detail?: VerificationDetail | null
   raw_text: string
   char_start: number
   char_end: number
@@ -41,7 +62,29 @@ export interface Report {
   llm_model_version?: string | null
   prompt_version?: string | null
   verified_at?: string | null
+  source_files?: string[]
+  files_purged?: boolean
   items: Item[]
+}
+
+export interface HistoryRow {
+  id: string
+  check_code: string
+  title: string
+  created_at: string
+  risk_mode: RiskMode
+  status: string
+  summary: Partial<Record<Label | 'total', number>>
+  file_count: number
+  files_expire_at: string | null
+  files_purged: boolean
+}
+
+export interface HistoryPage {
+  total: number
+  page: number
+  page_size: number
+  items: HistoryRow[]
 }
 
 export interface GuestQuota {

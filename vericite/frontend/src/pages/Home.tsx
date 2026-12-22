@@ -72,7 +72,7 @@ export default function Home() {
       return
     }
     if (overLimit) {
-      setError(`Chế độ dùng thử chỉ cho phép tối đa ${maxCitations} trích dẫn/lượt (QĐ1).`)
+      setError(`Chế độ dùng thử chỉ cho phép tối đa ${maxCitations} trích dẫn/lượt.`)
       return
     }
     if (outOfQuota) {
@@ -130,7 +130,7 @@ export default function Home() {
               key={key}
               className={`rounded-full border px-3 py-1 text-xs font-semibold ${LABELS[key].badge}`}
             >
-              {LABELS[key].name}
+              {LABELS[key].icon} {LABELS[key].name}
             </span>
           ))}
         </div>
@@ -175,7 +175,7 @@ export default function Home() {
           <div>
             <h2 className="text-lg font-bold text-slate-900">Dùng thử nhanh (không cần đăng nhập)</h2>
             <p className="mt-0.5 text-xs text-slate-600 sm:text-sm">
-              Kiểm tra Lớp 1 tối đa {maxCitations} trích dẫn/lượt, 3 lượt/ngày. Không lưu lịch sử và khóa xuất PDF (QĐ1).
+              Kiểm tra Lớp 1 tối đa {maxCitations} trích dẫn/lượt, 3 lượt/ngày. Không lưu lịch sử và khóa xuất PDF.
             </p>
           </div>
           {quota && (
@@ -266,12 +266,12 @@ export default function Home() {
                 return (
                   <li
                     key={idx}
-                    className={`rounded-lg border border-l-4 bg-white p-3 text-sm ${style.border} border-slate-200`}
+                    className={`rounded-lg border border-l-4 border-slate-200 bg-white p-3 text-sm ${style.left}`}
                   >
                     <div className="flex flex-wrap items-center gap-1.5 text-xs">
                       <span className="font-mono font-semibold text-slate-500">#{item.order ?? idx + 1}</span>
                       <span className={`rounded-full border px-2 py-0.5 font-semibold ${style.badge}`}>
-                        {style.name}
+                        {style.icon} {style.name}
                       </span>
                       {item.reason_code && (
                         <span className="rounded bg-slate-100 px-2 py-0.5 font-mono text-slate-600">

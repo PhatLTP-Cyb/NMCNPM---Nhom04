@@ -56,9 +56,6 @@ export default function Login() {
               <label htmlFor="login-password" className="font-medium text-slate-900">
                 Mật khẩu
               </label>
-              <Link to="/reset-password" className="text-xs text-slate-600 underline hover:text-slate-900">
-                Quên mật khẩu?
-              </Link>
             </div>
             <div className="relative">
               <input
@@ -82,6 +79,12 @@ export default function Login() {
           {error && (
             <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-conflicted">
               {error}
+              {error.includes('chưa kích hoạt') && (
+                <>
+                  {' '}
+                  <Link to="/activate" className="font-semibold underline">Gửi lại liên kết kích hoạt</Link>
+                </>
+              )}
             </p>
           )}
 
@@ -97,7 +100,7 @@ export default function Login() {
           </Link>
         </div>
         <p className="text-center text-xs text-slate-500">
-          Sai mật khẩu 5 lần liên tiếp sẽ tạm khóa tài khoản 15 phút (QĐ9).
+          Sai mật khẩu 5 lần liên tiếp sẽ tạm khóa tài khoản 15 phút.
         </p>
       </div>
     </div>
