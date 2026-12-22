@@ -7,13 +7,22 @@ from sqlalchemy.orm import Session
 
 from app.api.stub import stub
 from app.core.deps import current_user, owned_check
-from app.db.models import CheckItems, Checks, CheckStatusEnum, InputTypeEnum, ReasonCodes, RiskModeEnum, Users
+from app.db.models import (
+    CheckItems, Checks, CheckStatusEnum, InputTypeEnum, ReasonCodes, RiskModeEnum, UploadedFileKindEnum,
+    UploadedFiles, Users,
+)
 from app.db.session import get_db
 from app.pipeline import layer2
+from app.pipeline.count import count_citations
 from app.services.quota import VN, get_quota
 from app.worker.tasks import run_check
 
 router = APIRouter(tags=["checks"])
+
+
+def vn(number: int) -> str:
+    """10001 -> '10.001' (cách viết số của tiếng Việt)."""
+    return f"{number:,}".replace(",", ".")
 
 
 class CheckIn(BaseModel):
@@ -28,21 +37,29 @@ class CheckIn(BaseModel):
 @router.post("/checks", status_code=202)
 def create_check(body: CheckIn, user: Users = Depends(current_user), db: Session = Depends(get_db)):
     if not body.llm_consent:
-        raise HTTPException(422, "Cần đồng ý gửi văn bản tới LLM trước khi kiểm tra")
+        raise HTTPException(400, "Cần đồng ý gửi văn bản tới LLM trước khi kiểm tra")
     # Khóa dòng người dùng để hai yêu cầu song song không vượt hạn mức
     db.execute(select(Users.id).where(Users.id == user.id).with_for_update())
     quota = get_quota(db, user)
     if quota["remaining"] <= 0:
         raise HTTPException(429, "Bạn đã dùng hết lượt kiểm tra hôm nay")
     words = len(body.text.split())
-    if not 0 < words <= quota["max_words"]:
-        raise HTTPException(422, f"Văn bản phải có từ 1 đến {quota['max_words']} từ")
+    if words == 0:
+        raise HTTPException(422, "Vui lòng nhập văn bản cần kiểm tra")
+    if words > quota["max_words"]:
+        raise HTTPException(422, f"Văn bản có {vn(words)} từ, vượt giới hạn {vn(quota['max_words'])} từ")
+    # Đếm tất định trước khi gọi LLM: vượt giới hạn thì không tạo lượt, không trừ hạn mức (TC10D)
+    citations = count_citations(body.text)
+    if citations > quota["max_citations"]:
+        raise HTTPException(
+            422, f"Phát hiện {citations} trích dẫn, vượt giới hạn {quota['max_citations']} trích dẫn mỗi lượt")
 
     source_text = body.source_text if body.source_text and body.source_text.strip() else None
     if source_text is not None:
         source_words = len(source_text.split())
         if source_words > quota["max_words"]:
-            raise HTTPException(422, f"Tài liệu nguồn không được vượt quá {quota['max_words']} từ")
+            raise HTTPException(
+                422, f"Tài liệu nguồn có {vn(source_words)} từ, vượt giới hạn {vn(quota['max_words'])} từ")
 
     number = db.scalar(text("SELECT nextval('check_code_seq')"))
     year = datetime.now(VN).year
@@ -74,31 +91,33 @@ def check_status(check: Checks = Depends(owned_check)):
 @router.get("/checks/{check_id}")
 def report(check: Checks = Depends(owned_check), db: Session = Depends(get_db)):
     rows = db.execute(
-        select(CheckItems, ReasonCodes.title_vi)
+        select(CheckItems, ReasonCodes.title_vi, ReasonCodes.severity_rank)
         .join(ReasonCodes, ReasonCodes.code == CheckItems.reason_code)
         .where(CheckItems.check_id == check.id)
         .order_by(CheckItems.item_order)
     ).all()
+    sources = db.scalars(select(UploadedFiles.original_filename).where(
+        UploadedFiles.check_id == check.id, UploadedFiles.file_kind == UploadedFileKindEnum.SOURCE_DOCUMENT,
+        UploadedFiles.deleted_at.is_(None))).all()
     return {
         "id": check.id, "check_code": check.check_code, "title": check.title,
         "status": check.status.value, "risk_mode": check.risk_mode.value,
         "summary": check.summary_json, "text": check.raw_text_snapshot,
         "llm_model_version": check.llm_model_version, "prompt_version": check.prompt_version,
-        "verified_at": check.verified_at,
+        "verified_at": check.verified_at, "source_files": sources,
+        "files_purged": check.files_purged_at is not None,
         "items": [{
-            "id": i.id, "order": i.item_order, "item_type": i.item_type.value,
+            "id": i.id, "order": i.item_order, "severity_rank": severity, "item_type": i.item_type.value,
             "verification_layer": i.verification_layer, "raw_text": i.raw_text,
             "char_start": i.char_start, "char_end": i.char_end, "label": i.label.value,
             "reason_code": i.reason_code, "reason_title": title, "reason_text": i.reason_text_vi,
             "source_url": i.source_url,
             "similarity_score": float(i.similarity_score) if i.similarity_score is not None else None,
             "verification_detail": i.verification_detail,
-        } for i, title in rows],
+        } for i, title, severity in rows],
     }
 
 
-stub(router, "GET", "/checks", "U008", current_user)
-stub(router, "DELETE", "/checks/{check_id}", "U008", owned_check)
 stub(router, "GET", "/checks/{check_id}/pdf", "U007", owned_check)
 stub(router, "GET", "/reports/{check_code}/verify", "U007")
 stub(router, "POST", "/check-items/{item_id}/feedbacks", "U010", current_user)
