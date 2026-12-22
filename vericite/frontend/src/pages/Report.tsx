@@ -383,6 +383,7 @@ export default function Report() {
             <h1 className="text-xl font-bold text-slate-900 break-words sm:text-2xl">{report.title}</h1>
             <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-500">
               {verifiedAt && <span>Hoàn tất: {verifiedAt}</span>}
+              {report.submission_file && <span>Tệp kiểm tra: {report.submission_file}</span>}
               <span>
                 Tài liệu nguồn:{' '}
                 {report.source_files?.length
@@ -394,6 +395,12 @@ export default function Report() {
               {report.llm_model_version && <span>Mô hình: {report.llm_model_version}</span>}
               {report.prompt_version && <span>Prompt: {report.prompt_version}</span>}
             </div>
+            {!!report.unreadable_source_files?.length && (
+              <p role="status" className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900 sm:text-sm">
+                Không đọc được nội dung văn bản từ {report.unreadable_source_files.join(', ')} (tài liệu scan chưa được hỗ trợ).
+                Câu trích cần đối chiếu với tệp này được ghi <em>Chưa xác minh được</em>; hãy tải bản có lớp văn bản rồi kiểm tra lại.
+              </p>
+            )}
           </div>
 
           <div className="flex flex-wrap gap-2 shrink-0">

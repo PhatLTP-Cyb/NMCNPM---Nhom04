@@ -63,6 +63,8 @@ export interface Report {
   prompt_version?: string | null
   verified_at?: string | null
   source_files?: string[]
+  unreadable_source_files?: string[]
+  submission_file?: string | null
   files_purged?: boolean
   items: Item[]
 }
@@ -131,9 +133,11 @@ export const token = {
 
 export async function api<T>(path: string, body?: unknown, method = body ? 'POST' : 'GET'): Promise<T> {
   const headers: Record<string, string> = {}
-  if (body) headers['Content-Type'] = 'application/json'
+  const isForm = body instanceof FormData // trình duyệt tự đặt multipart boundary
+  if (body && !isForm) headers['Content-Type'] = 'application/json'
   if (token.get()) headers.Authorization = `Bearer ${token.get()}`
-  const res = await fetch(`/api/v1${path}`, { method, headers, body: body ? JSON.stringify(body) : undefined })
+  const payload = isForm ? body : body ? JSON.stringify(body) : undefined
+  const res = await fetch(`/api/v1${path}`, { method, headers, body: payload })
   if (!res.ok) {
     const detail = (await res.json().catch(() => null))?.detail
     throw new ApiError(res.status, typeof detail === 'string' ? detail : `Lỗi ${res.status}`)

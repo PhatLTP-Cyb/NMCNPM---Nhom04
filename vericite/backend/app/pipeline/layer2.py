@@ -80,23 +80,37 @@ def save_source_text(
     encoded = source_text.encode("utf-8")
     if not 0 < len(encoded) <= MAX_UPLOAD_BYTES:
         raise ValueError("Tài liệu nguồn vượt giới hạn dung lượng 10 MB")
+    return save_file(db, check, user, filename, "text/plain", encoded, True, UploadedFileKindEnum.SOURCE_DOCUMENT)
 
+
+def save_file(
+    db: Session,
+    check: Checks,
+    user: Users,
+    filename: str,
+    mime_type: str,
+    data: bytes,
+    has_text_layer: bool,
+    kind: UploadedFileKindEnum,
+) -> UploadedFiles:
+    """Lưu tệp gốc ngoài webroot, tên ngẫu nhiên, và ghi bảng uploaded_files; hết hạn sau 30 ngày (GĐ-03, QĐ8)."""
     created_at = now()
     target_dir = get_upload_dir() / f"{created_at.year:04d}" / f"{created_at.month:02d}" / str(check.id)
     target_dir.mkdir(parents=True, exist_ok=True)
-    storage_path = target_dir / f"{uuid.uuid4().hex}.txt"
-    storage_path.write_bytes(encoded)
+    suffix = Path(filename).suffix.lower() or ".txt"
+    storage_path = target_dir / f"{uuid.uuid4().hex}{suffix}"
+    storage_path.write_bytes(data)
 
     record = UploadedFiles(
         check_id=check.id,
         user_id=user.id,
-        file_kind=UploadedFileKindEnum.SOURCE_DOCUMENT,
-        original_filename=filename,
+        file_kind=kind,
+        original_filename=filename[:255],
         storage_path=str(storage_path),
-        mime_type="text/plain",
-        file_size_bytes=len(encoded),
-        sha256_checksum=hashlib.sha256(encoded).hexdigest(),
-        has_text_layer=True,
+        mime_type=mime_type,
+        file_size_bytes=len(data),
+        sha256_checksum=hashlib.sha256(data).hexdigest(),
+        has_text_layer=has_text_layer,
         expires_at=created_at + timedelta(days=30),
     )
     db.add(record)
@@ -124,7 +138,15 @@ def load_source_documents(db: Session, check: Checks) -> list[SourceDocument]:
         if not path.is_file():
             docs.append(SourceDocument(row.id, row.original_filename, "", readable=False))
             continue
-        content = path.read_text(encoding="utf-8", errors="replace")
+        if row.mime_type == "text/plain":
+            content = path.read_text(encoding="utf-8", errors="replace")
+        else:  # PDF, DOCX: đọc lại từ tệp gốc, giữ ranh giới trang
+            from app.services.files import read_upload
+
+            try:
+                content = read_upload(row.original_filename, path.read_bytes()).text
+            except ValueError:
+                content = ""
         docs.append(
             SourceDocument(row.id, row.original_filename, content, readable=bool(content.strip()))
         )
@@ -353,6 +375,19 @@ def verify_quote(
             reason_text=(
                 f"Câu trích sai lệch so với tài liệu nguồn: độ tương đồng {score_rounded:.2f}% "
                 f"thấp hơn ngưỡng {threshold:.0f}% (trang {page_num}, đoạn {para_idx})."
+            ),
+            similarity_score=score_dec,
+            verification_detail=detail,
+        )
+
+    unreadable = [s.filename for s in sources if not (s.readable and s.text.strip())]
+    if unreadable:  # TC12: câu trích có thể nằm trong tệp không đọc được, chưa đủ căn cứ kết luận
+        return Layer2Verdict(
+            label=Label.UNVERIFIED,
+            reason_code="L2-NGUON-KHONG-DOC-DUOC",
+            reason_text=(
+                f"Không tìm thấy câu trích trong tài liệu nguồn đọc được (độ tương đồng cao nhất {score_rounded:.2f}%); "
+                f"không đọc được lớp văn bản của {', '.join(unreadable)} nên chưa đủ căn cứ kết luận."
             ),
             similarity_score=score_dec,
             verification_detail=detail,

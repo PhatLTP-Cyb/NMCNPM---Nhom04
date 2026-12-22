@@ -1,10 +1,28 @@
-import { useMemo, useState, type FormEvent } from 'react'
+import { useMemo, useRef, useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { api, type RiskMode } from '../api'
 import { useAuth } from '../auth'
 
 const MAX_TITLE_LEN = 150
 const MAX_SOURCE_CHARS = 100_000
+const MAX_FILE_BYTES = 10 * 1024 * 1024
+const MAX_SOURCE_FILES = 10
+const ACCEPT = '.pdf,.docx,.txt'
+
+/** Định dạng và dung lượng kiểm ngay ở giao diện (QĐ2, TC10A, TC10B); nội dung do máy chủ đọc. */
+function fileProblem(file: File): string | null {
+  if (!/\.(pdf|docx|txt)$/i.test(file.name)) return `${file.name}: định dạng không hỗ trợ. Chỉ nhận PDF, DOCX, TXT.`
+  if (file.size > MAX_FILE_BYTES)
+    return `${file.name}: ${(file.size / 1024 / 1024).toFixed(1).replace('.', ',')} MB vượt giới hạn 10 MB.`
+  if (file.size === 0) return `${file.name}: tệp rỗng.`
+  return null
+}
+
+function sizeLabel(bytes: number): string {
+  return bytes < 1024 * 1024
+    ? `${Math.max(1, Math.round(bytes / 1024))} KB`
+    : `${(bytes / 1024 / 1024).toFixed(1).replace('.', ',')} MB`
+}
 const SAMPLE_TEXT = [
   'Vaswani, A., Shazeer, N. (2017). Attention is all you need. Advances in Neural Information Processing Systems.',
   'Devlin, J., Chang, M. (2018). BERT: Pre-training of deep bidirectional transformers for language understanding. Proceedings of NAACL-HLT.',
@@ -39,13 +57,18 @@ function estimateCitations(text: string): number {
   return count
 }
 
-// S04 (dán văn bản + tài liệu nguồn dạng dán cho Lớp 2; tải tệp PDF/DOCX: Khang bổ sung sau)
+// S04: dán văn bản hoặc tải tệp PDF/DOCX/TXT; tài liệu nguồn dạng dán hoặc nhiều tệp (U004, U005)
 export default function NewCheck() {
   const navigate = useNavigate()
   const { me } = useAuth()
   const [title, setTitle] = useState('')
   const [text, setText] = useState('')
   const [sourceText, setSourceText] = useState('')
+  const [inputMode, setInputMode] = useState<'paste' | 'file'>('paste')
+  const [file, setFile] = useState<File | null>(null)
+  const [sourceFiles, setSourceFiles] = useState<File[]>([])
+  const [fileError, setFileError] = useState('')
+  const autoTitle = useRef('')
   const [mode, setMode] = useState<RiskMode>('normal')
   const [consent, setConsent] = useState(false)
   const [error, setError] = useState('')
@@ -56,9 +79,10 @@ export default function NewCheck() {
   const remaining = me?.quota.remaining ?? null
   const dailyLimit = me?.quota.daily_limit ?? null
 
-  const words = useMemo(() => countWords(text), [text])
+  const usingFile = inputMode === 'file'
+  const words = useMemo(() => (usingFile ? 0 : countWords(text)), [text, usingFile])
   const sourceWords = useMemo(() => countWords(sourceText), [sourceText])
-  const estimatedCitations = useMemo(() => estimateCitations(text), [text])
+  const estimatedCitations = useMemo(() => (usingFile ? 0 : estimateCitations(text)), [text, usingFile])
 
   const overWords = words > maxWords
   const overCitations = estimatedCitations > maxCitations
@@ -70,7 +94,8 @@ export default function NewCheck() {
     !sending &&
     consent &&
     title.trim().length > 0 &&
-    words > 0 &&
+    (usingFile ? file !== null : words > 0) &&
+    !fileError &&
     !overWords &&
     !overCitations &&
     !overSourceWords &&
@@ -89,7 +114,15 @@ export default function NewCheck() {
       setError('Vui lòng nhập tiêu đề lượt kiểm tra.')
       return
     }
-    if (words === 0) {
+    if (usingFile && !file) {
+      setError('Vui lòng chọn tệp cần kiểm tra.')
+      return
+    }
+    if (fileError) {
+      setError(fileError)
+      return
+    }
+    if (!usingFile && words === 0) {
       setError('Vui lòng nhập văn bản cần kiểm tra.')
       return
     }
@@ -135,7 +168,19 @@ export default function NewCheck() {
       if (sourceText.trim()) {
         payload.source_text = sourceText
       }
-      const { id } = await api<{ id: string }>('/checks', payload)
+      let body: unknown = payload
+      if (usingFile || sourceFiles.length > 0) {
+        const form = new FormData()
+        form.append('title', payload.title)
+        form.append('risk_mode', mode)
+        form.append('llm_consent', String(consent))
+        if (usingFile && file) form.append('file', file)
+        else form.append('text', text)
+        if (payload.source_text) form.append('source_text', payload.source_text)
+        sourceFiles.forEach((f) => form.append('sources', f))
+        body = form
+      }
+      const { id } = await api<{ id: string }>('/checks', body)
       navigate(`/checks/${id}/processing`)
     } catch (err) {
       setError((err as Error).message)
@@ -143,7 +188,37 @@ export default function NewCheck() {
     }
   }
 
+  function pickFile(picked: File | null) {
+    setError('')
+    setFile(picked)
+    const problem = picked ? fileProblem(picked) : null
+    setFileError(problem ?? '')
+    // Tiêu đề lấy từ tên tệp hợp lệ; chỉ ghi đè khi người dùng chưa tự gõ tiêu đề
+    if (picked && !problem && (!title.trim() || title === autoTitle.current)) {
+      autoTitle.current = picked.name.replace(/\.[^.]+$/, '').slice(0, MAX_TITLE_LEN)
+      setTitle(autoTitle.current)
+    }
+  }
+
+  function addSources(list: FileList | null) {
+    if (!list) return
+    setError('')
+    const picked = Array.from(list)
+    const bad = picked.map(fileProblem).find(Boolean)
+    if (bad) {
+      setError(bad)
+      return
+    }
+    const merged = [...sourceFiles, ...picked.filter((f) => !sourceFiles.some((s) => s.name === f.name))]
+    if (merged.length > MAX_SOURCE_FILES) {
+      setError(`Tối đa ${MAX_SOURCE_FILES} tệp tài liệu nguồn mỗi lượt.`)
+      return
+    }
+    setSourceFiles(merged)
+  }
+
   function fillSample() {
+    setInputMode('paste')
     if (!title.trim()) setTitle('Bài mẫu kiểm chứng 3 nhãn')
     setText(SAMPLE_TEXT)
     setError('')
@@ -155,7 +230,7 @@ export default function NewCheck() {
         <div>
           <h1 className="text-2xl font-bold text-slate-900">Kiểm tra mới</h1>
           <p className="mt-1 text-sm text-slate-600">
-            Dán văn bản cần kiểm chứng trích dẫn (và tài liệu nguồn đối chiếu Lớp 2 nếu có).
+            Dán văn bản hoặc tải tệp cần kiểm chứng trích dẫn, kèm tài liệu nguồn đối chiếu nếu có.
           </p>
         </div>
         {remaining !== null && dailyLimit !== null && (
@@ -199,49 +274,103 @@ export default function NewCheck() {
           />
         </div>
 
-        {/* Main text */}
-        <div className="space-y-1.5">
-          <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
-            <label htmlFor="check-text" className="font-medium text-slate-900">
-              Văn bản cần kiểm tra <span className="text-conflicted">*</span>
-            </label>
-            <div className="flex flex-wrap items-center gap-3 text-xs">
+        {/* Nội dung cần kiểm tra: dán hoặc tải tệp */}
+        <div className="space-y-3">
+          <div role="tablist" aria-label="Cách nhập nội dung" className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-1 text-sm">
+            {([['paste', 'Dán văn bản'], ['file', 'Tải tệp']] as const).map(([value, label]) => (
               <button
+                key={value}
                 type="button"
-                onClick={fillSample}
-                className="cursor-pointer font-medium text-sky-700 underline underline-offset-2 hover:text-sky-900"
+                role="tab"
+                aria-selected={inputMode === value}
+                onClick={() => { setInputMode(value); setError('') }}
+                className={`cursor-pointer rounded-md px-3 py-1.5 font-medium transition ${
+                  inputMode === value ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'
+                }`}
               >
-                Điền 3 dòng mẫu
+                {label}
               </button>
-              <span className={overWords ? 'font-semibold text-conflicted' : 'text-slate-500'}>
-                {words.toLocaleString('vi-VN')}/{maxWords.toLocaleString('vi-VN')} từ
-              </span>
-              <span className={overCitations ? 'font-semibold text-conflicted' : 'text-slate-500'}>
-                ~{estimatedCitations}/{maxCitations} trích dẫn
-              </span>
-            </div>
+            ))}
           </div>
-          <textarea
-            id="check-text"
-            className={`field h-56 font-mono text-xs leading-relaxed sm:text-sm ${
-              overWords || overCitations ? 'border-conflicted focus:border-conflicted focus:ring-red-200' : ''
-            }`}
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            placeholder="Dán nội dung bài viết hoặc danh mục tài liệu tham khảo (APA, IEEE, ...)..."
-            required
-          />
-          {overWords && (
-            <p role="alert" className="text-xs font-medium text-conflicted">
-              Vượt giới hạn số từ: {words.toLocaleString('vi-VN')}/{maxWords.toLocaleString('vi-VN')} từ.
-              Vui lòng rút gọn văn bản.
-            </p>
-          )}
-          {overCitations && (
-            <p role="alert" className="text-xs font-medium text-conflicted">
-              Ước lượng khoảng {estimatedCitations} trích dẫn, vượt giới hạn {maxCitations} trích dẫn/lượt.
-              Hệ thống không gọi LLM và không trừ hạn mức.
-            </p>
+
+          {usingFile ? (
+            <div className="space-y-1.5">
+              <p className="text-sm font-medium text-slate-900">
+                Tệp cần kiểm tra <span className="text-conflicted">*</span>
+              </p>
+              <label
+                htmlFor="check-file"
+                className={`flex cursor-pointer flex-wrap items-center gap-3 rounded-lg border border-dashed bg-slate-50 p-3 text-sm hover:border-slate-400 focus-within:ring-2 focus-within:ring-slate-300 ${
+                  fileError ? 'border-conflicted' : 'border-slate-300'
+                }`}
+              >
+                <input
+                  id="check-file"
+                  type="file"
+                  accept={ACCEPT}
+                  className="sr-only"
+                  onChange={(e) => pickFile(e.target.files?.[0] ?? null)}
+                />
+                <span className="rounded-md bg-slate-900 px-3 py-1.5 font-medium text-white">Chọn tệp</span>
+                <span className="min-w-0 truncate text-slate-700">
+                  {file ? `${file.name} (${sizeLabel(file.size)})` : 'Chưa chọn tệp'}
+                </span>
+              </label>
+              {file && !fileError && (
+                <p className="text-xs text-slate-600">Số từ và số trích dẫn được đếm khi gửi.</p>
+              )}
+              {fileError && (
+                <p role="alert" className="text-xs font-medium text-conflicted">{fileError}</p>
+              )}
+              <p className="text-xs text-slate-500">
+                PDF có lớp văn bản, DOCX hoặc TXT; tối đa 10 MB, {maxWords.toLocaleString('vi-VN')} từ, {maxCitations} trích dẫn. PDF scan chưa được hỗ trợ.
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-1.5">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+                <label htmlFor="check-text" className="font-medium text-slate-900">
+                  Văn bản cần kiểm tra <span className="text-conflicted">*</span>
+                </label>
+                <div className="flex flex-wrap items-center gap-3 text-xs">
+                  <button
+                    type="button"
+                    onClick={fillSample}
+                    className="cursor-pointer font-medium text-sky-700 underline underline-offset-2 hover:text-sky-900"
+                  >
+                    Điền 3 dòng mẫu
+                  </button>
+                  <span className={overWords ? 'font-semibold text-conflicted' : 'text-slate-500'}>
+                    {words.toLocaleString('vi-VN')}/{maxWords.toLocaleString('vi-VN')} từ
+                  </span>
+                  <span className={overCitations ? 'font-semibold text-conflicted' : 'text-slate-500'}>
+                    ~{estimatedCitations}/{maxCitations} trích dẫn
+                  </span>
+                </div>
+              </div>
+              <textarea
+                id="check-text"
+                className={`field h-56 font-mono text-xs leading-relaxed sm:text-sm ${
+                  overWords || overCitations ? 'border-conflicted focus:border-conflicted focus:ring-red-200' : ''
+                }`}
+                value={text}
+                onChange={(e) => setText(e.target.value)}
+                placeholder="Dán nội dung bài viết hoặc danh mục tài liệu tham khảo (APA, IEEE, ...)..."
+                required
+              />
+              {overWords && (
+                <p role="alert" className="text-xs font-medium text-conflicted">
+                  Vượt giới hạn số từ: {words.toLocaleString('vi-VN')}/{maxWords.toLocaleString('vi-VN')} từ.
+                  Vui lòng rút gọn văn bản.
+                </p>
+              )}
+              {overCitations && (
+                <p role="alert" className="text-xs font-medium text-conflicted">
+                  Ước lượng khoảng {estimatedCitations} trích dẫn, vượt giới hạn {maxCitations} trích dẫn/lượt.
+                  Hệ thống không gọi LLM và không trừ hạn mức.
+                </p>
+              )}
+            </div>
           )}
         </div>
 
@@ -272,8 +401,43 @@ export default function NewCheck() {
             placeholder="Dán nội dung tài liệu gốc để đối chiếu nguyên văn các câu trích trong ngoặc kép (ngưỡng 90% thường / 95% nghiêm ngặt)..."
           />
           <p className="text-xs text-slate-500">
-            Để trống nếu chỉ cần kiểm tra trích dẫn học thuật qua Lớp 1. Hỗ trợ tải tệp PDF/DOCX sẽ được bổ sung ở bản cập nhật tới.
+            Để trống nếu chỉ cần kiểm tra trích dẫn học thuật qua Lớp 1.
           </p>
+          <div className="flex flex-wrap items-center gap-2">
+            <label className="btn-secondary cursor-pointer text-sm">
+              <input
+                type="file"
+                multiple
+                accept={ACCEPT}
+                className="sr-only"
+                onChange={(e) => {
+                  addSources(e.target.files)
+                  e.target.value = ''
+                }}
+              />
+              + Thêm tệp nguồn
+            </label>
+            <span className="text-xs text-slate-500">PDF có lớp văn bản, DOCX, TXT; mỗi tệp tối đa 10 MB, tối đa {MAX_SOURCE_FILES} tệp.</span>
+          </div>
+          {sourceFiles.length > 0 && (
+            <ul className="divide-y divide-slate-100 rounded-lg border border-slate-200 text-sm">
+              {sourceFiles.map((f) => (
+                <li key={f.name} className="flex items-center justify-between gap-3 px-3 py-2">
+                  <span className="min-w-0 truncate text-slate-800" title={f.name}>
+                    {f.name} <span className="text-xs text-slate-500">({sizeLabel(f.size)})</span>
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setSourceFiles(sourceFiles.filter((s) => s !== f))}
+                    className="shrink-0 cursor-pointer text-xs font-medium text-slate-500 hover:text-conflicted"
+                    aria-label={`Bỏ tệp ${f.name}`}
+                  >
+                    Bỏ
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
           {overSourceWords && (
             <p role="alert" className="text-xs font-medium text-conflicted">
               Tài liệu nguồn vượt giới hạn {maxWords.toLocaleString('vi-VN')} từ ({sourceWords.toLocaleString('vi-VN')} từ).
