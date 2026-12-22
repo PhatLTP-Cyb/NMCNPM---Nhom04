@@ -1,7 +1,7 @@
 # VeriCite
 
 Kiểm chứng trích dẫn do AI tạo ra. LLM chỉ bóc tách; việc đúng/sai do nguồn đối chiếu tất định quyết định.
-Thiết kế: `../PA/PA03`. Kế hoạch: [PLAN.md](PLAN.md).
+Thiết kế: `../PA/PA03`. Kế hoạch: [PLAN.md](PLAN.md). Chạy demo: [DEMO.md](DEMO.md).
 
 ## Chạy bằng Docker
 
@@ -19,7 +19,7 @@ Cần Python 3.12, `uv` và Node 24. Chạy trong PowerShell:
     uv venv --python 3.12 .venv
     uv pip install --python .venv -r requirements-dev.txt
     $env:DEMO_PASSWORD = "dat-mat-khau-demo"
-    $env:ACADEMIC_BACKEND = "fake"   # bỏ dòng này để tra CrossRef thật (cần mạng)
+    $env:ACADEMIC_BACKEND = "fake"   # bỏ dòng này để tra CSDL thật (cần mạng)
     .venv\Scripts\python -m scripts.dev
 
 Cửa sổ thứ hai:
@@ -34,13 +34,13 @@ Mở http://localhost:5173, đăng nhập `student@example.com` (hoặc `lecture
 
 ## Dữ liệu thử
 
-Không đặt `GEMINI_API_KEY` thì dùng LLM giả. CSDL học thuật mặc định là CrossRef thật; đặt `ACADEMIC_BACKEND=fake` để dùng bản giả. Với bản giả, dán 3 dòng sau để thấy đủ 3 nhãn (cũng dùng được ở ô Dùng thử trên trang chủ):
+Không đặt `GEMINI_API_KEY` thì dùng LLM giả. CSDL học thuật mặc định tra lần lượt CrossRef, Semantic Scholar (khi có `SEMANTIC_SCHOLAR_API_KEY`), OpenAlex, có đệm Redis 7 ngày; đặt `ACADEMIC_BACKEND=fake` để dùng bản giả. Với bản giả, dán 3 dòng sau để thấy đủ 3 nhãn (cũng dùng được ở ô Dùng thử trên trang chủ):
 
     Vaswani, A., Shazeer, N. (2017). Attention is all you need. Advances in Neural Information Processing Systems.
     Devlin, J., Chang, M. (2018). BERT: Pre-training of deep bidirectional transformers for language understanding. Proceedings of NAACL-HLT.
     Nguyen, V. A. (2023). Mot bai bao khong ton tai. Tap chi Gia Dinh.
 
-Để thử Lớp 2, dán thêm vào ô *Tài liệu nguồn* một đoạn chứa câu trích, và trong văn bản đặt câu trích trong ngoặc kép.
+Để thử Lớp 2, dán thêm vào ô *Tài liệu nguồn* (hoặc tải tệp PDF/DOCX/TXT) một đoạn chứa câu trích, và trong văn bản đặt câu trích trong ngoặc kép. Tệp mẫu cho từng kịch bản nằm trong [demo/](demo/).
 
 ## Kiểm thử
 

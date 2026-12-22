@@ -1,0 +1,6 @@
+Trang mở đầu.
+Trang 2.
+
+Mô hình ngôn ngữ lớn có thể tạo ra trích dẫn trông hợp lệ nhưng không tồn tại trên thực tế.
+Có tới 18% trích dẫn do mô hình tạo ra không thể truy vết tới nguồn gốc.
+Quá trình xác minh trích dẫn cần dựa trên các cơ sở dữ liệu thư tịch mở để bảo đảm tính tái lập.

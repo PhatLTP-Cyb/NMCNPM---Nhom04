@@ -12,7 +12,6 @@ CI đạt cả 3 job (backend, frontend, Docker Compose) ngày 19/12/2026 và 22
 
 Khác PA03 ở bản khung (sửa khi làm chức năng tương ứng):
 
-- `POST /checks` nhận JSON dán văn bản, chưa nhận `multipart/form-data`.
 - Tiến độ và hạn mức đọc thẳng từ PostgreSQL, chưa dùng khóa Redis.
 - Nginx và frontend gộp một container.
 - Migration bỏ `CREATE EXTENSION pgcrypto` (PostgreSQL 13 trở lên không cần).
@@ -21,7 +20,7 @@ Việc còn lại, người làm và thứ tự ưu tiên: [PHAN_CONG.md](PHAN_C
 
 ### Trạng thái sau khi gộp (22/12/2026)
 
-Đã gộp PR #19 (Minh), #20 (Khang), #18 (Mạnh) vào `feat/khung-vericite` và làm xong phần ưu tiên 1, 2 của Phát (đăng ký, kích hoạt, lịch sử, dùng thử). 39 test backend đạt, frontend build được; luồng đầy đủ đã chạy trên trình duyệt ở 1280 px và 360 px.
+Đã gộp PR #19 (Minh), #20 (Khang), #18 (Mạnh) và nhánh `feat/minh-academic-cache` (Semantic Scholar, OpenAlex, đệm Redis) vào `feat/khung-vericite`; làm xong phần ưu tiên 1, 2 của Phát (đăng ký, kích hoạt, lịch sử, dùng thử) và ưu tiên 2 của Khang (tải tệp PDF/DOCX/TXT, dọn tệp sau 30 ngày). 52 test backend đạt, frontend build được; luồng đầy đủ (gồm tải tệp) đã chạy trên trình duyệt ở 1280 px và 360 px qua Docker Compose. Hướng dẫn chạy demo: [DEMO.md](DEMO.md).
 
 | Test case | Kết quả khi chạy thử | Ghi chú |
 |---|---|---|
@@ -29,12 +28,14 @@ Việc còn lại, người làm và thứ tự ưu tiên: [PHAN_CONG.md](PHAN_C
 | TC03 | Đạt (test tự động) | Lần sai thứ 5 trả `423` ngay |
 | TC04 | Đạt phần kích hoạt | Quên/đặt lại mật khẩu chưa làm |
 | TC08, TC09 | Đạt | Không có Redis thì đếm lượt khách trong bộ nhớ |
-| TC10 | Đạt 10C, 10D, 10E | 10A, 10B cần tải tệp (chưa làm) |
-| TC13, TC14–TC17 | Đạt; TC15, TC16 đã chạy với CrossRef thật | TC14 phần Semantic Scholar, OpenAlex chưa làm |
+| TC10 | Đạt 10A–10E | 10A, 10B chặn cả ở giao diện và API |
+| TC11 | Đạt | Một tệp kiểm tra và tối đa 10 tệp nguồn; Lớp 2 báo đúng tên tệp và trang |
+| TC12 | Đạt | PDF scan làm tệp kiểm tra bị chặn; làm tệp nguồn thì cảnh báo, câu trích ra `L2-NGUON-KHONG-DOC-DUOC` |
+| TC13, TC14–TC17 | Đạt; TC15, TC16 đã chạy với CrossRef thật | Tra lần lượt CrossRef, Semantic Scholar, OpenAlex; đệm `acad:*` 7 ngày (TC37) |
 | TC18, TC19 | Đạt cả 3 lượt của TC19 | |
 | TC22, TC23 | Đạt | |
-| TC25, TC26 | Đạt phần xóa lượt | Dọn tệp sau 30 ngày (celery-beat) chưa làm |
-| TC35 | Đạt: phát hiện bịa 59/60, báo nhầm thật thành *Mâu thuẫn* 0/60 | FakeLLM + CrossRef thật; chỉ 29/45 bài quốc tế ra *Đã xác minh* vì mới có CrossRef |
+| TC25, TC26 | Đạt | celery-beat 02:30 xóa tệp và văn bản gốc quá 30 ngày, giữ báo cáo |
+| TC35 | Đạt: phát hiện bịa 60/60, báo nhầm thật thành *Mâu thuẫn* 0/60 | FakeLLM + CSDL thật. Có OpenAlex: 38 bài thật ra *Đã xác minh*; OpenAlex hết lượt miễn phí (chỉ còn CrossRef): 29. Cần `OPENALEX_API_KEY` khi chạy TC35 chính thức |
 | TC38 | Đạt (test tự động) | |
 
 Quyết định khi gộp (đã sửa mã, cần nhóm xác nhận):
@@ -44,6 +45,12 @@ Quyết định khi gộp (đã sửa mã, cần nhóm xác nhận):
 - Lớp 1: bản ghi tìm theo tiêu đề mà lệch từ 2 trường trở lên (thường là bản đăng lại) cho *Chưa xác minh được*, không cho *Mâu thuẫn*. Nơi đăng chấp nhận tên viết tắt (NeurIPS, NAACL, EMNLP).
 - Xóa lượt không hoàn hạn mức trong ngày (ghi `audit_logs` hành động `DELETE_CHECK`).
 - Thiếu đồng ý gửi LLM trả `400` (TC10E); trước đây trả `422`.
+- Tra nhiều CSDL: bản ghi tìm theo tiêu đề mà lệch năm hoặc tác giả đầu thì tra tiếp nguồn sau rồi chọn bản khớp nhất (CrossRef hay trả bản in lại trước). DOI khớp thì dừng ngay.
+- Lớp 1 so cả đồng tác giả (TC35 TD-014 ghi đúng DOI, đúng tác giả đầu nhưng bịa đồng tác giả). So tên bỏ dấu (Nguyễn = Nguyen).
+- CrossRef (nguồn chính) lỗi thì `L1-KHONG-TRA-CUU` như cũ. Chỉ nguồn phụ lỗi thì vẫn là *không tìm thấy* (nhãn vẫn *Chưa xác minh được*) và không ghi đệm: OpenAlex không khóa chỉ được khoảng 100 lượt tìm/ngày mỗi IP, Semantic Scholar không khóa gần như luôn trả 429. Semantic Scholar chỉ dùng khi có `SEMANTIC_SCHOLAR_API_KEY`.
+- Tối đa 10 tệp nguồn mỗi lượt (PA02 không nêu số tối đa).
+- Câu trích không thấy trong các nguồn đọc được, nhưng có tệp nguồn là PDF scan: *Chưa xác minh được* (`L2-NGUON-KHONG-DOC-DUOC`), không phải *Mâu thuẫn*.
+- Quá 30 ngày xóa cả văn bản gốc của lượt chỉ dán văn bản (TC26 ghi "xóa tệp và văn bản gốc").
 
 ### LLM đề xuất
 
