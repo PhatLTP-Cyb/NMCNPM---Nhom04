@@ -8,7 +8,7 @@ Hạn: hết Chủ nhật 20/12. Mã đặt trong repo này.
 
 Khung đã dựng xong: luồng ở mục 1 chạy được trên trình duyệt, 8 test backend đạt, frontend build được. Chạy theo [README.md](README.md).
 
-CI đạt cả 3 job (backend, frontend, Docker Compose) ngày 19/12/2026. Chưa chạy Docker Compose trên máy cá nhân nào.
+CI đạt cả 3 job (backend, frontend, Docker Compose) ngày 19/12/2026 và 22/12/2026. Ngày 22/12/2026 đã chạy `docker compose up --build` trên máy Windows (Docker Desktop 4.103): đủ 6 container, luồng đầy đủ qua Nginx, Celery, Redis chạy đúng trên trình duyệt, và tra CrossRef thật cho kết quả đúng TC15, TC16.
 
 Khác PA03 ở bản khung (sửa khi làm chức năng tương ứng):
 
