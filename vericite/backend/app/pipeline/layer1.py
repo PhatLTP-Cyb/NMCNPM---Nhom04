@@ -39,13 +39,39 @@ def _first_author_surname(authors: str) -> str:
     return tokens[-1] if tokens else ""
 
 
+_VENUE_STOP = {"the", "of", "on", "in", "and", "for", "a", "an", "proceedings", "journal", "conference",
+               "international", "annual", "meeting", "transactions", "advances", "workshop", "volume", "vol"}
+
+
+def _is_subsequence(short: str, long: str) -> bool:
+    it = iter(long)
+    return all(ch in it for ch in short)
+
+
 def _venue_matches(submitted: str | None, official: str | None) -> bool:
+    """Nơi đăng khớp nếu trùng/chứa nhau, trùng phần lớn từ khóa, hoặc là tên viết tắt (NeurIPS, NAACL-HLT, EMNLP)."""
     if not submitted or not official:
         return True
     ns, no = normalize(submitted), normalize(official)
-    if not ns or not no:
+    if not ns or not no or ns == no or ns in no or no in ns:
         return True
-    return ns == no or ns in no or no in ns
+    ts = {t for t in ns.split() if t not in _VENUE_STOP and not t.isdigit()}
+    to = {t for t in no.split() if t not in _VENUE_STOP and not t.isdigit()}
+    if ts and to and len(ts & to) / min(len(ts), len(to)) >= 0.6:
+        return True
+    # Viết tắt: chữ cái đầu các từ của tên đầy đủ chứa tên viết tắt theo thứ tự (EMNLP ⊂ e-m-n-l-p)
+    initials_o = "".join(t[0] for t in no.split() if t not in {"the", "of", "on", "in", "and", "for", "a", "an"})
+    initials_s = "".join(t[0] for t in ns.split() if t not in {"the", "of", "on", "in", "and", "for", "a", "an"})
+    def acronyms(value: str) -> list[str]:
+        words = re.findall(r"\b[A-Z][A-Za-z]*[A-Z][A-Za-z]*\b", value)
+        return [{"neurips": "nips"}.get(w.lower(), w.lower()) for w in words if 3 <= len(w) <= 10]
+
+    # NeurIPS = Neural Information Processing Systems; viết tắt bên này đối chiếu tên đầy đủ bên kia
+    if any(_is_subsequence(a, initials_o) for a in acronyms(submitted)):
+        return True
+    if any(_is_subsequence(a, initials_s) for a in acronyms(official)):
+        return True
+    return False
 
 
 def verify(db: Session, academic, c: Citation) -> Verdict:
@@ -91,6 +117,12 @@ def verify(db: Session, academic, c: Citation) -> Verdict:
     if not _venue_matches(c.venue, record.venue):
         wrong.append(f"nơi đăng (bản gốc: {record.venue})")
 
+    # Khớp theo tiêu đề mà lệch từ 2 trường trở lên thường là bài khác trùng tên hoặc bản đăng lại
+    # (vd. GAN 2014 in lại trên CACM 2020): chưa đủ căn cứ để nói là sai (QĐ4, NFR-02)
+    if record.matched_by == "title" and len(wrong) >= 2:
+        return Verdict(Label.UNVERIFIED, "L1-KHONG-TIM-THAY",
+                       "Chỉ tìm thấy bản ghi trùng tiêu đề nhưng khác " + ", ".join(wrong)
+                       + " (có thể là bài khác hoặc bản đăng lại). Chưa đủ căn cứ để kết luận.", record.url)
     if wrong:
         return Verdict(Label.CONFLICTED, "L1-SAI-TRUONG", "Sai " + ", ".join(wrong) + ".", record.url)
     return Verdict(Label.VERIFIED, "L1-KHOP-CSDL", "Các trường cốt lõi khớp bản ghi gốc.", record.url)

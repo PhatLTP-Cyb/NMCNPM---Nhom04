@@ -110,6 +110,8 @@ class FakeLLM:
         r"^(?:\[\d+\]\s*)?(?P<authors>.+?),\s*[\"\u201c](?P<title>[^\"\u201d]+?)[\.,]?[\"\u201d]\s*,?\s*(?P<rest>.*)$"
     )
     _year = re.compile(r"\b(1[89]\d{2}|20\d{2}|2100)\b")
+    # Tác giả IEEE viết tắt tên ("A. Vaswani"): thiếu chữ viết tắt thì là câu văn có ngoặc kép, không phải trích dẫn
+    _initial = re.compile(r"\b[A-Z]\.")
 
     def extract(self, text: str) -> list[Citation]:
         found: list[Citation] = []
@@ -129,7 +131,7 @@ class FakeLLM:
                 ))
                 continue
             ieee = self._ieee.match(line)
-            if ieee:
+            if ieee and self._initial.search(ieee["authors"]) and self._year.search(ieee["rest"]):
                 rest = ieee["rest"].strip()
                 year_m = self._year.search(rest)
                 year = int(year_m.group(1)) if year_m else None

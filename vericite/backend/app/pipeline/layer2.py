@@ -315,6 +315,24 @@ def verify_quote(
             verification_detail=detail,
         )
 
+    # Số liệu bị sửa (vd. 18% -> 55%) chỉ lệch vài ký tự nên điểm vẫn cao, nhưng là sai lệch thực chất (QĐ6, TC19)
+    changed_numbers = [
+        t.get("submitted") or t.get("source") or ""
+        for t in diff_tokens
+        if t["op"] != "equal" and re.search(r"\d", (t.get("submitted") or "") + (t.get("source") or ""))
+    ]
+    if changed_numbers and score_rounded >= PARTIAL_MATCH_MIN:
+        return Layer2Verdict(
+            label=Label.CONFLICTED,
+            reason_code="L2-SAI-LECH-CAU-TRICH",
+            reason_text=(
+                f"Câu trích sửa số liệu so với tài liệu nguồn (độ tương đồng {score_rounded:.2f}%, "
+                f"trang {page_num}, đoạn {para_idx}); số liệu khác biệt đã được đánh dấu."
+            ),
+            similarity_score=score_dec,
+            verification_detail=detail,
+        )
+
     if score_rounded >= threshold:
         return Layer2Verdict(
             label=Label.VERIFIED,

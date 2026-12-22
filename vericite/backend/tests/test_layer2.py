@@ -184,3 +184,31 @@ def test_extract_quotes_skips_short_strings_and_excluded_ranges():
     assert len(quotes) == 1
     assert quotes[0].quote_text == "Câu trích hợp lệ đủ dài để kiểm chứng Lớp 2."
     assert text[quotes[0].char_start:quotes[0].char_end] == quotes[0].raw_text
+
+
+def test_prose_with_quotes_is_not_an_ieee_citation(client, login):
+    """Câu văn 'Theo khảo sát, "..."' không bị FakeLLM nhận là trích dẫn IEEE, nên Lớp 2 vẫn so khớp câu trích."""
+    auth, _ = login()
+    text = ('Theo khảo sát, "Mô hình ngôn ngữ lớn có thể tạo ra trích dẫn trông hợp lệ nhưng không tồn tại." '
+            'Vaswani, A., Shazeer, N. (2017). Attention is all you need. Advances in Neural Information Processing Systems.')
+    text = text.replace(" Vaswani", "\nVaswani")
+    source = "Mô hình ngôn ngữ lớn có thể tạo ra trích dẫn trông hợp lệ nhưng không tồn tại."
+    check_id = client.post("/api/v1/checks", headers=auth, json={
+        "title": "Câu văn", "text": text, "source_text": source, "llm_consent": True}).json()["id"]
+    items = client.get(f"/api/v1/checks/{check_id}", headers=auth).json()["items"]
+    assert [(i["item_type"], i["reason_code"]) for i in items] == [
+        ("quote", "L2-KHOP-NGUYEN-VAN"), ("citation", "L1-KHOP-CSDL")]
+
+
+def test_changed_number_is_conflicted_even_with_high_similarity():
+    """TC19 câu B: sửa 18% thành 55% chỉ lệch 2 ký tự (~97%) nhưng phải là Mâu thuẫn với nguồn (QĐ6)."""
+    import uuid
+
+    from app.db.models import RiskModeEnum
+    from app.pipeline.layer2 import Quote, SourceDocument, verify_quote
+
+    body = "Có tới 55% trích dẫn do mô hình tạo ra không thể truy vết tới nguồn gốc."
+    source = SourceDocument(uuid.uuid4(), "nguon.txt", "Có tới 18% trích dẫn do mô hình tạo ra không thể truy vết tới nguồn gốc.")
+    v = verify_quote(Quote(f'"{body}"', body, 0, len(body) + 2), [source], RiskModeEnum.NORMAL)
+    assert v.reason_code == "L2-SAI-LECH-CAU-TRICH" and v.label.value == "conflicted"
+    assert {"op": "replace", "submitted": "55%", "source": "18%"} in v.verification_detail["diff_tokens"]
