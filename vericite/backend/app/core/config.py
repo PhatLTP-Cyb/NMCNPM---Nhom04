@@ -9,6 +9,8 @@ class Settings(BaseSettings):
     redis_url: str | None = None  # để trống: task Celery chạy ngay trong tiến trình API
     access_token_minutes: int = 30
     refresh_token_days: int = 7
+    # Địa chỉ giao diện, dùng để ghép liên kết kích hoạt (chưa có SMTP: liên kết ghi ra log)
+    app_base_url: str = "http://localhost:5173"
 
     # Dịch vụ ngoài (LLM & CSDL học thuật)
     gemini_api_key: str | None = None

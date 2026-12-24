@@ -33,7 +33,7 @@ def test_walking_skeleton_gives_three_labels(client, login):
 
 
 def test_consent_is_required(client, login):
-    assert submit(client, login()[0], llm_consent=False).status_code == 422
+    assert submit(client, login()[0], llm_consent=False).status_code == 400  # TC10E
 
 
 def test_daily_quota(client, login):
@@ -58,7 +58,10 @@ def test_roles(client, login):
 def test_lock_after_five_wrong_passwords(client, login):
     _, email = login()
     bad = {"email": email, "password": "sai"}
-    assert [client.post("/api/v1/auth/login", json=bad).status_code for _ in range(6)] == [401] * 5 + [423]
+    # TC03: sai 4 lần chưa khóa, lần thứ 5 khóa ngay, trong lúc khóa mật khẩu đúng cũng bị từ chối
+    assert [client.post("/api/v1/auth/login", json=bad).status_code for _ in range(5)] == [401] * 4 + [423]
+    good = {"email": email, "password": "mat-khau-thu-123"}
+    assert client.post("/api/v1/auth/login", json=good).status_code == 423
 
 
 def test_logout_revokes_token(client, login):

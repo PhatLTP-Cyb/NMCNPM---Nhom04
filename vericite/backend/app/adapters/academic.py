@@ -18,6 +18,18 @@ from app.pipeline.fingerprint import normalize
 RETRYABLE_STATUS_CODES = {429, 500, 502, 503, 504}
 
 
+def _first_surname(authors: str | None) -> str:
+    """Họ tác giả đầu, chuẩn hóa: 'Walters, W. H., & ...' -> 'walters'; 'W. H. Walters and ...' -> 'walters'."""
+    if not authors or not authors.strip():
+        return ""
+    first = re.split(r"\s+(?:and|&)\s+|;", authors.strip(), maxsplit=1, flags=re.IGNORECASE)[0].strip()
+    part = first.split(",")[0] if "," in first else first
+    tokens = [t for t in normalize(part).split() if len(t) > 1]
+    if not tokens:
+        return ""
+    return tokens[0] if "," in first else tokens[-1]
+
+
 class AcademicLookupError(Exception):
     """Lỗi mạng, quá thời gian chờ hoặc mã 429/5xx sau khi đã thử lại."""
 
@@ -207,6 +219,9 @@ class CrossRefAcademic(_HttpAcademicAdapter):
     def _to_record(cls, item: dict, matched_by: str) -> Record:
         titles = item.get("title") or []
         title = str(titles[0]).strip() if titles else ""
+        subtitles = item.get("subtitle") or []
+        if title and subtitles:  # CrossRef tách "MapReduce" và "Simplified data processing on large clusters"
+            title = f"{title}: {str(subtitles[0]).strip()}"
         venues = item.get("container-title") or item.get("short-container-title") or []
         venue = str(venues[0]).strip() if venues else str(item.get("publisher") or "").strip()
         doi = clean_doi(item.get("DOI"))
@@ -231,19 +246,27 @@ class CrossRefAcademic(_HttpAcademicAdapter):
 
         if not citation.title or not citation.title.strip():
             return None
-        data = self._get_json(self._BASE_URL, params={"query.title": citation.title.strip(), "rows": 5})
+        params = {"query.title": citation.title.strip(), "rows": 10}
+        surname = _first_surname(citation.authors)
+        if surname:
+            params["query.author"] = surname
+        data = self._get_json(self._BASE_URL, params=params)
         items = (data or {}).get("message", {}).get("items") or []
-        best_item, best_score = None, 0.0
+        # Nhiều bài trùng tiêu đề (vd. "Attention is all you need"): trong các bài đạt ngưỡng tiêu đề,
+        # ưu tiên bài khớp họ tác giả đầu, rồi khớp năm, rồi tiêu đề giống nhất
+        best_key, best_record = None, None
         for item in items:
-            titles = item.get("title") or []
-            if not titles:
+            record = self._to_record(item, matched_by="title")
+            plain = str((item.get("title") or [""])[0])
+            score = max(title_similarity(citation.title, record.title), title_similarity(citation.title, plain))
+            if not record.title or score < self._title_threshold:
                 continue
-            score = title_similarity(citation.title, str(titles[0]))
-            if score > best_score:
-                best_item, best_score = item, score
-        if best_item is not None and best_score >= self._title_threshold:
-            return self._to_record(best_item, matched_by="title")
-        return None
+            author_ok = bool(surname) and surname == _first_surname(record.authors)
+            year_ok = citation.year is not None and citation.year == record.year
+            key = (author_ok, year_ok, score)
+            if best_key is None or key > best_key:
+                best_key, best_record = key, record
+        return best_record
 
 
 class SemanticScholarAcademic(_HttpAcademicAdapter):

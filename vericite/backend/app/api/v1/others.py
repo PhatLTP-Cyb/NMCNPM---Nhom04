@@ -10,8 +10,6 @@ moderator = require_role("moderator")
 admin = require_role("admin")
 
 ROUTES = [
-    ("GET", "/guest/quota", "U003", None),
-    ("POST", "/guest/checks", "U003", None),
     ("POST", "/batches", "U009", lecturer),
     ("GET", "/batches", "U009", lecturer),
     ("GET", "/batches/{batch_id}", "U009", lecturer),
