@@ -79,7 +79,8 @@ def build_cache_key(citation: Citation) -> str | None:
         return f"acad:doi:{sha256(doi)}"
     norm_title = normalize(citation.title or "")
     if norm_title:
-        return f"acad:query:{sha256(norm_title)}"
+        surname = _first_surname(citation.authors)
+        return f"acad:query:{sha256(f'{norm_title}|{surname}')}"
     return None
 
 
@@ -315,20 +316,24 @@ class SemanticScholarAcademic(_HttpAcademicAdapter):
             return None
         data = self._get_json(
             f"{self._BASE_URL}/search",
-            params={"query": citation.title.strip(), "limit": 5, "fields": self._FIELDS},
+            params={"query": citation.title.strip(), "limit": 10, "fields": self._FIELDS},
         )
         items = (data or {}).get("data") or []
-        best_item, best_score = None, 0.0
+        surname = _first_surname(citation.authors)
+        best_key, best_record = None, None
         for item in items:
-            t = str(item.get("title") or "")
-            if not t:
+            record = self._to_record(item, matched_by="title")
+            if not record.title:
                 continue
-            score = title_similarity(citation.title, t)
-            if score > best_score:
-                best_item, best_score = item, score
-        if best_item is not None and best_score >= self._title_threshold:
-            return self._to_record(best_item, matched_by="title")
-        return None
+            score = title_similarity(citation.title, record.title)
+            if score < self._title_threshold:
+                continue
+            author_ok = bool(surname) and surname == _first_surname(record.authors)
+            year_ok = citation.year is not None and citation.year == record.year
+            key = (author_ok, year_ok, score)
+            if best_key is None or key > best_key:
+                best_key, best_record = key, record
+        return best_record
 
 
 class OpenAlexAcademic(_HttpAcademicAdapter):
@@ -383,20 +388,24 @@ class OpenAlexAcademic(_HttpAcademicAdapter):
             return None
         data = self._get_json(
             self._BASE_URL,
-            params=self._with_mailto({"search": citation.title.strip(), "per-page": 5}),
+            params=self._with_mailto({"search": citation.title.strip(), "per-page": 10}),
         )
         items = (data or {}).get("results") or []
-        best_item, best_score = None, 0.0
+        surname = _first_surname(citation.authors)
+        best_key, best_record = None, None
         for item in items:
-            t = str(item.get("display_name") or item.get("title") or "")
-            if not t:
+            record = self._to_record(item, matched_by="title")
+            if not record.title:
                 continue
-            score = title_similarity(citation.title, t)
-            if score > best_score:
-                best_item, best_score = item, score
-        if best_item is not None and best_score >= self._title_threshold:
-            return self._to_record(best_item, matched_by="title")
-        return None
+            score = title_similarity(citation.title, record.title)
+            if score < self._title_threshold:
+                continue
+            author_ok = bool(surname) and surname == _first_surname(record.authors)
+            year_ok = citation.year is not None and citation.year == record.year
+            key = (author_ok, year_ok, score)
+            if best_key is None or key > best_key:
+                best_key, best_record = key, record
+        return best_record
 
 
 class CachedMultiAcademic:
