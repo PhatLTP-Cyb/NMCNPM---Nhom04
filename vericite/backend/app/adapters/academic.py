@@ -80,7 +80,7 @@ def build_cache_key(citation: Citation) -> str | None:
     norm_title = normalize(citation.title or "")
     if norm_title:
         surname = _first_surname(citation.authors)
-        return f"acad:query:{sha256(f'{norm_title}|{surname}')}"
+        return f"acad:query:{sha256(f'{norm_title}|{surname}|{citation.year or ""}')}"
     return None
 
 

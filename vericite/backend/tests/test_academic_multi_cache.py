@@ -243,3 +243,19 @@ def test_cached_multi_academic_recovers_via_openalex_when_crossref_fails():
         v = layer1.verify(db, multi, c)
     assert (v.label, v.reason_code) == (Label.VERIFIED, "L1-KHOP-CSDL")
     assert cache.ttls[build_cache_key(c)] == 604800
+
+
+def test_cache_key_separates_years_for_same_title_and_author():
+    """Hai bài cùng tiêu đề, cùng tác giả, khác năm: bản đệm của năm này không được trả cho năm kia."""
+    papers = [{**S2_PAPER, "year": year, "externalIds": {}} for year in (2018, 2020)]
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, json={"data": papers})
+
+    multi = CachedMultiAcademic(
+        providers=[SemanticScholarAcademic(client=httpx.Client(transport=httpx.MockTransport(handler)), sleep_fn=lambda _: None)],
+        cache=InMemoryRedisStub(),
+    )
+    for year in (2018, 2020):
+        found = multi.find(Citation("raw", "Vaswani, A.", year, "Attention Is All You Need", None, None))
+        assert found is not None and found.year == year
